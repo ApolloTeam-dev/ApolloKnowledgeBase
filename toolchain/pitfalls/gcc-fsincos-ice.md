@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -38,9 +38,7 @@ constraint. When the pointer in its address gets no hard register, the
 operand becomes a memory-indirect address that the backend rejects.
 
 The fix, `m68k-sincos-constraint-fix.patch` from ApolloCrossDev pull
-request #8, was merged on 2026-11-03. Only GCC-6.50-Dev applies it. It
-changes no code that compiled before: 69 C files with 3 flag sets gave
-byte-identical assembly.
+request #8, was merged on 2026-11-03. Only GCC-6.50-Dev applies it.
 
 ## Wrong
 
@@ -62,5 +60,4 @@ The ICE above, with `-m68881 -ffast-math` in the flags.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| ICE before the fix, builds with it | (M) | any | Failing project file and a 30-line reproducer, rebuilt cc1 |
-| No other code change | (M) | any | 69 C files x 3 flag sets, byte-identical assembly |
+| Empty input constraint of `sincos<mode>2_68881`; fixed in ApolloCrossDev PR #8, only GCC-6.50-Dev applies it | (SRC) | any | Pull request, `GCC-6.50-Dev-Linux.sh` |

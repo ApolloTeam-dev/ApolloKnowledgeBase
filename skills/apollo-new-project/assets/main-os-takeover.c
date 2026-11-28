@@ -13,7 +13,7 @@
 
 extern struct ExecBase *SysBase;
 
-/* ApolloKnowledgeBase os/best-practices/detect-68080-and-fpu-at-run-time.md */
+/* ApolloKnowledgeBase os/apolloos-and-amigaos-on-v4.md */
 static int has_68080(void) { return (SysBase->AttnFlags & (1 << 10)) != 0; }
 
 int main(void)

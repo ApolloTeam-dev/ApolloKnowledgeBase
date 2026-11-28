@@ -18,8 +18,6 @@ related:
   - core/cpu-68080/prm/ammx/pack3216.md
   - core/cpu-68080/prm/ammx/loadi.md
   - core/cpu-68080/prm/ammx/storei.md
-  - core/pitfalls/ammx-pc-relative-source.md
-  - core/best-practices/ammx-where-it-wins.md
   - core/best-practices/fewer-and-shorter-instructions.md
   - toolchain/pitfalls/vasm-68080-encoding-issues.md
 sources:
@@ -88,9 +86,6 @@ An immediate is an operand too:
 ### Exceptions
 
 - **A value used by several instructions:** load it once into a register.
-- **PC-relative sources** read 2 bytes early on Core 12841 (see
-  [ammx-pc-relative-source.md](ammx-pc-relative-source.md)): use
-  `lea .k(pc),a0` and an `(a0)` source.
 - **Immediates in vasm 2.0g:** the PRM's short form `#imm.W` (a word
   repeated into all four words, 6-byte instruction) is written with a `.w`
   suffix on the mnemonic: `paddb.w #$0101,d1,d2`. Without the suffix,

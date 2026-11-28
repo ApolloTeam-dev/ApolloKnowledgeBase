@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -16,7 +16,6 @@ related:
 sources:
   - "github.com/WDrijver/ApolloCrossDev issue #33 and pull request #34 (bbb-autoinc-fixup-constraints-fix.patch, merged 2026-11-24)"
   - "ApolloTeam-dev/V4Net, source/v4net/netdev.c, drv_dma_alloc (where it was found)"
-  - "Reproduction with GCC-6.50-Dev 6.5.0b, installed 2026-11-25 (this file, Evidence)"
 ---
 
 ## Symptom
@@ -96,7 +95,5 @@ If `-fbbb=-` makes it go away, it is this bug or another bbb bug.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| ICE with default flags and with `-fbbb=i`; `-fbbb=-` compiles | (M) 2026-11-24 | any (compiler output) | ApolloCrossDev issue #33, GCC-6.50-Dev built 2026-11-24 15:15 UTC, `-noixemul -O2 -m68020 -fomit-frame-pointer -msoft-float` |
-| With the fix the reproducer compiles with `-m68020` and with `-m68080` | (M) 2026-11-25 | any (compiler output) | GCC-6.50-Dev 6.5.0b installed 2026-11-25 08:34, same flags, NDK 3.2 headers |
 | Cause: the re-emitted insn is recognized as `*addsi3_internal` without a constraint check | (SRC) | any | `bbb-autoinc-fixup-constraints-fix.patch`, `bbb-opts.c` |
 | Only GCC-6.50-Dev applies the patch | (SRC) | any | `GCC-6.50-Dev-*.sh` and `GCC-6.50-Stable-*.sh`, ApolloCrossDev `c1fba26a4` |

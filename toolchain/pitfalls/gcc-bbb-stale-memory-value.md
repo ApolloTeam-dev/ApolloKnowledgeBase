@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -83,6 +83,4 @@ that slot before the store, with no reload in between. Compare with
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | A `DImode` store over an `SImode` spill slot kept the stale value; `opt_elim_dead_assign` deleted the reload; wrong 64-bit products | (SRC) ApolloCrossDev PR #30 | any (compiler output) | Pull request description with the `-S` excerpt above |
-| With the fix the reduced case matches the host | (M) delwall, PR #30 | V4 (core not stated) | Run on a Vampire V4 against host results |
-| 703 of 720 compilations (373 C files at `-m68080 -O2/-O3/-Os`) unchanged; the rest only keep loads the old pass had replaced | (M) delwall, PR #30 | any (compiler output) | Comparison of compiler output before and after the patch |
 | Only GCC-6.50-Dev applies the patch | (SRC) | any | `GCC-6.50-Dev-*.sh` and `GCC-6.50-Stable-*.sh`, ApolloCrossDev `c1fba26a4` |

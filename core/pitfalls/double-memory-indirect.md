@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured, source-code]
+basis: [core-developer, source-code]
 components: [cpu-68080]
 applies_to:
   core: "any"
@@ -88,4 +88,3 @@ It was removed on 2026-11-04 (see
 | In instructions other than `jmp`/`jsr` it is an ALU-to-EA stall by definition | (G) | any | Statement, 2026-11-03 |
 | `jmp`/`jsr` through it are fine; GCC may generate them | (G) | any | Statement, 2026-11-03 |
 | GCC 6.5 `-O2` emits it in data accesses (28 of 110 in Lua's `lvm.c`) | (SRC) | any | Generated assembly, 2026-11-04 |
-| `jmp`/`jsr ([An])` costs about +7 cycles against an absolute or PC-relative target | (M) | Core 12841 | CCC, see superscalar-issue.md |

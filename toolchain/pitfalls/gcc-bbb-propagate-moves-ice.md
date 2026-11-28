@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -16,7 +16,6 @@ related:
 sources:
   - "github.com/WDrijver/ApolloCrossDev pull request #35 (bbb-propagate-moves-bb-boundary-fix.patch, merged 2026-11-25)"
   - "Lua 5.4.6 lobject.c, luaO_str2num (where it was found)"
-  - "Reproduction with GCC-6.50-Dev 6.5.0b, installed 2026-11-25 (this file, Evidence)"
 ---
 
 ## Symptom
@@ -125,5 +124,4 @@ bbb bug.
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | ICE at `-O3 -m68080` and `-Ofast -m68080 -m68881`; `-fbbb=-` and `-fbbb` without `p` compile it | (SRC) ApolloCrossDev PR #35 | any (compiler output) | Patch description, Lua 5.4.6 `lobject.c` and the reduced case |
-| With the fix the reduced case compiles at `-O3 -m68080` and `-Ofast -m68080 -m68881` | (M) 2026-11-25 | any (compiler output) | GCC-6.50-Dev 6.5.0b installed 2026-11-25 08:34, `-noixemul -S` |
 | Only GCC-6.50-Dev applies the patch | (SRC) | any | `GCC-6.50-Dev-*.sh` and `GCC-6.50-Stable-*.sh`, ApolloCrossDev `c1fba26a4` |

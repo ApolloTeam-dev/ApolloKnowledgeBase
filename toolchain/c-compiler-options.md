@@ -38,11 +38,10 @@ runtime (`-noixemul`). Link with `m68k-amigaos-gcc` and the same flags.
 | `-fomit-frame-pointer` | Frees the frame pointer register for general use |
 
 Other optimization levels: `-O` (basic), `-O3` (aggressive), `-Os` (small
-size). `-O3` gave no gain over `-O2` in measured projects.
+size).
 
-Don't add `-mtune=68060`: it stops GCC from using the 64-bit `muls.l` (FLAC
-3x slower). See [gcc-misc-traps.md](pitfalls/gcc-misc-traps.md) and, for
-more on code generation, [gcc-code-generation-for-68080.md](best-practices/gcc-code-generation-for-68080.md).
+For more on code generation, see
+[gcc-code-generation-for-68080.md](best-practices/gcc-code-generation-for-68080.md).
 
 ### C runtime
 
@@ -83,10 +82,6 @@ generated code is the same.
 | MUI | `-lmui` |
 | Math | `-lm` |
 
-libnix's `libm` also holds the soft-float routines (`__mulsf3`,
-`__addsf3` and so on): a program built without `-m68881` on purpose does
-not link without `-lm` (M).
-
 GCC picks the libraries by CPU and FPU options (multilib). `-m68080`, with
 or without `-m68881`, links the base libraries (multilib folder `.`), not
 the `libm020` or `libm020/libm881` builds (SRC: `m68k-amigaos-gcc
@@ -122,5 +117,3 @@ m68k-amigaos-gcc main.o -noixemul -O2 -m68080 -m68881 -ffast-math -fomit-frame-p
 - DON'T mix libnix and clib2 objects in one program.
 - DON'T mix objects built with and without `-m68881`, and link with the same
   flags you compile with.
-- DO link with `-lm` when you use `sprintf` with libnix (see
-  [libnix-and-header-traps.md](pitfalls/libnix-and-header-traps.md)).

@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured, official]
+basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -23,7 +23,7 @@ sources:
 ## Symptom
 
 Code that computes an index or address in a data register and uses it right
-away runs 2–3 cycles slower per use than expected, and the instructions
+away runs about 2 cycles slower per use than expected (G, official), and the instructions
 paired with it wait too. It is the most common hidden cost on the 68080.
 
 ## Cause
@@ -66,15 +66,15 @@ Other fixes:
   unit: then the mode is safe and good (G). Use an address register as the
   index counter and step it with `addq`, `adda` or `lea`.
 - Write `clr.l (a0)+`, or use `(a0,a1)` + `addq.l #4,a1`.
-- Compute offsets at least 4 cycles (about 8 paired instructions) before
-  use, or have the caller pass ready-made pointers loaded straight into An.
+- Compute offsets well before use (at least 2 cycles; up to 12 instructions
+  on a core with 3 pipes and fusing, G), or have the caller pass ready-made
+  pointers loaded straight into An.
 - Test an An with `tst.l An` or `move.l An,Dn`.
 
 ## Detection
 
 Look for a Dn written by an ALU instruction and used as an index, base or
-bitfield offset within the next few instructions. Measure with CCC: a chain
-that costs 3 or more cycles per link instead of 1 points here.
+bitfield offset within the next few instructions.
 
 ## Evidence
 
@@ -83,9 +83,3 @@ that costs 3 or more cycles per link instead of 1 points here.
 | ALU to EA costs a bubble of 2 cycles | (official) PRM pipeline page | any | Manual |
 | A Dn written 3 cycles before the EA use gives a 2-cycle bubble; future cores may make it longer, so always avoid it | (G) | any | Statement, 2026-11-03 |
 | An indexed mode is safe when the ALU last changed its registers 2 cycles ago (up to 12 instructions on a core with 3 pipes and fusing) | (G) | any | Coding guidelines draft |
-| Adjacent: +2 to 3 cycles; 4 paired fillers: +2; 6: +1; 8 or more: 0 | (M) | Core 12841 | Producer + consumer with fillers, CCC |
-| add → `(a,d0)` load → add: 3 cycles per link | (M) | Core 12841 | Chain, CCC |
-| load → indexed load: 4 cycles per link | (M) | Core 12841 | Chain, CCC |
-| add d0 → `bfextu (a0){d0:w}` → add: 5 cycles per link | (M) | Core 12841 | Chain, CCC |
-| A table lookup whose index was just computed: about 5.4 cycles per iteration | (M) | Core 12841 | Hot loop, CCC |
-| Keeping values in a3–a6 inside generated arithmetic code cost about 6 % (992 vs 931 cycles, IMDCT) | (M) | Core 12841 | CCC |

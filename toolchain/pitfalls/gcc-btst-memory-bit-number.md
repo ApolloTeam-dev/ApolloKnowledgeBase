@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -17,7 +17,7 @@ related:
 sources:
   - "github.com/WDrijver/ApolloCrossDev pull request #26 (m68k-btst-mem-offset-fix.patch)"
   - "github.com/WDrijver/gcc gcc-stable, gcc/config/m68k/m68k.md: *tst_bftst_mem, *tst_bftst_mem1, *tst_bftst_mem2"
-  - "ApolloOS R10 port (ApolloOS-Port), 2026-11-16: Regina REXX, exec stdAllocReverse, reqtools"
+  - "ApolloOS R10 port (ApolloOS-Port), 2026-11-16: exec stdAllocReverse, reqtools"
 ---
 
 ## Symptom
@@ -37,8 +37,7 @@ memory operand:
 ```
 
 Seen in ApolloOS R10: exec's `stdAllocReverse` never cleared
-`MEMF_REVERSE|MEMF_CLEAR` memory, Regina REXX found no built-in function
-written in lower case, and a reqtools flag test went wrong.
+`MEMF_REVERSE|MEMF_CLEAR` memory, and a reqtools flag test went wrong.
 
 ## Cause
 
@@ -123,5 +122,4 @@ decodes as such instructions too and gives false alarms.
 |---|---|---|---|
 | The example compiles to `btst #-23,(a3)`; `btst #1,(3,a3)` with the fix | (SRC) | any | `m68k-amigaos-gcc -m68080 -O2 -S`, GCC 6.5.0b with and without the patch; also `-m68020`, `-m68060` |
 | ApolloOS R10 (7662 C files) has 4 such instructions; with the fix 0, and the assembly is otherwise identical | (SRC) | any | `-S` output of the whole build with and without the patch, compared file by file |
-| Regina REXX on R10: lower-case built-ins not found before the fix, found after (also ARexx file I/O) | (M) | Core 12856 | Scripts run with `rx` on a V4, regina.library built with each compiler |
 | `-mno-bitfield` avoids the bug | (SRC) | any | `-S` output of the example and of a pointer-to-flags test |

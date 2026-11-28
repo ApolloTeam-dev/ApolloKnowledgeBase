@@ -43,15 +43,13 @@ converted in [prm/](prm/index.md).
 | Key numbers: clock, pipes, caches, AttnFlags | [core-at-a-glance.md](core-at-a-glance.md) |
 | The real 15-stage pipeline | [pipeline-15-stages.md](pipeline-15-stages.md) |
 | Execution units (branch path, EA units, ALUs), 16-byte instruction groups | [execution-units.md](execution-units.md) |
-| Second pipe, pairing, learning, fusing measured | [superscalar-issue.md](superscalar-issue.md) |
+| Second pipe, pairing, learning | [superscalar-issue.md](superscalar-issue.md) |
 | Branch costs, prediction, predication | [branches-and-prediction.md](branches-and-prediction.md) |
-| Cycle costs per instruction | [measured-instruction-costs.md](measured-instruction-costs.md) |
 | FPU performance model | [fpu-performance-model.md](fpu-performance-model.md) |
 | Cache lines, streaming, misses, alignment | [caches-and-memory.md](caches-and-memory.md) |
 | BANK prefix, E and B registers | [bank-prefix.md](bank-prefix.md) |
 | ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
 | CCC and IEP counters | [performance-counters.md](performance-counters.md) |
-| Core bugs, by core revision | [core-bugs-by-revision.md](core-bugs-by-revision.md) |
 
 Best practices and pitfalls for the 68080 are in `core/best-practices/` and
 `core/pitfalls/`.

@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured]
+basis: [core-developer]
 components: [cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -63,4 +63,3 @@ bytes. Test copies over more than one pass: the cold pass hides the bug.
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | Fused `move.l (an)+,(am)+` pairs read 8 bytes before writing, by design | (G) | Core 12841 | Statement |
-| `dst = src + 4` gives L0,L0,L1 trained, L0,L0,L0 cold | (M) | Core 12841 | Loop test, cold vs trained pass |
