@@ -13,8 +13,6 @@ tags: [68080, cache, line-size, prefetch, alignment, miss]
 related:
   - core/cpu-68080/prm/specs.md
   - core/best-practices/memory-access-patterns.md
-  - core/best-practices/align-copy-destination.md
-  - core/pitfalls/self-modifying-code-and-caches.md
   - core/pitfalls/touch-misuse.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 5.1 and 5.2"
@@ -74,11 +72,6 @@ comparable with those from Core 12600 and later.
   (G, 2026-11-24).
 - A `.b`/`.w` write into a register also reads its old value: an extra
   dependency. Prefer `.l` or quad register updates.
-
-### Cache control
-
-- `CacheClearU`/`CacheClearE` do nothing on the 68080 under AmigaOS; see
-  [self-modifying-code-and-caches.md](../pitfalls/self-modifying-code-and-caches.md).
 
 ## Differences from AmigaOS / AROS / 68060
 

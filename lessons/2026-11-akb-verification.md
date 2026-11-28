@@ -16,9 +16,7 @@ related:
   - toolchain/pitfalls/float-settings-mismatch.md
   - toolchain/pitfalls/vasm-68080-encoding-issues.md
   - core/cpu-68080/caches-and-memory.md
-  - core/cpu-68080/performance-counters.md
   - core/saga-registers/system.md
-  - guides/benchmark-method.md
 sources:
   - "ApolloTeam-dev/ApolloKnowledgeBase pull requests #32 to #41 (2026-11-08 to 2026-11-09)"
   - "WDrijver/ApolloCrossDev pull request #24 (README opcode list)"
@@ -28,7 +26,6 @@ distilled_into:
   - toolchain/vasm-assembler.md
   - toolchain/c-compiler-options.md
   - toolchain/pitfalls/float-settings-mismatch.md
-  - core/cpu-68080/performance-counters.md
 ---
 
 ## Project

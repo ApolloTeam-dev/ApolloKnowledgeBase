@@ -14,8 +14,6 @@ related:
   - os/pitfalls/maggie-library-side-effects.md
   - os/libraries/maggie-library-functions.md
   - core/saga-3d-maggie/registers.md
-  - core/pitfalls/maggie-depth-test-colour-write.md
-  - core/pitfalls/maggie-span-tail.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 15.1 and 15.3-15.8"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17), MaggieLibrary_API.md"

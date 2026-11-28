@@ -12,8 +12,6 @@ applies_to:
 tags: [maggie, 3d, registers, span, texture, dxt1]
 related:
   - core/saga-3d-maggie/index.md
-  - core/pitfalls/maggie-depth-test-colour-write.md
-  - core/pitfalls/maggie-span-tail.md
   - core/pitfalls/maggie-span-usage.md
   - core/saga-registers/maggie-3d.md
 sources:

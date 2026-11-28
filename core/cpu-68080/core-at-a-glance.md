@@ -15,7 +15,6 @@ related:
   - core/cpu-68080/superscalar-issue.md
   - core/cpu-68080/caches-and-memory.md
   - core/cpu-68080/prm/specs.md
-  - core/pitfalls/turtle-mode-counters.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 1"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"

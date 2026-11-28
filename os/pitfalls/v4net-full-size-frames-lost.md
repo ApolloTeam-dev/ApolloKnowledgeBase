@@ -13,7 +13,6 @@ applies_to:
   board: [v4-unicorn]
 tags: [network, ethernet, v4net, mtu, mss, tcp, arostcp, amitcp-ng, bsdsocket, stall]
 related:
-  - os/pitfalls/v4-rom-modules-and-reset.md
   - guides/testing-on-v4-hardware.md
 sources:
   - "V4Net source (github.com/ApolloTeam-dev/V4Net): source/v4net/v4l.c (v4l_TransmitFrame), source/v4net/hwprivate.h, CHANGELOG.txt"

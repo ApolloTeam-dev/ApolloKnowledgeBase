@@ -18,7 +18,6 @@ related:
   - core/cpu-68080/prm/ammx/pack3216.md
   - core/cpu-68080/prm/ammx/loadi.md
   - core/cpu-68080/prm/ammx/storei.md
-  - core/best-practices/ammx-where-it-wins.md
   - core/best-practices/fewer-and-shorter-instructions.md
   - toolchain/pitfalls/vasm-68080-encoding-issues.md
 sources:

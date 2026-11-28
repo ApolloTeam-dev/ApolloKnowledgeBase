@@ -12,7 +12,6 @@ applies_to:
 tags: [68080, fpu, fmovem, context-switch, precision, double]
 related:
   - core/cpu-68080/prm/fpu/fmovem.md
-  - core/best-practices/fpu-when-it-pays.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 11) and 4.2"
   - "Gunnar (core developer), new FMOVEM encoding, 2026-10-30"

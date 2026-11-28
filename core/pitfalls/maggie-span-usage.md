@@ -12,7 +12,6 @@ applies_to:
 tags: [maggie, 3d, span, cache, arbitration]
 related:
   - core/saga-3d-maggie/registers.md
-  - core/pitfalls/maggie-span-tail.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 15.7"
 ---

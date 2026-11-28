@@ -13,7 +13,6 @@ tags: [68080, counters, ccc, iep, movec, benchmark]
 related:
   - core/cpu-68080/prm/integer/movec.md
   - core/cpu-68080/prm/optimizing.md
-  - core/pitfalls/turtle-mode-counters.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 7.3 and 8.1"
 ---

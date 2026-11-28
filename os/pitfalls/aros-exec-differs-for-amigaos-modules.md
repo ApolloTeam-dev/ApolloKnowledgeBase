@@ -14,7 +14,6 @@ applies_to:
 tags: [exec, waitio, iof-quick, initresident, romtag, etd, trackdisk, fat95, expansion-rom]
 related:
   - os/apolloos-specific-on-v4.md
-  - os/pitfalls/v4-rom-modules-and-reset.md
 sources:
   - "ApolloOS-Port R8, commits ce4f7f7 (InitResident), 4a2be87 (WaitIO), 433fe9a (diskimage.device)"
   - "(SRC) AROS rom/exec/waitio.c, rom/exec/initresident.c; fat95 src/fat95.s (ChangeReport, OpenAll, DiskUpdate)"

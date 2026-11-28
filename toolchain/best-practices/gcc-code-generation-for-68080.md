@@ -13,8 +13,6 @@ tags: [gcc, m68080, code-generation, portable, assembler, fpu]
 related:
   - toolchain/c-compiler-options.md
   - toolchain/pitfalls/float-settings-mismatch.md
-  - toolchain/pitfalls/gcc-misc-traps.md
-  - core/best-practices/fixed-point-and-bitstreams.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 9.1 and 15.1"
 ---

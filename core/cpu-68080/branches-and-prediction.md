@@ -13,8 +13,6 @@ tags: [68080, branches, prediction, btc, rts, predication]
 related:
   - core/best-practices/predicated-bcc-over-one-instruction.md
   - core/best-practices/close-loops-with-dbra.md
-  - core/pitfalls/alternating-branch-mispredicted.md
-  - core/pitfalls/return-address-patching.md
   - core/cpu-68080/prm/integer/bcc-s-plus.md
   - core/cpu-68080/prm/integer/dbcc-l.md
 sources:

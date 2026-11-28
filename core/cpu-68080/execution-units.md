@@ -67,9 +67,6 @@ the ALUs that own the data registers. Most cores run 2 pipes; 3 are planned.
   [close-loops-with-dbra.md](../best-practices/close-loops-with-dbra.md).
 - `jmp (An)` is computed by the EA unit and takes much longer than the
   branches in the first row.
-- `rts` is very fast as long as the return address on the stack is not
-  overwritten (see
-  [return-address-patching.md](../pitfalls/return-address-patching.md)).
 - The core does some EA updates for free each clock: `(An)+` and `-(An)` cost
   nothing extra and encode short.
 - A data register that the ALU writes and an EA unit then reads costs a

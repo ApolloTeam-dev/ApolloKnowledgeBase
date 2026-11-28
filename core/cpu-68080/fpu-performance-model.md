@@ -12,8 +12,6 @@ applies_to:
 tags: [68080, fpu, latency, throughput, scheduling, mac]
 related:
   - core/cpu-68080/prm/fpu-unit.md
-  - core/best-practices/fpu-schedule-by-completion-slot.md
-  - core/best-practices/fpu-when-it-pays.md
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
   - "Gunnar (core developer), answers on the guidelines, 2026-11-24"

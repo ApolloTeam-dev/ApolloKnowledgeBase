@@ -40,10 +40,7 @@ No content yet.
 
 ### Known traps on V4 under AmigaOS
 
-See `os/pitfalls/`: stack patches hiding small-stack bugs, library globals
-shared between tasks, V4 ROM modules and soft resets, and `ramlib` reusing a
-library by name. `CacheClearU` doing nothing on the 68080 is in
-[core/pitfalls/self-modifying-code-and-caches.md](../core/pitfalls/self-modifying-code-and-caches.md).
+See `os/pitfalls/`.
 
 ## Differences from AmigaOS / AROS / 68060
 

@@ -12,8 +12,6 @@ applies_to:
   mode: [any]
 tags: [testing, remote, ash, acp, apolloexplorer, serial, capture, ffmpeg, power-cycle]
 related:
-  - guides/benchmark-method.md
-  - guides/writing-cpu-tests.md
   - core/cpu-68080/performance-counters.md
 sources:
   - "lessons/2026-11-akb-verification.md"
@@ -90,8 +88,7 @@ This is how the knowledge base's own hardware tests run (`tools/v4/`).
    waiting.
 
 `tools/v4/v4test.py` in the knowledge base does all of this: it builds the
-test with ApolloCrossDev, runs variants alternately (see
-[benchmark-method.md](benchmark-method.md)), and stores output, serial log,
+test with ApolloCrossDev, runs variants alternately, and stores output, serial log,
 picture and core number per run.
 
 ## Verification

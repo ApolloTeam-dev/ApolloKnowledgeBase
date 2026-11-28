@@ -36,8 +36,7 @@ evicts other code.
 - **Keep code and data apart** (G). Code and read-only constants may share a
   4 KB page, in two blocks: 2 KB code, then 2 KB constants is fine. Finely
   interleaved code and constants (20 bytes of code, 16 bytes of constants,
-  50 bytes of code, ...) is bad. Never put writable data in a code page (see
-  [self-modifying-code-and-caches.md](../pitfalls/self-modifying-code-and-caches.md)).
+  50 bytes of code, ...) is bad. Never put writable data in a code page.
 - **Read memory in address order through `(An)+`** (G). Re-lay tables in the
   order you read them instead of keeping a C layout; `d16(An)` everywhere
   makes code fat.

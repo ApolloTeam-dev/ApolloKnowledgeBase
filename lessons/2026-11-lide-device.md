@@ -78,5 +78,5 @@ tested the new build on a V4 and reported it OK on 2026-11-24.
   that fails when `C_INCL_NDK` does not exist.
 - `skills/apollo-build/scripts/find-acd.sh`: report a `PROBLEM=` when the NDK
   folder the template uses is missing.
-- `toolchain/pitfalls/gcc-misc-traps.md` or a host note: on macOS, `foo.S`
+- A toolchain pitfall or a host note: on macOS, `foo.S`
   and `foo.s` are the same file.

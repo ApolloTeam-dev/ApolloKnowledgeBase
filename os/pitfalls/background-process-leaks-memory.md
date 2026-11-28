@@ -11,8 +11,6 @@ applies_to:
   os: [apolloos-r10]
   mode: [os-friendly]
 tags: [memory-leak, lock, progdir, shell, systemtags, run, task-resource, arexx, daemon]
-related:
-  - os/pitfalls/library-globals-shared-between-tasks.md
 sources:
   - "ApolloOS-Port (github.com/ApolloTeam-dev/ApolloOS-Port), commits 6739caa (Shell) and 1766c2e (task.resource), 2026-11-23"
   - "ApolloOS legacy tree (github.com/ApolloTeam-dev/ApolloOS, master 0645ecc): compiler/include/dos/cliinit.h, rom/task/task_execfuncs.c, rom/task/task_support.c"

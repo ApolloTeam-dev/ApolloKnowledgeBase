@@ -12,8 +12,6 @@ applies_to:
 tags: [68080, fpu, precision, rounding, fdiv, fsqrt, transcendental]
 related:
   - core/cpu-68080/prm/fpu-unit.md
-  - core/pitfalls/fpu-float-to-integer-conversion.md
-  - core/pitfalls/fpu-broken-instructions.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 4.2"
   - "Gunnar (core developer), FPU precision targets, 2026-10-30"

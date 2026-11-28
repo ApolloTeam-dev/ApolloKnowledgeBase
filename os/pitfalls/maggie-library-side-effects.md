@@ -14,7 +14,6 @@ related:
   - os/libraries/maggie-library.md
   - core/cpu-68080/prm/apollo-bit.md
   - core/cpu-68080/bank-prefix.md
-  - core/pitfalls/fpu-float-to-integer-conversion.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 15.2"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17)"

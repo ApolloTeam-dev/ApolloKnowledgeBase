@@ -10,8 +10,6 @@ applies_to:
   core: "any"
   os: [apolloos-r10, amigaos-3.9, amigaos-3.2]
 tags: [memory, pools, realloc, freepooled, alert, freetype, porting]
-related:
-  - os/pitfalls/library-globals-shared-between-tasks.md
 sources:
   - "ApolloOS-Port commit aac8859 (2026-11-18): external/freetype-2.10.0/builds/aros/src/base/ftsystem.c"
 ---

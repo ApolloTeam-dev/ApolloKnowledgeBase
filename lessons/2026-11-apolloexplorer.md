@@ -14,7 +14,6 @@ applies_to:
 tags: [network, tcp, bsdsocket, arostcp, amitcp-ng, v4net, mtu, systemtaglist, priority, testing]
 related:
   - os/pitfalls/v4net-full-size-frames-lost.md
-  - os/pitfalls/v4-rom-modules-and-reset.md
   - guides/testing-on-v4-hardware.md
 sources:
   - "WDrijver/ApolloExplorer pull request #9, commits 5d466e9 and 4f4b504 (2026-11-16)"
@@ -67,8 +66,7 @@ and fixed there as `v4net.device` 3.1 (V4Net pull request #1, released as
   them set `NP_Priority` in the `SystemTagList()` tags, which does nothing on
   ApolloOS (below), so it could not have worked as intended.
 - Server threads stuck sending to the V4's lost packets could not be shut
-  down; switching server versions needed power cycles. A soft reset was
-  avoided because of `os/pitfalls/v4-rom-modules-and-reset.md`.
+  down; switching server versions needed power cycles.
 - Each failed test left a stuck session on the old server until it was
   restarted.
 - The fix that passed every test under ApolloOS failed under AmigaOS, because

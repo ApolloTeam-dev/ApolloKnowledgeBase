@@ -12,7 +12,6 @@ applies_to:
 tags: [gcc, mrtd, rtd, calling-convention, ice, miscompile]
 related:
   - toolchain/compiler-variants.md
-  - toolchain/pitfalls/calling-assembler-from-gcc.md
 sources:
   - "github.com/WDrijver/ApolloCrossDev pull request #9 (merged on 2026-11-03)"
   - "github.com/WDrijver/ApolloCrossDev GCC-6.50-Dev-Linux.sh (2026-11-03)"
