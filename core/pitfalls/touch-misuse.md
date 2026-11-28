@@ -31,6 +31,7 @@ extension does not do what the PRM describes.
 ## Wrong
 
 ```asm
+; kb:no-assemble vasm rejects this form
     touch   (a0)            ; not mode 6 with a brief extension
 ```
 
