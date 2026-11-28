@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured, source-code]
+basis: [core-developer, source-code]
 components: [libraries, saga-3d-maggie, cpu-68080]
 applies_to:
   core: "Core 12841+"
@@ -46,8 +46,8 @@ After the first frame drawn with maggie.library:
 - **BANK-prefixed FPU instructions:** about 470 in the setup and raster
   assembler, for example `fdiv e0,e4,e0` = `$7905 $F200 $0220`,
   `fmove.s (a2)+,e18`, and `fmoverz.l e13,d3` (which does not exist on the
-  V2). They work on Core 12841 (M), but the team has decided not to support
-  BANK on FPU instructions in future cores (G, 2026-10-26).
+  V2). The team has decided not to support BANK on FPU instructions in
+  future cores (G, 2026-10-26).
 
 ## Wrong
 
@@ -88,5 +88,4 @@ call. Run a draw with other tasks active.
 |---|---|---|---|
 | FPCR set to RZ and not restored; E registers clobbered; Apollo bit not set; `hasMaggie` = 1 | (SRC) | any | maggie.library source, commit 64c78ef |
 | The windowed sample sets the Apollo bit with `SetSR(0x800, 0x800)` | (SRC) | any | samples/Windowed |
-| BANK-prefixed FPU instructions work | (M) | Core 12841 | Library running on the V4 |
 | No BANK prefix on FPU instructions in future cores | (G, 2026-10-26) | Future core | Statement |

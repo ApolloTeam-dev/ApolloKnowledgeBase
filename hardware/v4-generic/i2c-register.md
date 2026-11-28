@@ -4,7 +4,7 @@ type: reference
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [hardware, libraries]
 applies_to:
   core: "any"
@@ -16,7 +16,6 @@ related:
 sources:
   - "i2clib source (i2c.library 40.0 'for Apollo Core boards', BSD licence): src/apollo.i and i2cbootrom.s"
   - "ApolloOS-Port commit 3b151de (2026-11-18): arch/m68k-amiga/battclock/ds3231.c and test/tools/RTCTest.c"
-  - "Hardware test on a V4 Unicorn, Core 12856, ApolloOS R10 dev card, 2026-11-18"
 ---
 
 ## Summary
@@ -43,11 +42,6 @@ battclock.resource both use it to reach an RTC chip such as the DS3231.
 - **RTC address:** a DS3231 or DS1307 answers at `$D0` (write) / `$D1`
   (read). Registers 0..6 are seconds, minutes, hours, weekday, date, month
   and year in BCD.
-- **Year and weekday as C:I2Clock 0.7 stores them** (measured 2026-11-18):
-  year register = year - 1976 (so 1976..2075; the DS3231 century bit is not
-  used), weekday register = the Amiga weekday (0 = Sunday). A program that
-  writes the DS3231 standard (year - 2000) makes I2Clock show the year 24
-  years too early, and the other way round.
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -57,12 +51,10 @@ battclock.resource both use it to reach an RTC chip such as the DS3231.
   i2c.library) read and set it, so Prefs/Time and `SetClock SAVE` did not
   reach it.
 - ApolloOS R10's battclock.resource probes `$D0` when `$DC0000` has no clock
-  and then reads and writes the RTC itself, in I2Clock's year format.
+  and then reads and writes the RTC itself.
 
 ## Do / Don't
 
-- DO keep I2Clock's year format (year - 1976) when writing the RTC, so the
-  chip stays usable from AmigaOS, ApolloOS R9.x and R10.
 - DO run a whole transfer (start to stop) without other tasks touching
   `$DE0080` in between, e.g. under `Disable()`; a transfer of the 7 time
   registers takes well under a millisecond.
@@ -74,5 +66,3 @@ battclock.resource both use it to reach an RTC chip such as the DS3231.
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | SCL bit 1, SDA bit 0 written as a word at `$DE0080`; SDA read at bit 0 of `$DE0081` | (SRC) i2clib `src/apollo.i` | any | source reading |
-| A DS3231 answers at `$D0` and reads/writes correctly with this protocol | (M) 2026-11-18 | Core 12856 | C:RTCTest PROBE/READ/WRITE on a V4 Unicorn, compared with C:I2Clock SHOW |
-| I2Clock stores year - 1976 and the Amiga weekday | (M) 2026-11-18 | Core 12856 | RTCTest wrote 2026 as standard (26), I2Clock showed 2002; I2Clock's own 2026 read back as register 50 |

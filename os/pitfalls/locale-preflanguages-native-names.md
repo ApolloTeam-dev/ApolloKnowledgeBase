@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [source-code, measured]
+basis: [source-code]
 components: [libraries]
 applies_to:
   core: "any"
@@ -79,4 +79,3 @@ per-language files (not only its catalog) appear. Print
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | `loc_PrefLanguages` is built from the native names; catalogs use `LanguagesOnDiskNames` | (SRC) workbench/libs/locale/initlocale.c | any | Read |
-| Utilities/Help opened the English guide with German set, the German guide after mapping `deutsch` to `german`; same for the six other languages | (M) 2026-11-24 | Core 12856 | ApolloOS R9.9 dev card, locale.prefs per language, reboot, Help Copy, screen captured |

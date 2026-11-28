@@ -4,7 +4,7 @@ type: best-practice
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain, cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -33,9 +33,6 @@ pays off.
 - **FPU**: `-m68080` alone gives soft-float; add `-m68881` for FPU code
   (see [float-settings-mismatch.md](../pitfalls/float-settings-mismatch.md)).
   For full control, write FPU kernels in assembler.
-- **Multiply-heavy loops**: GCC spills every 64-bit product. Plain 68020
-  assembler with the 64-bit sum in a register pair (add/addx) and unrolled
-  blocks with a computed entry beats it clearly.
 - **Float-heavy C with `-std=c11`**: add `-fexcess-precision=fast`.
   `-std=c11` alone forces `-fexcess-precision=standard`, which rounds every
   float temporary through a Dn; in maggie.library that caused about 1320
@@ -69,16 +66,10 @@ long sum(const long *p, long n)
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| MP3 decoder, 68020 build vs 080 build, on the 080 | 080 build 0–8 % faster | Core 12841 | Full decode (M) |
-| `-m68080` vs `-m68020` code generation alone | About 2 % on an MP3 decoder | Core 12841 | Same |
-| `-O3` vs `-O2` | No gain | Core 12841 | Same |
-| Hand-written 68020 multiply loops vs GCC | Clearly faster | Core 12841 | MP3/FLAC kernels |
+No speed measurements are recorded. The code generation claims for
+`-m68020` are checked by the `kb:compile` block above in CI.
 
 ## When not to use
 
-- Don't expect much from `-m68080` itself: about 2 % on its own. The large
-  gains came from hand-written or generated assembler kernels.
 - A `-m68080` binary does not run on other CPUs or emulators: keep a 68020
   build if the program must run elsewhere.

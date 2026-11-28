@@ -4,7 +4,7 @@ type: reference
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured]
+basis: [core-developer]
 components: [saga-audio-arne]
 applies_to:
   core: "Core 12841"
@@ -52,8 +52,7 @@ The channel base addresses are in the official register map:
 ### Behaviour
 
 - Arne runs in a 60 kHz max mode (G, 2026-11-04): decimate input above
-  that. The guide gave about 66 kHz (decimate above 64 kHz); the core
-  developer's figure is leading. There is no minimum sample rate, and the
+  that. There is no minimum sample rate, and the
   HDMI audio output resamples down for compatibility with all monitors
   (G, 2026-11-04).
 - For games, use 44.1 kHz (period 80), the CD standard (G, 2026-11-04).

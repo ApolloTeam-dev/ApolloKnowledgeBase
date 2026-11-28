@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -15,7 +15,6 @@ related:
   - toolchain/pitfalls/gcc-bbb-autoinc.md
 sources:
   - "github.com/WDrijver/ApolloCrossDev pull request #29 by delwall (bbb-autoinc-converted-insn-fix.patch, merged 2026-11-24)"
-  - "Reproduction with GCC-6.50-Dev 6.5.0b, installed 2026-11-25 (this file, Evidence)"
 ---
 
 ## Symptom
@@ -76,17 +75,7 @@ With `-m68080 -m68881 -ffast-math -fomit-frame-pointer -Ofast
 
 ## Right
 
-Use GCC-6.50-Dev installed on or after 2026-11-24. The same loop then
-compiles to:
-
-```text
-    fsmove.s (a0)+,fp0
-    fsmove.s (a0)+,fp3
-    fsmove.s (a0)+,fp2
-    fsmove.s (-12,a0),fp0
-    fsmove.s (-8,a0),fp3
-    fsmove.s (-4,a0),fp2
-```
+Use GCC-6.50-Dev installed on or after 2026-11-24.
 
 With an older install, GCC-6.50-Stable or GCC-6.50-Base, compile the
 affected file with `-fbbb=-`, or reinstall GCC-6.50-Dev.
@@ -103,5 +92,4 @@ bytes the pointer advances per iteration must be the record size.
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | Two groups of loads on one record, converted in one pass, give wrong offsets and too small a stride; `-fbbb=-` is correct | (SRC) ApolloCrossDev PR #29 | any (compiler output) | Patch description with the reproducer and the wrong `-S` output |
-| With the fix, the reproducer gives three post-increments, then `(-12,a0)`, `(-8,a0)`, `(-4,a0)` | (M) 2026-11-25 | any (compiler output) | GCC-6.50-Dev 6.5.0b installed 2026-11-25 08:34, flags above, `-S` |
 | Only GCC-6.50-Dev applies the patch | (SRC) | any | `GCC-6.50-Dev-*.sh` and `GCC-6.50-Stable-*.sh`, ApolloCrossDev `c1fba26a4` |

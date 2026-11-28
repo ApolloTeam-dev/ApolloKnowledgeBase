@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [libraries, devs, filesys]
 applies_to:
   core: "any"
@@ -16,7 +16,7 @@ related:
   - os/apolloos-specific-on-v4.md
   - os/pitfalls/v4-rom-modules-and-reset.md
 sources:
-  - "ApolloOS-Port R8, commits ce4f7f7 (InitResident), 4a2be87 (WaitIO), 433fe9a (diskimage.device); V4 tests 2026-11-24 with EXP 48.12-beta"
+  - "ApolloOS-Port R8, commits ce4f7f7 (InitResident), 4a2be87 (WaitIO), 433fe9a (diskimage.device)"
   - "(SRC) AROS rom/exec/waitio.c, rom/exec/initresident.c; fat95 src/fat95.s (ChangeReport, OpenAll, DiskUpdate)"
 ---
 
@@ -93,6 +93,5 @@ never sent, and RomTag init code must save the registers it uses.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| fat95 calls `WaitIO` on an unsent `IOF_QUICK` request; AROS removed the unqueued node | (M) 2026-11-24, (SRC) fat95.s ChangeReport | Core 12856 | Traced fat95 build on a V4; request dump: `ln_Type` 7, `io_Flags` 1, succ/pred 0; fixed WaitIO: FAT image and FAT32 SD mount, hot-swap OK |
-| fat95 init changes `d4`; AROS InitCode loses its loop state | (M) 2026-11-24 | Core 12856 | exfat-handler and sagasd.device not started; started after InitResident saved d2-d7/a2-a6 |
-| diskimage.device without `ETD_UPDATE` makes fat95 write-protect the volume | (M) 2026-11-24, (SRC) fat95.s DiskUpdate | Core 12856 | Copy/MakeDir on a fat95-mounted FAT16 image fail, pass after the fix; `fsck_msdos` clean |
+| fat95 calls `WaitIO` on an unsent `IOF_QUICK` request; AROS removed the unqueued node | (SRC) fat95.s ChangeReport, AROS rom/exec/waitio.c | any | Source reading |
+| diskimage.device without `ETD_UPDATE` makes fat95 write-protect the volume | (SRC) fat95.s DiskUpdate | any | Source reading |

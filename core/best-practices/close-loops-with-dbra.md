@@ -4,7 +4,7 @@ type: best-practice
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured]
+basis: [core-developer]
 components: [cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -22,15 +22,13 @@ sources:
 
 ## Goal
 
-Speed: loop overhead of 1 cycle instead of 3. "Loops can often be free, or
-very low cost" (G).
+Speed: "Loops can often be free, or very low cost" (G).
 
 ## Technique
 
 `dbra` is the best loop instruction (G). Use `dbra` for a 16-bit counter and
 the 080 encoding `dbra.l` for a 32-bit counter (see
-[prm/integer/dbcc-l.md](../cpu-68080/prm/integer/dbcc-l.md)). A
-`bne.w` is not an accelerated branch.
+[prm/integer/dbcc-l.md](../cpu-68080/prm/integer/dbcc-l.md))..
 
 A good general-purpose loop (G):
 
@@ -72,14 +70,10 @@ most 256 bytes back (`bcc.s+`), while `dbra` has a 16-bit displacement.
 
 | Variant | Measurement | Core | Test setup |
 |---|---|---|---|
-| Loop closed with a `bne.w` that does not fuse | 3 cycles overhead | Core 12841 | CCC counter (M) |
-| Loop closed with `dbra` or `subq.l` + `bne.s` | 1 cycle overhead | Core 12841 | Same |
 | `subq.l` + `bne` | Not recommended, partly for the loop size limit | any | Statement (G, 2026-11-03) |
 
-`subq.l #1,dn` + `bne.s/.s+/.w` fuses; `subq` + `bpl` does not (M). Gunnar:
-"DBRA is fast and nearly free" (G).
+Gunnar: "DBRA is fast and nearly free" (G).
 
 ## When not to use
 
-- Very short loops (1–4 turns) are expensive whatever the closing branch: one
-  turn cost about 12 cycles, each extra turn 3 (M). Special-case them.
+No limits known beyond the core developer's statements above.

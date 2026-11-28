@@ -4,7 +4,7 @@ type: best-practice
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, official]
+basis: [official]
 components: [cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -43,12 +43,8 @@ copy.
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| 16 x (`move.l dn,dm` + `add.l`), split apart | 9.1 cycles | Core 12841 | CCC (M) |
-| Same, adjacent | 5.1 cycles | Core 12841 | Same |
-| Same with E registers, adjacent | 1 pair per cycle | Core 12841 | Same |
-| `fmove.x` + `fmul.x`, independent pairs, split / adjacent | 2.25 / 1.12 cycles per pair | Core 12841 | fpu3 test (M) |
+The PRM's fusing table (official): a fused pair is treated by the core as a
+single instruction.
 
 ## When not to use
 
@@ -56,5 +52,3 @@ copy.
   them for a forward copy whose destination is less than 8 bytes ahead of the
   source. See [fused-copy-overlap.md](../pitfalls/fused-copy-overlap.md).
 - `subq.l #1,dn` + `bpl` does not fuse; `fsub` does not fuse.
-- Fused FPU pairs count as 2 instructions in IEP1/IEP2: measure them with
-  CCC.

@@ -4,7 +4,7 @@ type: reference
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, other]
+basis: [other]
 components: [libraries]
 applies_to:
   core: "any"
@@ -14,8 +14,6 @@ tags: [workbench, wbconfig, iprefs, wbpattern, backdrop, wallpaper, icon-font, f
 sources:
   - "Disassembly of AmigaOS 3.5 C:IPrefs 44.23 (30.11.1999) and AmigaOS 3.9 workbench.library 45.102, 2026-11-18"
   - "ApolloOS-Port commits 2e09af9, cfe53b4 and 2a68741 (2026-11-18): workbench/c/iprefs/wbpatternprefs.c, fontprefs.c, workbench/prefs/wbpattern/"
-  - "File format measured with R9.6's Prefs/WBPattern on an Apollo V4, ApolloOS R10 dev card, 2026-11-18 (one option per save, file compared)"
-  - "Hardware test on an Apollo V4, ApolloOS R10 dev card, 2026-11-18: wallpaper and XEN 9 icon labels at boot with only R10's IPrefs"
 ---
 
 ## Summary
@@ -24,8 +22,7 @@ The AmigaOS 3.5/3.9 Workbench does not read `WBPattern.prefs` or the icon
 font from `font.prefs` itself. IPrefs loads them and hands them over through
 the private, undocumented `WBConfig()` call of workbench.library. ApolloOS
 R10 runs the AmigaOS 3.9 workbench.library (45.102), so its own IPrefs uses
-the same call; this file documents it, and the `WBPattern.prefs` format of
-the 3.5+ WBPattern editor.
+the same call; this file documents it.
 
 ## Details
 
@@ -93,35 +90,6 @@ frees the bitmap), then the struct (`AllocVec`/`FreeVec` in 44.23).
 
 To free a returned struct: `CloseFont()` on +4, then the struct.
 
-### WBPattern.prefs (AmigaOS 3.5+ editor format)
-
-`ENV:Sys/WBPattern.prefs`, `FORM PREF` with these chunks in this order:
-
-| Chunk | Size | Contents |
-|---|---|---|
-| `PRHD` | 6 | prefs header, all 0 |
-| `FIP0` | 4 | one option byte per placement (Workbench, Windows, Screen), then one global byte |
-| `WPOS` | 4 | `$0000000B` as the editor writes it; meaning unknown, keep it as read |
-| `PTRN` | 24 + n | one per placement: `struct WBPatternPrefs` (`prefs/wbpattern.h`), then n data bytes |
-
-`FIP0` option byte of a placement:
-
-| Bits | Meaning |
-|---|---|
-| `$0F` | precision: 0 Image, 1 Icon, 2 GUI, 3 Exact, 4 True-color, 5 None |
-| `$10` | "Standard" (set in all four bytes by the editor's Standard gadget) |
-| `$20` | centre the picture |
-| `$40` | tile the picture |
-| `$80` | fill the border (only together with `$20`) |
-
-The global (4th) byte: `$02` = "Lock pens 4-7".
-
-`PTRN`: `wbp_Which` = 0 Workbench, 1 Windows, 2 Screen. A picture has
-`wbp_Flags` bit `WBPF_PATTERN` clear and the file name (with its NUL) as data.
-A pattern has `WBPF_PATTERN` set and the planar 16x16 pattern as data; the
-editor writes an all-zero 96-byte pattern for "no backdrop". The centre /
-tile / fill options are **not** in `wbp_Flags`; they are in `FIP0`.
-
 ## Differences from AmigaOS / AROS / 68060
 
 - **AROS:** `WBConfig()` is a stub in AROS's workbench.library, and AROS's
@@ -132,8 +100,6 @@ tile / fill options are **not** in `wbp_Flags`; they are in `FIP0`.
   after `DTM_PROCLAYOUT`, as AmigaOS's picture.datatype does. If it returns
   the source bitmap, the Workbench shows no backdrop (fixed in ApolloOS R10,
   ApolloOS-Port commit 9617ad6).
-- **The prefs file** of the 3.5+ editor keeps its options in `FIP0`; reading
-  `wbp_Flags` for them (as older code does) finds 0.
 
 ## Do / Don't
 
