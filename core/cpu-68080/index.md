@@ -51,7 +51,6 @@ converted in [prm/](prm/index.md).
 | BANK prefix, E and B registers | [bank-prefix.md](bank-prefix.md) |
 | ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
 | CCC and IEP counters | [performance-counters.md](performance-counters.md) |
-| Core bugs, by core revision | [core-bugs-by-revision.md](core-bugs-by-revision.md) |
 
 Best practices and pitfalls for the 68080 are in `core/best-practices/` and
 `core/pitfalls/`.

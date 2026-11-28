@@ -390,7 +390,7 @@ ApolloCrossDev, copies it to a V4 with ApolloExplorer (`acp`), runs it there
 (`ash`), and stores the output, the serial log and optionally a screenshot
 or video in `build/v4/`. A test prints `PASS`, `FAIL` and `VALUE` lines (see
 `tools/v4/tests/akbtest.h`). Variants of one test (`v4:variant`) run
-alternately, as `guides/benchmark-method.md` asks. The script's header lists
+alternately. The script's header lists
 the environment variables for the V4's address, serial port, capture device
 and power plug.
 

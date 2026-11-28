@@ -26,7 +26,7 @@ OS-specific guidelines yet.
 ### Detecting Apollo V4 hardware
 
 Gate 68080 code on AttnFlags bit 10 and FPU code on the 68881 flag at run
-time: see [best-practices/detect-68080-and-fpu-at-run-time.md](best-practices/detect-68080-and-fpu-at-run-time.md).
+time.
 
 ### OS functions per target OS
 
