@@ -4,7 +4,7 @@ type: best-practice
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured]
+basis: [core-developer]
 components: [cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -64,18 +64,8 @@ loop:
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| CRC, one chain | 178 cycles | Core 12841 | CCC counter, trained loop (M) |
-| CRC, two interleaved chains | 89 cycles | Core 12841 | Same |
-| SHA-256, one chain | 660 cycles | Core 12841 | Same |
-| SHA-256, two interleaved chains | 464 cycles | Core 12841 | Same |
-
-This was the biggest single win in the guide's projects.
+No evidence beyond the core developer's statement above.
 
 ## When not to use
 
-- When the loop is already issue-bound (every slot filled), software
-  pipelining or interleaving gains nothing: it did not help BlitTemplate,
-  Huffman or Rice decoding (M).
 - When the second chain needs extra registers that force spills to memory.

@@ -4,7 +4,7 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -15,7 +15,6 @@ related:
   - toolchain/pitfalls/gcc-bbb-propagate-moves-ice.md
 sources:
   - "github.com/WDrijver/ApolloCrossDev issue #36 and pull request #37 (bbb-propagate-moves-addr-exit-fix.patch, merged 2026-11-25)"
-  - "Reproduction with GCC-6.50-Dev 6.5.0b, installed 2026-11-25 before pull request #37 (this file, Evidence)"
 ---
 
 ## Symptom
@@ -68,27 +67,6 @@ out:
 }
 ```
 
-At `-O2 -m68020`, before the fix, the loop advances `a0`, but the early exit
-computes `p - s` from `a1`, which still holds `s`:
-
-```text
-    move.l d5,a1           ; a1 = s
-    ...
-    move.l a1,a0
-.L4:
-    clr.l d1
-    move.b (a0)+,d1        ; p advances in a0 only
-    move.b d1,d4
-    and.b d3,d4
-    jne .L9                ; early exit
-    ...
-.L9:
-    sub.l d5,a1            ; p - s from a1 = s: always 0
-```
-
-Every early exit after the first iteration returns `acc` instead of
-`3 * (p - s) + acc`.
-
 ## Right
 
 Use GCC-6.50-Dev installed on or after 2026-11-25, after pull request #37
@@ -100,14 +78,12 @@ affected file with `-fbbb=-`, or reinstall GCC-6.50-Dev.
 
 In `-S` output, look for a loop that post-increments one address register
 and has an exit label that reads another address register which the loop
-never writes. Compare with `-fbbb=-`, where the loop copies the pointer
-back (`move.l a0,a1`) inside the loop.
+never writes.
 
 ## Evidence
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| The early exit at `.L9` computes `p - s` from `a1`, which still holds `s`; `-fbbb=-` copies `a0` to `a1` inside the loop | (M) 2026-11-25 | any (compiler output) | GCC-6.50-Dev 6.5.0b installed 2026-11-25 08:34 (before PR #37), `-O2 -m68020 -S`, with and without `-fbbb=-` |
 | Cause: increment size taken from a `strict_low_part` (VOIDmode) destination; no copy emitted for two address registers with offset 0 | (SRC) | any | `bbb-propagate-moves-addr-exit-fix.patch`, ApolloCrossDev issue #36 |
 | With the fix, `.L9` uses `a0 - 1`, the same as `-fbbb=-` | (SRC) ApolloCrossDev PR #37 | any (compiler output) | Patch description |
 | Only GCC-6.50-Dev applies the patch | (SRC) | any | `GCC-6.50-Dev-*.sh` and `GCC-6.50-Stable-*.sh`, ApolloCrossDev `c1fba26a4` |

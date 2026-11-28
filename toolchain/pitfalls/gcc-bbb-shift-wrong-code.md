@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -20,12 +20,10 @@ sources:
 
 ## Symptom
 
-Wrong results, without any warning, at `-O2` and `-Os`, for 68000 to 68080:
-
-- An addition or index that uses a shift count gives a result that depends
-  on what was left in the register. A typical victim is a `BYTE` or `WORD`
-  loop counter used both as a shift count and as an array index.
-- A table-driven CRC loses its high byte (seen with `-O2 -m68080`).
+Wrong results, without any warning, at `-O2` and `-Os`, for 68000 to 68080.
+An addition or index that uses a shift count gives a result that depends
+on what was left in the register. A typical victim is a `BYTE` or `WORD`
+loop counter used both as a shift count and as an array index.
 
 ## Cause
 
@@ -70,9 +68,7 @@ Compile with `-S` and look for a register that is loaded with `move.w`,
 used as a shift count and then used as a 32-bit value with no `ext.l` in
 between. Compare the results with the same code built with `-fbbb=-`.
 
-CI checks that GCC-6.50-Dev keeps the `ext.l` in the example above. A Dev
-install built before the fix (2026-10-08) still drops it, while `-fbbb=-`
-keeps it:
+CI checks that GCC-6.50-Dev keeps the `ext.l` in the example above:
 
 ```c
 // kb:compile
@@ -88,6 +84,4 @@ int f(const short *p, int x)
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| Shift-count case: up to 20000 wrong results per function before the fix, 0 after | (M) | any | 20000 calls with garbage in the scratch registers, `-O2`/`-Os` 68020 and `-O2` 68080, on a V4 |
-| CRC case: 99612 of 100000 calls wrong before the fix, 0 after | (M) | any | `-O2 -m68080` and `-O2 -m68020 -mtune=68080`, on a V4 |
 | `-fbbb=-` or leaving out the pass letter hides each bug | (SRC) | any | ApolloCrossDev PR #10 |

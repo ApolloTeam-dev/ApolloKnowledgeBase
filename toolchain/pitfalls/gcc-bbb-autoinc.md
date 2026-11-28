@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -69,5 +69,4 @@ Scc.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| Miscompile as described | (M) | any | Real project code, `-S` output |
 | Fix in ApolloCrossDev PR #5, applied by the Dev scripts only | (SRC) | any | Pull request, install scripts |

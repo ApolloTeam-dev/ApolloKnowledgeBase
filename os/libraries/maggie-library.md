@@ -4,7 +4,7 @@ type: reference
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [libraries, saga-3d-maggie]
 applies_to:
   core: "Core 12841+"
@@ -14,8 +14,6 @@ related:
   - os/pitfalls/maggie-library-side-effects.md
   - os/libraries/maggie-library-functions.md
   - core/saga-3d-maggie/registers.md
-  - core/pitfalls/maggie-depth-test-colour-write.md
-  - core/pitfalls/maggie-span-tail.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 15.1 and 15.3-15.8"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17), MaggieLibrary_API.md"
@@ -34,8 +32,7 @@ before using it: a call changes your task's FPCR and E registers.
 Source: <https://github.com/RMortenB/MaggieLibrary>, the golden source.
 These notes were read against commit `64c78ef` (2026-08-17); the full API is
 in `MaggieLibrary_API.md`, and every function with its registers is in
-[maggie-library-functions.md](maggie-library-functions.md). Version tested on a V4: `maggie 4.0 (Sep 9 2026)`,
-AmigaOS 3.9.
+[maggie-library-functions.md](maggie-library-functions.md).
 
 ### Linking and building (SRC)
 
@@ -160,9 +157,6 @@ per draw (`magSetRGB`), multiplied with the texture and the light.
   and setup times per frame. "Spans" is the raster; "Setup" is the CPU work
   (transform, clipping, setup, edge walk). `PROFILE=2` adds a per-edge timer,
   which doubles the edge cost.
-- The FPU rules apply to your own transform code: one FP register write per
-  cycle, fmul 5 and fadd 6 cycles of latency, 3 cycles per FP-to-integer
-  conversion (see [core/cpu-68080/fpu-performance-model.md](../../core/cpu-68080/fpu-performance-model.md)).
 
 ## Differences from AmigaOS / AROS / 68060
 

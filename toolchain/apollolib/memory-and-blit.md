@@ -12,8 +12,6 @@ applies_to:
 tags: [apollolib, memcpy, fill, endian, blit, alpha, ammx, move16]
 related:
   - toolchain/apollolib/index.md
-  - core/cpu-68080/measured-instruction-costs.md
-  - core/best-practices/align-copy-destination.md
   - toolchain/pitfalls/apollolib-known-bugs.md
 sources:
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibASM.s, _Lib.h), commit 639e195 (2026-11-04)"
@@ -40,10 +38,6 @@ All take their arguments in registers; the prototypes in
 | `ApolloCopyLongs(s, d, size)` | a0, a1, d3 = bytes | 4 bytes | **Ignored** |
 | `ApolloFillLongs(d, value, size)` | a1, d4, d3 = bytes | 4 bytes | **Ignored** |
 | `ApolloFillBlock(d, count, value)` | a0, d3 = bytes, d4 | 32 bytes (4 × AMMX `store`), 32-byte aligned | **Ignored** |
-
-`move16` needs no alignment on the 68080, but is never faster than
-aligned AMMX or quad moves (see
-[measured-instruction-costs.md](../../core/cpu-68080/measured-instruction-costs.md)).
 
 ### Endian swap
 
@@ -83,7 +77,5 @@ The blit routines work on R5G6B5 pixels (16-bit modes).
 
 - DO give sizes in multiples of 32 (`ApolloCopyBlock32`, `ApolloFillBlock`)
   or 4 (`ApolloCopyLongs`, `ApolloFillLongs`).
-- DO align the destination of large copies (see
-  [align-copy-destination.md](../../core/best-practices/align-copy-destination.md)).
 - DON'T use `ApolloEndianSwapLongBuffer` from an ApolloLib older than
   639e195: it swapped words, not bytes.

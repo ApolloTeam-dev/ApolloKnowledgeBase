@@ -1,10 +1,10 @@
 ---
-title: TOUCH slows sequential streams, and only one form is valid
+title: Only one TOUCH form is valid
 type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured, official]
+basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -19,42 +19,35 @@ sources:
 
 ## Symptom
 
-- A loop with `touch` on a sequential stream takes twice as long.
-- A program crashes after a `touch` with a full extension word, or a
-  `touch (An)` writes memory.
+A `touch` written in any form other than the 2-word `(An,Xn)` brief
+extension does not do what the PRM describes.
 
 ## Cause
 
-- The CPU already prefetches sequential streams; `touch` only adds work.
-- The only valid form is the 2-word `(An,Xn)` brief extension (G). A
-  full-extension form is decoded as 2 words, so the next word runs as an
-  instruction.
-- The PRM's `touch (An)` encoding (`$F61x`) is `move16 (An),abs.l` (M).
+- The only valid form is the 2-word `(An,Xn)` brief extension (G).
+- The PRM allows only mode 6 with a brief extension and no multiplier
+  (official).
 
 ## Wrong
 
 ```asm
-loop:
-    touch   64(a0,d1.l)     ; on a sequential stream: 2x slower
-    move.l  (a0)+,d2
-    ; ...
+; kb:no-assemble vasm rejects this form
+    touch   (a0)            ; not mode 6 with a brief extension
 ```
 
 ## Right
 
-Use `touch d8(An,Dn)` only for random accesses, about 12–15 cycles before the
-data is needed:
+Use `touch d8(An,Dn)`:
 
 ```asm
-    touch   0(a1,d1.l)      ; random lookup, issued early
-    ; ... 12-15 cycles of other work ...
+    touch   0(a1,d1.l)      ; 2-word brief extension
+    ; ... other work ...
     move.b  0(a1,d1.l),d2
 ```
 
 ## Detection
 
-Search for `touch` in loops that walk memory with `(An)+` or a fixed stride,
-and for `touch (An)` or full-extension `touch` forms.
+Search for `touch (An)` or full-extension `touch` forms.
 
 ## Evidence
 
@@ -62,6 +55,3 @@ and for `touch (An)` or full-extension `touch` forms.
 |---|---|---|---|
 | Only mode 6, brief extension, no multiplier | (official) PRM, TOUCH page | any | Manual |
 | Only the 2-word `(An,Xn)` brief extension is valid | (G) | Core 12841 | Statement |
-| `touch` on a sequential stream doubles the cycles | (M) | Core 12841 | CCC |
-| `$F61x` (`touch (An)` in the PRM) is `move16 (An),abs.l` | (M) | Core 12841 | Test program |
-| A full-extension form runs the next word as an instruction (crash) | (M) | Core 12841 | Test program |

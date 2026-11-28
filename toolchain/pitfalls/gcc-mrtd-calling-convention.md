@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -12,7 +12,6 @@ applies_to:
 tags: [gcc, mrtd, rtd, calling-convention, ice, miscompile]
 related:
   - toolchain/compiler-variants.md
-  - toolchain/pitfalls/calling-assembler-from-gcc.md
 sources:
   - "github.com/WDrijver/ApolloCrossDev pull request #9 (merged on 2026-11-03)"
   - "github.com/WDrijver/ApolloCrossDev GCC-6.50-Dev-Linux.sh (2026-11-03)"
@@ -60,8 +59,7 @@ The ICE above, or a link of `-mrtd` objects with a C library that was not
 built with `-mrtd`.
 
 CI checks that GCC-6.50-Dev compiles a call with stack arguments under
-`-mrtd`. A Dev install built before the fix (2026-10-08) stops on this file
-with the ICE above, at `-O0` and `-O2`. The called function must be external:
+`-mrtd`. The called function must be external:
 GCC inlines one from the same file, and no call is left to test.
 
 ```c
@@ -76,6 +74,5 @@ int callit(int x) { return add3(x, 2, 3) + 1; }
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| ICE on every call before the fix | (M) | any | Test case in ApolloCrossDev PR #9 |
-| Correct with the fix | (M) | any | Test program built entirely with `-mrtd`, 10 tests, `-O0` to `-O3` and `-Os`, 68020/68040/68080, under vamos and on a V4 (3 rounds) |
-| No change in code built without `-mrtd` | (M) | any | 400 C and 38 C++ files, byte-identical assembly |
+| No `call_pop` patterns, bbb stack adjustment and cc0 `tst.l d0` defects; fixed in ApolloCrossDev PR #9, only GCC-6.50-Dev applies it | (SRC) | any | Pull request, `GCC-6.50-Dev-Linux.sh` |
+| GCC-6.50-Dev compiles a call with stack arguments under `-mrtd` | CI | any | `kb:compile` block in Detection |

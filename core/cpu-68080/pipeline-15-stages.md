@@ -4,7 +4,7 @@ type: reference
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured, official]
+basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -57,21 +57,16 @@ hazard unit, the D-cache read and the write FIFO.
 - **One memory address per cycle.** There is one EAMEM, shared by all
   pipes. Two loads in one cycle are impossible by design. The data cache does
   one read and one write per cycle, so a read-modify-write such as
-  `add.l #1,mem` runs at about 1 per cycle (G, 2026-11-03). Measured with
-  `dbra` on Core 12556: 2 cycles per iteration (M, see
-  [caches-and-memory.md](caches-and-memory.md)).
+  `add.l #1,mem` runs at about 1 per cycle (G, 2026-11-03).
 - **The ALU-to-EA bubble.** Addresses are computed at stage 8; an ALU result
   arrives at stage 11/12. A Dn produced by the ALU and used for an address by
-  a following instruction arrives 3–4 stages too late (M: write it about 4
-  cycles earlier). A load into An used as an address waits the same way
-  (D-cache read at 10, register write at 12): load → indexed load measured
-  about 4 cycles (M). See [alu-to-ea-bubble.md](../pitfalls/alu-to-ea-bubble.md).
+  a following instruction arrives 3–4 stages too late. A load into An used
+  as an address waits the same way (D-cache read at 10, register write at
+  12). See [alu-to-ea-bubble.md](../pitfalls/alu-to-ea-bubble.md).
 - **Load then use is cheap.** The D-cache read (10) sits right before the ALU
   (11), so a loaded value feeds the ALU without a bubble.
-- **FPU and AMMX only in pipe 1.** Only decoder 1 feeds the FPU and AMMX. This
-  matches the counters: every FPU instruction counts in IEP1 (M).
-- **Three ALUs, three EA units.** The hardware for 3 pipes is drawn; Core
-  12798–12841 enables 2 (IEP3 = 0, M).
+- **FPU and AMMX only in pipe 1.** Only decoder 1 feeds the FPU and AMMX.
+- **Three ALUs, three EA units.** The hardware for 3 pipes is drawn.
 - **Write-through cache with write combining** (G). Writes go to memory
   through write combining and a write FIFO: for a few cycles the CPU collects
   writes, then commits them to the memory controller. That makes loops such
@@ -95,13 +90,13 @@ hazard unit, the D-cache read and the write FIFO.
 
 - The PRM ([prm/pipeline.md](prm/pipeline.md)) lists 7 stages and a 2-cycle
   ALU-to-EA bubble. The diagram shows 15 stages. Gunnar counts the bubble as
-  2 cycles and says it may grow in future cores (G, 2026-11-03); to hide it
-  fully, the measurements needed the Dn written about 4 cycles earlier (M).
+  2 cycles and says it may grow in future cores (G, 2026-11-03).
 - The 68060's pipelines are not a model for the 68080: its EA and ALU stages
   and its memory port differ.
 
 ## Do / Don't
 
-- DO compute addresses at least 4 cycles before use, or keep them in An.
+- DO compute addresses well before use (the bubble is 2 cycles and may
+  grow, G), or keep them in An.
 - DON'T plan for two memory accesses in one cycle.
 - DON'T expect FPU or AMMX instructions in pipe 2.

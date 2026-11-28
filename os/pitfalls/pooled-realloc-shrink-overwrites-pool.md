@@ -4,17 +4,14 @@ type: pitfall
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [libraries]
 applies_to:
   core: "any"
   os: [apolloos-r10, amigaos-3.9, amigaos-3.2]
 tags: [memory, pools, realloc, freepooled, alert, freetype, porting]
-related:
-  - os/pitfalls/library-globals-shared-between-tasks.md
 sources:
   - "ApolloOS-Port commit aac8859 (2026-11-18): external/freetype-2.10.0/builds/aros/src/base/ftsystem.c"
-  - "Hardware test on a V4 (DEV card, ApolloOS R10 ROM), 2026-11-18"
 ---
 
 ## Symptom
@@ -24,10 +21,6 @@ exec pool fails some time after the real error, in an unrelated `FreePooled`:
 Recoverable Alert `0x0100000F` "Memory header not located", with the PC in
 exec's pool manager (`PoolManagerAlert`). The task that shows the alert is
 often a helper task, and its parent then waits forever for it.
-
-On ApolloOS R10 before the fix, System/FTManager raised this alert within
-5 seconds of every start, in the task that scans `Fonts:TrueType` with
-freetype2.library.
 
 ## Cause
 
@@ -85,6 +78,4 @@ the same FreeType wrapper wrote to address 0 when the pool was empty.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| FTManager raised alert 0x0100000F (PC in PoolManagerAlert) within 5 s of every start | (M) 2026-11-18 | Core 12856 | V4 DEV card, R10 ROM, freetype2.library 2.10.0 AROS port; started over rxnet, 2 of 2 starts |
 | `ft_realloc` copied `cur_size` bytes into the new block | (SRC) `builds/aros/src/base/ftsystem.c`, FreeType 2.10.0 AROS port | any | source reading |
-| With the copy limited to `min(cur_size, new_size)` the alert is gone, FTManager lists the 74 TrueType fonts, quits cleanly, and the library expunges | (M) 2026-11-18 | Core 12856 | same test, ApolloOS-Port commit aac8859 |

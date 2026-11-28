@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, official, source-code]
+basis: [official, source-code]
 components: [toolchain, cpu-68080]
 applies_to:
   core: "Core 12841"
@@ -27,15 +27,11 @@ written as an absolute address.
 ## Cause
 
 - With `-m68080`, vasm optimizes an absolute destination `move.x <src>,label`
-  into a PC-relative destination `label(pc)` by default. It does the same
-  for addq/subq, bchg/bclr/bset, eor, fmove and AMMX stores.
+  into a PC-relative destination `label(pc)` by default.
 - The 68080 computes a PC-relative destination wrongly when the source uses
   the full extension format (for example `(table.l,d0.w)` or memory
   indirect). See [core/pitfalls/pc-relative-destination.md](../../core/pitfalls/pc-relative-destination.md).
-- This optimization is on by default; `-opt-speed` is not what causes it.
-  `-nodpc` and `opt` directives do not turn it off; only `-no-opt` does.
-- ApolloCrossDev ships vasm 2.0f (SRC), which has this behaviour (M). The
-  vasm author has been informed; a fix will come in a future ApolloCrossDev
+- ApolloCrossDev ships vasm 2.0f (SRC). The vasm author has been informed; a fix will come in a future ApolloCrossDev
   update.
 
 ## Wrong
@@ -54,13 +50,9 @@ full-format source with a label destination:
     move.b  (table.l,d0.w),(a1)
 ```
 
-Or assemble that file with `-no-opt`. That turns off **all** vasm
-optimizations (also `moveq` for `move.l #imm` and branch-size choices), so
-optimize those by hand.
-
 ## Detection
 
-Assemble with a listing (`-L file.lst`) and look for MOVE and the other
+Assemble with a listing (`-L file.lst`) and look for MOVE and other
 instructions above with destination mode 7/2 (`d16(pc)`) and a full-format
 source operand.
 
@@ -69,6 +61,5 @@ source operand.
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | PC-relative destination is not calculated correctly with some extended source formats | (official) PRM, integer unit page | any | Manual |
-| vasm `-m68080` makes `(d16,PC)` destinations by default; only `-no-opt` stops it | (M) | any | vasm 2.0f/2.0g listings |
 | The fix belongs in vasm `cpu.c`: `APOLLO_PCDEST` misses operand types DN/MA/MI/BS/CT | (SRC) | any | vasm source |
 | ApolloCrossDev ships vasm 2.0f | (SRC) | any | `vasm.c`: `_VER "vasm 2.0f"` |

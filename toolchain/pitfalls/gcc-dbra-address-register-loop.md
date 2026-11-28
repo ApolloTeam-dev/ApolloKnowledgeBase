@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [measured, source-code]
+basis: [source-code]
 components: [toolchain]
 applies_to:
   core: "any"
@@ -21,17 +21,16 @@ sources:
 ## Symptom
 
 A loop with a 16-bit counter runs about 4 billion times instead of the
-intended count, at `-O2`. It always shows on real Fast RAM; under emulators
-only when the low word of the pointer is `$8000` or higher.
+intended count, at `-O2`.
 
 ## Cause
 
 GCC's m68k patterns `*dbne_hi`/`*dbge_hi` emit `subq.w #1,An; cmp.w #-1,An`,
 which is a 32-bit operation on an address register. After ivopts builds a
 UWORD counter from a pointer, the high word never reaches −1. The bug is
-GCC's, not the core's: the same loop also runs away on a real 68060.
+GCC's, not the core's.
 
-The fix (`tst.w An; subq.w #1,An; jne`, also faster) is
+The fix (`tst.w An; subq.w #1,An; jne`) is
 `m68k-dbra-hi-addrreg-fix.patch` from ApolloCrossDev pull request #7, merged
 on 2026-11-03. A later merge dropped the step that applies it; it was put
 back in GCC-6.50-Dev the same day. GCC-6.50-Stable and GCC-6.50-Base do not
@@ -56,7 +55,7 @@ Use GCC-6.50-Dev installed on or after 2026-11-03 (its install log shows
 "Applying the m68k dbra HI address-register fix"). With another variant or
 an older install:
 
-- compile with `-fno-ivopts` (3–6 % slower on the tested code), or
+- compile with `-fno-ivopts`, or
 - mark the affected function `__attribute__((noinline))`.
 
 ## Detection
@@ -67,7 +66,4 @@ Compile with `-S` and look for `subq.w #1,aN` followed by `cmp.w #-1,aN`.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| Loop runs away on Fast RAM | (M) | any | Real project, V4 |
-| `tst.w An` tests only bits 15–0; `subq` to An leaves the CCR alone | (M) | Core 12841 | Self-checking test tstan, 252 checks x 3 passes; 0 failures on the 080 and on a real 68060 |
-| The old GCC loop also runs away on a real 68060 | (M) | 68060 | Same test |
 | Fix in ApolloCrossDev PR #7, applied by the Dev scripts | (SRC) | any | Pull requests, install scripts |
