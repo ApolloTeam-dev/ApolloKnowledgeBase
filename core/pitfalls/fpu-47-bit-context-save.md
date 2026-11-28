@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [core-developer, measured, official]
+basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
   core: "Core 12830-12841"
@@ -43,8 +43,7 @@ Apollo extended layout ([prm/fpu/fmovem.md](../cpu-68080/prm/fpu/fmovem.md)).
 ## Right
 
 - Keep exact integer arithmetic in doubles at 47 significant bits or less.
-- Don't use the `1.5*2^52` trick; convert with `fmove.l` in RZ mode instead
-  (see [fpu-float-to-integer-conversion.md](fpu-float-to-integer-conversion.md)).
+- Don't use the `1.5*2^52` trick.
 - Exchange values through memory with `fmove.d`, which keeps all bits.
 
 Gunnar (G, 2026-10-30): a new `FMOVEM` in the 3-operand encoding will save
@@ -62,5 +61,4 @@ significant bits.
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | Apollo extended format in memory differs from Motorola's | (official) PRM, FMOVEM page | any | Manual |
-| About 3150 changed values per 20 M checks in a busy loop; values of 47 bits or less never change | (M) | Core 12830-12841 | Busy-loop check |
 | New 64-bit FMOVEM in the 3-operand encoding planned | (G, 2026-10-30) | Future core | Statement |
