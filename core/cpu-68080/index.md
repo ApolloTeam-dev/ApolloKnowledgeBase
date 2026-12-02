@@ -50,6 +50,8 @@ converted in [prm/](prm/index.md).
 | BANK prefix, E and B registers | [bank-prefix.md](bank-prefix.md) |
 | ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
 | CCC and IEP counters | [performance-counters.md](performance-counters.md) |
+| Decoder map of Core 12883+: every opcode form, implemented or planned, 2nd/3rd pipe | [decoder/index.md](decoder/index.md) (generated from `sources/official/cpu-decoder/`) |
+| New and changed instructions in Core 12883+ | [new-instructions-core-12883.md](new-instructions-core-12883.md) |
 
 Best practices and pitfalls for the 68080 are in `core/best-practices/` and
 `core/pitfalls/`.
