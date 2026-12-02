@@ -44,6 +44,10 @@ instructions do and what they cost is not documented yet.
   release counts, since all developers work on it (G, 2026-12-02). When a
   new sheet arrives, regenerate the decoder pages and update this file to
   that core; do not keep older development cores apart.
+- Behaviour on older cores is not recorded. When a core becomes a
+  **release** core, the core developer marks it specifically for AKB to
+  record (G, 2026-12-02); until then everything here describes the latest
+  development core only.
 - Encodings: [decoder/index.md](decoder/index.md). Semantics in the right
   column are the names in the sheet, not descriptions; where nothing more
   is known, it says so.
@@ -72,8 +76,9 @@ instructions do and what they cost is not documented yet.
 - **Saturating word add is signed.** At the encodings where the PRM has
   PADDUSB and PADDUSW (unsigned saturated), the sheet has PADDus.B
   (unsigned, byte) and **PADDss.W (signed, word)**, plus PSUBus.B and
-  PSUBss.W (G). Code that relied on PADDUSW being unsigned must be checked
-  on Core 12883+.
+  PSUBss.W (G). Code written from the PRM's PADDUSW (unsigned) gets signed
+  saturation on Core 12883+. How older cores behave is not recorded (see
+  "Reading this file").
 - Same encoding, new name: STOREILM → **STOREM2**, PACK3216 → **PACKPIX**,
   UNPACK1632 → **UNPACKPIX** (PACKPIX/UNPACKPIX may also have changed
   meaning: not documented), TRANS → TRANS-Hi / TRANS-LO / TRANSi-LO,
