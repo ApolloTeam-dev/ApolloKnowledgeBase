@@ -15,9 +15,11 @@ related:
   - core/cpu-68080/prm/instruction-fusing.md
   - core/cpu-68080/pipeline-15-stages.md
   - core/best-practices/use-fusable-pairs.md
+  - core/cpu-68080/decoder/index.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 2.1-2.4"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
+  - "Gunnar (core developer), on the decoder sheet: the cpu-decoder is leading for the 2nd pipe, 2026-12-02 (relayed by WDrijver)"
 ---
 
 ## Summary
@@ -37,6 +39,11 @@ only starts on the second pass over the code.
 - In practice: move, and, or, add, sub, cmp, ori, andi, subi, eori, cmpi,
   btst/bclr/bset/bchg, movea, jsr, jmp, rts, bsr, not, neg, swap, pea, clr,
   ext, lea, dbra, bcc, bra, moveq, suba, adda, cmpa, tst and the shifts.
+- **From Core 12883 the decoder map is leading** (G, 2026-12-02): it
+  lists per opcode form whether it can issue in the 2nd (and 3rd) pipe,
+  see [decoder/index.md](decoder/index.md). It does **not** mark Bcc,
+  BSR, JSR and RTS (nor DBcc other than DBF) for the 2nd pipe; BRA, JMP
+  and DBF it does. Where the list above disagrees, the decoder map holds.
 - Never in pipe 2:
   - addx, subx, negx (they need the flags from pipe 1, not ready mid-cycle);
   - bitfields;

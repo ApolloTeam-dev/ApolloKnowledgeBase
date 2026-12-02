@@ -19,6 +19,7 @@ related:
 sources:
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12883, sources/official/cpu-decoder/ (relayed by WDrijver, 2026-12-02)"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), answers on PR 102: the cpu-decoder is leading for the pipes; a PRM update with function and cost of the new instructions is expected, 2026-12-02 (relayed by WDrijver)"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
   - "ApolloOS-Port docs/perf/finding-core12883-decoder.md, comparison of the sheet with the PRM (WDrijver, 2026-12-02)"
 ---
@@ -90,10 +91,15 @@ pipes in the second and third (G):
   CAS/CAS2, ADDX/SUBX, ABCD/SBCD, CHK, and all AMMX and FPU instructions.
 
 The sheet does not mark Bcc, BSR, JSR and RTS for the second pipe, where
-[superscalar-issue.md](superscalar-issue.md) lists them as pairing in
-practice (G, earlier). Which holds on Core 12883, and whether "Bcc" in the
-sheet means the issue slot or the branch unit, is not documented: ask the
-core developer before relying on either.
+the older [superscalar-issue.md](superscalar-issue.md) list has them. The
+decoder sheet is leading (G, 2026-12-02): on Core 12883+ they issue in
+the first pipe only.
+
+### Function and cost of the new instructions
+
+Not documented yet. An update of the 68080 PRM with the function and
+cost of the new instructions is expected (G, 2026-12-02); this file and
+[prm/](prm/index.md) are to be updated from it.
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -109,6 +115,6 @@ core developer before relying on either.
 - DO close counted loops with DBF ([close-loops-with-dbra.md](../best-practices/close-loops-with-dbra.md)):
   the sheet marks DBF for the second pipe (G).
 - DON'T use a planned form, or rely on a meaning taken only from a name in
-  the sheet, until the core developer documents it.
+  the sheet, until the PRM update documents it.
 - DON'T reach for these to replace simple 1-cycle instructions without a
   measured baseline: [simple-1-cycle-instructions-first.md](../best-practices/simple-1-cycle-instructions-first.md).
