@@ -19,7 +19,7 @@ related:
 sources:
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12883, sources/official/cpu-decoder/ (relayed by WDrijver, 2026-12-02)"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
-  - "Gunnar (core developer), answers on PR 102: the cpu-decoder is leading for the pipes; a PRM update with function and cost of the new instructions is expected, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), answers on PR 102: the cpu-decoder is leading for the pipes; a PRM update with function and cost of the new instructions is expected; only the latest development core release is relevant, 2026-12-02 (relayed by WDrijver)"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
   - "ApolloOS-Port docs/perf/finding-core12883-decoder.md, comparison of the sheet with the PRM (WDrijver, 2026-12-02)"
 ---
@@ -39,6 +39,11 @@ instructions do and what they cost is not documented yet.
 - Every fact comes from the decoder sheet (G), compared with the PRM
   (official). "Implemented" means not grey in the sheet for Core 12883;
   "planned" means grey: not yet implemented (G).
+- No per-instruction "introduced in core" is kept: each decoder sheet
+  belongs to one core release, and for development cores only the latest
+  release counts, since all developers work on it (G, 2026-12-02). When a
+  new sheet arrives, regenerate the decoder pages and update this file to
+  that core; do not keep older development cores apart.
 - Encodings: [decoder/index.md](decoder/index.md). Semantics in the right
   column are the names in the sheet, not descriptions; where nothing more
   is known, it says so.
@@ -110,8 +115,9 @@ cost of the new instructions is expected (G, 2026-12-02); this file and
 
 ## Do / Don't
 
-- DO check the core before using any form from this list; keep a path for
-  cores before 12883.
+- DO target the latest development core for these forms (G); if a program
+  must also run on release cores, check the core and keep a path without
+  them.
 - DO close counted loops with DBF ([close-loops-with-dbra.md](../best-practices/close-loops-with-dbra.md)):
   the sheet marks DBF for the second pipe (G).
 - DON'T use a planned form, or rely on a meaning taken only from a name in
