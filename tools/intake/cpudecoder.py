@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""Document intake: convert Gunnar's 68080 decoder sheet
+(sources/official/cpu-decoder/decoder_cpu.ods) into core/cpu-68080/decoder/.
+
+  cpudecoder.py           regenerate core/cpu-68080/decoder/
+  cpudecoder.py --check   exit 1 if the generated files are out of date
+
+The sheet is leading (CONTRIBUTING.md section 11). Never edit the generated
+files: change the original, or this script, and regenerate. Uses only the
+Python standard library.
+
+The original is a spreadsheet with four sheets (INT, 3DNOW, AMMX, FPU), one
+row per instruction form: the bits of the first opcode word and of the
+extension word, plus two colour columns. Each release of the sheet belongs
+to one development core release (CORE below); replace the file and set CORE
+when a new one arrives. Legend (Gunnar, 2026-12-02):
+- grey background in the "1st p" column: planned, not yet implemented in
+  that core; no grey: implemented;
+- green background in the "2nd pipe" column: the instruction can also run
+  in the second pipe (on cores with 3 pipes: second and third).
+"""
+import os
+import re
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SOURCE = "sources/official/cpu-decoder/decoder_cpu.ods"
+OUTDIR = "core/cpu-68080/decoder"
+OWNER = "WDrijver"
+CORE = "Core 12883+"
+CORE_RELEASE = "development Core 12883"
+SOURCE_NAME = ("Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for "
+               f"{CORE_RELEASE}, sources/official/cpu-decoder/ (relayed by WDrijver, 2026-12-02)")
+LEGEND_SRC = ("Gunnar (core developer), explanation of the decoder sheet's colours, "
+              "2026-12-02 (relayed by WDrijver)")
+
+T = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+X = "urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+S = "urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+F = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+GREEN = {"#669900"}
+
+
+def grey(c):
+    """A grey background: equal R, G and B, darker than the table's light fills."""
+    m = re.match(r"#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$", c or "")
+    return bool(m) and m.group(1) == m.group(2) == m.group(3) and int(m.group(1), 16) <= 0xb2
+
+
+# ------------------------------------------------------------ the original
+
+def sheets():
+    """{sheet name: [row, ...]}, a row being a list of cells by column:
+    (text, background, span) for a cell, None for a covered (merged) cell."""
+    with zipfile.ZipFile(os.path.join(ROOT, SOURCE)) as z:
+        root = ET.fromstring(z.read("content.xml"))
+    bg = {}
+    for st in root.iter(f"{{{S}}}style"):
+        for p in st.iter(f"{{{S}}}table-cell-properties"):
+            c = p.get(f"{{{F}}}background-color")
+            if c and c != "transparent":
+                bg[st.get(f"{{{S}}}name")] = c.lower()
+    out = {}
+    for sh in root.iter(f"{{{T}}}table"):
+        rows = []
+        for r in sh.iter(f"{{{T}}}table-row"):
+            cells = []
+            for c in r:
+                n = int(c.get(f"{{{T}}}number-columns-repeated", "1"))
+                if n > 64:          # the filler to the end of the sheet
+                    break
+                if c.tag == f"{{{T}}}covered-table-cell":
+                    cells += [None] * n
+                    continue
+                text = " ".join("".join(p.itertext()) for p in c.findall(f"{{{X}}}p")).strip()
+                span = int(c.get(f"{{{T}}}number-columns-spanned", "1"))
+                cells += [(text, bg.get(c.get(f"{{{T}}}style-name")), span)] * n
+            rows.append(cells)
+        out[sh.get(f"{{{T}}}name")] = rows
+    return out
+
+
+def text(cells, i):
+    return cells[i][0] if i < len(cells) and cells[i] else ""
+
+
+def colour(cells, i):
+    return cells[i][1] if i < len(cells) and cells[i] else None
+
+
+def first_bit_column(rows):
+    """The column of bit 15 of the first word: the first header cell '15'."""
+    for cells in rows:
+        for i, c in enumerate(cells):
+            if c and c[0] == "15":
+                return i
+    raise SystemExit("no bit header in a sheet")
+
+
+def word(cells, start):
+    """16 columns from start as a compact string, bit 15 first. 0/1 and
+    one-letter bit names (A, B, D, R ...) are single bits, grouped in
+    nibbles; a longer name is a field over its own cell and the empty cells
+    after it, written NAME(width); bits the sheet leaves empty are '-'."""
+    def cell(i):
+        c = cells[start + i] if start + i < len(cells) else None
+        return c[0] if c else ""
+    toks, bits, pos = [], "", 0
+    def flush():
+        nonlocal bits
+        if bits:
+            toks.append(bits)
+            bits = ""
+    while pos < 16:
+        t = cell(pos)
+        if len(t) == 1:
+            bits += t
+            pos += 1
+            if pos % 4 == 0:
+                flush()
+            continue
+        if not t:
+            bits += "-"
+            pos += 1
+            if pos % 4 == 0:
+                flush()
+            continue
+        width = 1
+        while pos + width < 16 and not cell(pos + width):
+            width += 1
+        flush()
+        toks.append(f"{t}({width})")
+        pos += width
+    flush()
+    return " ".join(toks).strip()
+
+
+def has_content(cells, start, n=16):
+    return any(cells[i] and cells[i][0] for i in range(start, min(start + n, len(cells))))
+
+
+def trailing(cells, start):
+    return " ".join(c[0] for c in cells[start:] if c and c[0] and c[0] not in
+                    [str(i) for i in range(16)])
+
+
+def entries(rows, pipe_columns):
+    """Rows of one sheet: name, first word, extension word(s), status, pipe."""
+    b0 = first_bit_column(rows)
+    namecol = b0 - 1
+    out = []
+    for cells in rows:
+        name = text(cells, namecol)
+        if not name or name in ("DECODER",) or name.isdigit():
+            continue
+        if not has_content(cells, b0):
+            continue
+        w1 = word(cells, b0)
+        ext = word(cells, b0 + 17) if has_content(cells, b0 + 17) else ""
+        more = trailing(cells, b0 + 33)
+        planned = pipe_columns and grey(colour(cells, namecol - 2))
+        pipe2 = pipe_columns and colour(cells, namecol - 1) in GREEN
+        marked = bool(colour(cells, namecol))
+        out.append(dict(name=name, w1=w1, ext=ext, more=more, planned=planned,
+                        pipe2=pipe2, marked=marked, line=w1.replace(" ", "")[:4]))
+    return out
+
+
+# ------------------------------------------------------------ output
+
+def md(s):
+    return s.replace("|", "\\|")
+
+
+def frontmatter(title, tags, related):
+    lines = ["---", f'title: "{title}"', "type: reference", f"owner: {OWNER}",
+             "status: draft", "origin: official", "basis: [core-developer]",
+             "components: [cpu-68080]", "applies_to:", f'  core: "{CORE}"',
+             "  os: [any]", f"tags: [{', '.join(tags)}]"]
+    if related:
+        lines.append("related:")
+        lines += [f"  - {r}" for r in related]
+    lines += ["sources:", f'  - "{SOURCE_NAME}"', f'  - "{LEGEND_SRC}"',
+              f"generated_from: {SOURCE}", "---", "",
+              f"<!-- GENERATED by tools/intake/cpudecoder.py from {SOURCE}. Do not edit: "
+              "change the original or this script, and regenerate. -->", ""]
+    return lines
+
+
+def tidy(lines):
+    out = []
+    for ln in lines:
+        if ln == "" and out and out[-1] == "":
+            continue
+        out.append(ln.rstrip())
+    while out and out[-1] == "":
+        out.pop()
+    return "\n".join(out) + "\n"
+
+
+def table(rows, pipe_columns):
+    head = ["Instruction", "First word (bits 15..0)", "Extension word(s)"]
+    if pipe_columns:
+        head += ["In this core", "2nd/3rd pipe"]
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for e in rows:
+        ext = e["ext"] + (f" + {e['more']}" if e["more"] else "")
+        name = md(e["name"]) + (" (marked)" if e["marked"] else "")
+        cols = [name, f"`{md(e['w1'])}`", f"`{md(ext)}`" if ext else ""]
+        if pipe_columns:
+            cols += ["planned" if e["planned"] else "yes", "yes" if e["pipe2"] else ""]
+        lines.append("| " + " | ".join(cols) + " |")
+    return lines
+
+
+READING = [
+    "### Reading the tables",
+    "",
+    "- Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` "
+    "and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer "
+    "name is a field of the given width: `EA(6)` is the 6-bit effective "
+    "address (mode and register), `REG(3)` a register number, `cc(4)` a "
+    "condition. `-` marks a bit the sheet leaves empty. The widths follow the "
+    "sheet's layout (a name in one cell, then empty cells).",
+    "- **In this core:** `yes` = implemented in " + CORE_RELEASE + "; "
+    "`planned` = grey in the sheet: planned, not yet implemented (Gunnar).",
+    "- **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also "
+    "issue in the second pipe, and on cores with three pipes in the second "
+    "and third (Gunnar). Empty: first pipe only.",
+    "- `(marked)`: the name cell has a background colour in the sheet whose "
+    "meaning the sheet does not state.",
+]
+
+INT_GROUPS = [
+    ("int-0.md", "line 0: immediates, bit operations, MOVEP, CAS, the 68080 moves", "0"),
+    ("int-1-3.md", "lines 1-3: MOVE and MOVEA", "123"),
+    ("int-4.md", "line 4: miscellaneous", "4"),
+    ("int-5-7.md", "lines 5-7: ADDQ/SUBQ, Scc, DBcc, Bcc, MOVEQ, BANK", "567"),
+    ("int-8-d.md", "lines 8-D: OR, SUB, line A, CMP/EOR, AND/MUL, ADD", "89abcd"),
+    ("int-e-f.md", "lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP", "ef"),
+]
+
+
+def line_of(e):
+    b = e["line"]
+    return format(int(b, 2), "x") if re.fullmatch(r"[01]{4}", b) else "?"
+
+
+def doc(name, title, tags, summary, details, related=()):
+    rel = ([] if name == "index.md" else [f"{OUTDIR}/index.md"]) + list(related)
+    lines = frontmatter(title, tags, rel)
+    lines += ["## Summary", "", summary, "", "## Details", ""] + details
+    lines += ["", "## Differences from AmigaOS / AROS / 68060", "",
+              "Every instruction here is decoded by the 68080 core; the forms "
+              "that the 68000-68060 do not have (68080 moves, B registers, "
+              "AMMX, the second FPU path) fault on those CPUs.",
+              "", "## Do / Don't", "",
+              f"- DO check the core: `planned` forms do not exist in {CORE_RELEASE}, "
+              "and a form marked `yes` exists only from that core on unless the "
+              "PRM lists it.",
+              "- DO use the 2nd/3rd pipe column when ordering hot code: two "
+              "pipe-1-only instructions in a row cannot pair.",
+              "- DON'T take encodings from here without the instruction's "
+              "description: the sheet gives encodings, not semantics (see "
+              "[../prm/index.md](../prm/index.md) and "
+              "[../new-instructions-core-12883.md](../new-instructions-core-12883.md))."]
+    return name, tidy(lines)
+
+
+def build():
+    sh = sheets()
+    ints = entries(sh["INT"], True)
+    ammx = entries(sh["AMMX"], True)
+    dnow = entries(sh["3DNOW"], True)
+    fpu = entries(sh["FPU"], False)
+    files = {}
+    for fname, title, lines in INT_GROUPS:
+        rows = [e for e in ints if line_of(e) in lines]
+        n, t = doc(fname, f"68080 decoder map, integer {title}",
+                   ["68080", "decoder", "opcodes", "pipes", "integer"],
+                   f"The integer opcodes of {title}, as decoded by {CORE_RELEASE}: "
+                   "the encoding of each form, whether it is implemented in this "
+                   "core, and whether it can issue in the second (and third) pipe.",
+                   READING + ["", f"### Opcodes ({len(rows)} forms)", ""] + table(rows, True))
+        files[n] = t
+    for fname, title, rows, pc, extra in [
+            ("ammx.md", "AMMX", ammx, True,
+             "AMMX instructions issue only in the first pipe."),
+            ("3dnow.md", "3DNOW (FPU operations in the AMMX encoding)", dnow, True,
+             "The sheet names these \"3DNOW\": FPU operations with three operands "
+             "(source, B, destination) in the AMMX encoding space; the sheet "
+             "gives no semantics (packed or scalar)."),
+            ("fpu.md", "FPU (line F, coprocessor 1)", fpu, False,
+             "The FPU sheet has no pipe or availability columns; FPU "
+             "instructions issue only in the first pipe.")]:
+        n, t = doc(fname, f"68080 decoder map, {title}",
+                   ["68080", "decoder", "opcodes", fname.split(".")[0]],
+                   f"The {title} opcodes as decoded by {CORE_RELEASE}. {extra}",
+                   READING + ["", f"### Opcodes ({len(rows)} forms)", ""] + table(rows, pc))
+        files[n] = t
+    planned = [e["name"] for e in ints + ammx + dnow if e["planned"]]
+    pipe2 = [e["name"] for e in ints + ammx + dnow if e["pipe2"]]
+    files["index.md"] = doc("index.md", "68080 decoder map (Gunnar's decoder sheet)",
+        ["68080", "decoder", "opcodes", "pipes", "index"],
+        f"Every opcode form that {CORE_RELEASE} decodes, from the core developer's "
+        "decoder sheet: integer, AMMX, the FPU operations in the AMMX space "
+        "(\"3DNOW\") and the FPU. For each form: the encoding, whether it is "
+        "implemented in that core or only planned, and whether it can issue in the "
+        "second (and third) pipe.",
+        ["### About the original", "",
+         f"- Original: `{SOURCE}`, Gunnar's decoder sheet. It is leading; these "
+         "files are generated from it by `tools/intake/cpudecoder.py`.",
+         f"- Each release of the sheet belongs to one development core release; "
+         f"this one to {CORE_RELEASE}. A new release replaces the file and the "
+         "script's CORE setting, and the files are regenerated (Gunnar, 2026-12-02).",
+         "- The sheet gives encodings and the two colour marks, no descriptions "
+         "or cycle counts. What the new instructions do: "
+         "[../new-instructions-core-12883.md](../new-instructions-core-12883.md) "
+         "and the PRM ([../prm/index.md](../prm/index.md)).",
+         "- The FPU sheet has one green cell, at FMOVECR, outside any column with "
+         "a stated meaning; it is not used here.",
+         "", "### Legend (Gunnar, 2026-12-02)", "",
+         "- Grey background in the \"1st p\" column: planned, not yet "
+         "implemented in this development core. Otherwise implemented.",
+         "- Green background in the \"2nd pipe\" column: can also issue in the "
+         "second pipe; on cores with three pipes, in the second and third.",
+         "", "### Files", "",
+         "| Part | File |", "|---|---|"]
+        + [f"| Integer, {title} | [{f}]({f}) |" for f, title, _ in INT_GROUPS]
+        + ["| AMMX | [ammx.md](ammx.md) |",
+           "| FPU operations in the AMMX space (3DNOW) | [3dnow.md](3dnow.md) |",
+           "| FPU | [fpu.md](fpu.md) |",
+           "", "### Counts", "",
+           f"- Integer forms: {len(ints)}; AMMX: {len(ammx)}; 3DNOW: {len(dnow)}; "
+           f"FPU: {len(fpu)}.",
+           f"- Planned, not yet implemented ({len(planned)}): "
+           + (", ".join(md(p) for p in planned) or "none") + ".",
+           f"- Forms that can issue in the second (and third) pipe: {len(pipe2)}, "
+           "all integer; see the integer files. AMMX and FPU instructions issue "
+           "only in the first pipe."])[1]
+    return files
+
+
+# ------------------------------------------------------------ status, check
+
+STATUS_RE = re.compile(r"^(status|last_verified):.*\n", re.M)
+
+
+def body(text):
+    return text.split("\n---\n", 1)[-1]
+
+
+def keep_status(old, new):
+    """Keep the status a maintainer gave a file while its body is unchanged."""
+    if old is None or body(old) != body(new):
+        return new
+    fields = "".join(m.group(0) for m in STATUS_RE.finditer(old))
+    return STATUS_RE.sub("", new, count=1).replace(
+        "origin: ", fields + "origin: ", 1) if fields else new
+
+
+def main():
+    files = build()
+    out = os.path.join(ROOT, OUTDIR)
+    existing = set(os.listdir(out)) if os.path.isdir(out) else set()
+    stale = []
+    for rel, text_ in files.items():
+        p = os.path.join(out, rel)
+        old = open(p, encoding="utf-8").read() if os.path.isfile(p) else None
+        files[rel] = text_ = keep_status(old, text_)
+        if old != text_:
+            stale.append(rel)
+    extra = sorted(existing - set(files))
+    if "--check" in sys.argv:
+        if stale or extra:
+            for s in stale + extra:
+                print(f"out of date: {OUTDIR}/{s}", file=sys.stderr)
+            sys.exit(1)
+        print("OK")
+        return
+    os.makedirs(out, exist_ok=True)
+    for rel in stale:
+        with open(os.path.join(out, rel), "w", encoding="utf-8") as f:
+            f.write(files[rel])
+    for rel in extra:
+        print(f"not generated any more, remove by hand: {OUTDIR}/{rel}")
+    print(f"Wrote {len(stale)} of {len(files)} file(s) in {OUTDIR}/")
+
+
+if __name__ == "__main__":
+    main()
