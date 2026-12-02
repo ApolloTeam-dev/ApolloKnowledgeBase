@@ -19,7 +19,7 @@ related:
 sources:
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12883, sources/official/cpu-decoder/ (relayed by WDrijver, 2026-12-02)"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
-  - "Gunnar (core developer), answers on PR 102: the cpu-decoder is leading for the pipes; a PRM update with function and cost of the new instructions is expected; only the latest development core release is relevant, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), answers on PR 102: the cpu-decoder is leading for the pipes; a PRM update with function and cost of the new instructions is expected; only the latest development core release is relevant; vasm needs an update and AKB will be notified, 2026-12-02 (relayed by WDrijver)"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
   - "ApolloOS-Port docs/perf/finding-core12883-decoder.md, comparison of the sheet with the PRM (WDrijver, 2026-12-02)"
 ---
@@ -70,6 +70,14 @@ instructions do and what they cost is not documented yet.
 | HINT (cc) | `$5xFF`, [int-5-7.md](decoder/int-5-7.md) | **planned** | Not documented. |
 | RPC | `$4E78`, [int-4.md](decoder/int-4.md) | implemented | Not documented. |
 | BGND | `$4AFA`, [int-4.md](decoder/int-4.md) | implemented | The CPU32 background-debug opcode; behaviour on the 68080 not documented. |
+
+### Assembler support
+
+vasm does not know the new mnemonics yet; it needs an update. The Apollo
+team will notify AKB when the update is done, so that it can be validated
+and recorded here (G, 2026-12-02). Until then a new form can only be
+written as raw opcode words (`.short`/`dc.w`) taken from the decoder
+pages.
 
 ### Changed or renamed against the PRM
 
