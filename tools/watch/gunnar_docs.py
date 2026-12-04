@@ -128,8 +128,9 @@ def header(text):
     return []
 
 
-def describe_tables(before, after):
-    """Markdown lines: rows added, removed and changed, per generated file."""
+def describe_tables(before, after, keys=None):
+    """Markdown lines: rows added, removed and changed, per generated file.
+    The names of those rows are added to the set keys."""
     out = []
     for f in sorted(set(before) | set(after)):
         a, b = before.get(f, ""), after.get(f, "")
@@ -154,6 +155,9 @@ def describe_tables(before, after):
                      [x for x in a.split("\n") if not x.startswith("| ")],
                      [x for x in b.split("\n") if not x.startswith("| ")], lineterm="", n=0)
                  if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+        if keys is not None:
+            keys.update(k.split(" #")[0] for k in (ra.keys() ^ rb.keys())
+                        | {k for k in ra.keys() & rb.keys() if ra[k] != rb[k]})
         out.append(f"#### `{f}`")
         out.append("")
         out += sorted(lines) or ["- No table rows changed."]
@@ -180,6 +184,23 @@ def citing(path, generated):
     gen = generated.rstrip("/")
     return [f for f in r.stdout.split()
             if not f.startswith(gen) and not f.startswith(("lessons/", "templates/"))]
+
+
+def mentioning(names, generated):
+    """Hand-written files that mention one of the instructions in names."""
+    words = sorted({m.group(0) for n in names
+                    for m in [re.match(r"[A-Za-z][A-Za-z0-9]*", n)] if m and len(m.group(0)) > 2})
+    if not words:
+        return {}
+    found = {}
+    for w in words:
+        r = subprocess.run(["git", "grep", "-l", "-i", "-w", "-F", w, "--", "*.md"],
+                           cwd=ROOT, capture_output=True, text=True)
+        for f in r.stdout.split():
+            if not f.startswith((generated.rstrip("/"), "core/cpu-68080/prm/",
+                                 "lessons/", "templates/", "sources/")):
+                found.setdefault(f, set()).add(w)
+    return found
 
 
 def main():
@@ -231,14 +252,19 @@ def main():
             sec += ["#### Changes in the original", ""]
             sec += describe_text(old.decode("utf-8", "replace"), data.decode("utf-8", "replace"))
         sec += ["#### Changes in the generated files", ""]
-        sec += describe_tables(before, after) or ["No generated file changed.", ""]
+        keys = set()
+        sec += describe_tables(before, after, keys) or ["No generated file changed.", ""]
         cites = citing(path, d["generated"])
+        named = {f: w for f, w in mentioning(keys, d["generated"]).items() if f not in cites}
         if cites:
             sec += ["#### Hand-written files that rely on this document", "",
                     "Not regenerated. Check each against the new version: the "
                     "core developer's documents prevail, so a file that now "
                     "contradicts them is fixed in this PR or straight after it.", ""]
             sec += [f"- `{c}`" for c in cites] + [""]
+        if named:
+            sec += ["#### Other files that mention a changed instruction", ""]
+            sec += [f"- `{f}`: {', '.join(sorted(w))}" for f, w in sorted(named.items())] + [""]
         if kind == "ods":
             sec += ["#### For the maintainer", "",
                     "- The sheet does not name its core. Set `CORE`, `CORE_RELEASE` "

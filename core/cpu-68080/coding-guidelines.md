@@ -29,7 +29,7 @@ The core developer's own coding guidelines for the 68080, "Simply 68080 coding g
 
 ### About the original
 
-- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at http://apollo-core.com/coding.txt and retrieved 2026-12-04. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
+- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-04. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
 - Gunnar's wording is kept as it is, including typing errors. The headings are added for navigation; each part's text is in a text block.
 - The text names no core. Instructions it recommends may not exist in every core: check [decoder/index.md](decoder/index.md) (implemented or planned) and [new-instructions-core-12883.md](new-instructions-core-12883.md).
 
@@ -167,7 +167,7 @@ Aldso fast are:
   (an)+ , -(An) Ea modes modes make compact code (short encoding)
 ```
 
-#### 2) most instructions are ALU instructions.
+#### 2) most instructions are ALU instructions
 
 ```text
    The ALU units own the DATA register.
@@ -177,13 +177,13 @@ Aldso fast are:
 
 ### CODING RULES
 
-#### 1) try to do it with less instructions. Even if the instruction might be long.
+#### 1) try to do it with less instructions. Even if the instruction might be long
 
 ```text
   add.l #9,D0 is better than (addq.l #8,D0; addq.l #1,D0)
 ```
 
-#### 2) use shorter encoding if available.
+#### 2) use shorter encoding if available
 
 ```text
    MOVE.L    #im,Dn  = 6 Byte  covers all 32bit immediate / works on all destination EA
@@ -207,7 +207,7 @@ Aldso fast are:
    jmp (xxx[An])
 ```
 
-#### 3) try to make independant groups of instructionis if possible.
+#### 3) try to make independant groups of instructionis if possible
 
 ```text
    Exception are FUSING pairs.
@@ -425,7 +425,7 @@ Loop:
 
 #### 6) use CLR8 and CLR16 instructions for memory clears
 
-#### 7) avoid 64Bit AMMX and use 128b AMMX when possible.
+#### 7) avoid 64Bit AMMX and use 128b AMMX when possible
 
 ```text
 64bit AMMX will be obsolete soon.

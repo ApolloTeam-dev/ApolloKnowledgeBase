@@ -1,0 +1,142 @@
+name: Watch the core developer's documents
+
+# Every night: check Gunnar's published documents (sources/official/watch.json)
+# for a new version. On a change, open or update one pull request with the new
+# original, the regenerated knowledge base files and a report for the
+# maintainers. On a failed download, open or update one issue; it is closed
+# again when the downloads work. See tools/watch/gunnar_docs.py and
+# CONTRIBUTING.md section 11.
+#
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests". Pull requests opened with GITHUB_TOKEN do not start
+# other workflows, so the KB checks run here and their result goes into the
+# PR description. With a secret AKB_WATCH_TOKEN (a fine-grained token with
+# contents, pull requests and issues read/write on this repository) the PR is
+# opened with that token instead, and the normal KB checks run on it too.
+
+on:
+  schedule:
+    - cron: "17 2 * * *"      # 02:17 UTC every night
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: gunnar-docs-watch
+  cancel-in-progress: false
+
+env:
+  BRANCH: intake/gunnar-docs-update
+  ISSUE_TITLE: "Nightly check of the core developer's documents failed"
+  REVIEWERS: WDrijver,TuKo1982
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.AKB_WATCH_TOKEN || github.token }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml==6.0.2
+
+      # With an update PR already open, check against its branch: a newer
+      # version is then added on top, keeping what the maintainers committed.
+      - name: Continue an open update
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          if [ -n "$pr" ]; then
+            git fetch -q origin "$BRANCH"
+            git switch -c "$BRANCH" FETCH_HEAD
+          fi
+
+      - name: Check the documents
+        id: watch
+        run: python tools/watch/gunnar_docs.py --report "$RUNNER_TEMP/report.md"
+
+      - name: KB checks on the update
+        if: steps.watch.outputs.changed == 'true'
+        run: |
+          {
+            echo "### KB checks"
+            echo
+            for c in "python tools/check_frontmatter.py" "python tools/check_links.py" \
+                     "python tools/check_saga_addresses.py" "python tools/check_skills.py"; do
+              if out=$($c 2>&1); then echo "- \`$c\`: OK"; else
+                echo "- \`$c\`: **failed**"; echo; echo '```text'; echo "$out" | tail -20; echo '```'; fi
+            done
+            for s in tools/intake/*.py; do
+              if out=$(python "$s" --check 2>&1); then echo "- \`$s --check\`: OK"; else
+                echo "- \`$s --check\`: **failed**"; echo; echo '```text'; echo "$out" | tail -20; echo '```'; fi
+            done
+            echo
+          } >> "$RUNNER_TEMP/report.md"
+
+      - name: Open or update the pull request
+        if: steps.watch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.AKB_WATCH_TOKEN || github.token }}
+          NAMES: ${{ steps.watch.outputs.names }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pr="${{ steps.open.outputs.pr }}"
+          if [ -z "$pr" ]; then
+            git switch -C "$BRANCH"
+          fi
+          git add -A sources/official core
+          git commit -q -m "Intake: new version of $NAMES" -m "Found by the nightly check (tools/watch/gunnar_docs.py)."
+          if [ -n "$pr" ]; then
+            # Never force-push an open update: maintainers may have added commits.
+            git push origin "$BRANCH"
+            gh pr comment "$pr" --body-file "$RUNNER_TEMP/report.md"
+            echo "Added a newer version to PR #$pr" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # No open update: a leftover branch from a closed PR is replaced.
+            git push -f origin "$BRANCH"
+            gh pr create --base main --head "$BRANCH" \
+              --title "Intake: new version of $NAMES" \
+              --body-file "$RUNNER_TEMP/report.md" --reviewer "$REVIEWERS"
+            echo "Opened a PR for: $NAMES" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Report a failed download
+        if: steps.watch.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="$(sed -n '/^### Not checked/,/^### /p' "$RUNNER_TEMP/report.md" | sed '$d')
+
+          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          issue=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "$body" --assignee "$REVIEWERS" || \
+              gh issue create --title "$ISSUE_TITLE" --body "$body"
+          fi
+
+      - name: Close the failure issue when the downloads work again
+        if: steps.watch.outputs.failed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "The downloads work again."
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "Changed: ${{ steps.watch.outputs.names || 'none' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download failures: ${{ steps.watch.outputs.failed }}" >> "$GITHUB_STEP_SUMMARY"

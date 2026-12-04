@@ -106,7 +106,7 @@ def build():
              "something different, these guidelines win.", "",
              "## Details", "",
              "### About the original", "",
-             f"- Original: `{SOURCE}`, published by Gunnar at {URL} and "
+             f"- Original: `{SOURCE}`, published by Gunnar at <{URL}> and "
              f"retrieved {date}. It is leading; this file is generated from it by "
              "`tools/intake/codingguide.py`, and a nightly check proposes an update "
              "as a pull request when the published text changes.",
@@ -121,6 +121,7 @@ def build():
             if any(x.strip() for x in body):
                 lines += ["### Introduction", ""] + block(body)
             continue
+        head = head.rstrip(".,;:!? ")   # markdownlint MD026; the text stays as it is
         lines += [("### " if level == 1 else "#### ") + head.replace("|", "\\|"), ""]
         lines += block(body[1:] if level == 2 else body)
     lines += ["## Differences from AmigaOS / AROS / 68060", "",
