@@ -1,0 +1,124 @@
+---
+title: "New 68080 instructions measured on Core 12889"
+type: reference
+owner: WDrijver
+status: draft
+origin: ai-assisted
+basis: [core-developer, measured, official]
+components: [cpu-68080]
+applies_to:
+  core: "Core 12889"
+  os: [any]
+tags: [68080, instructions, clr8, clr16, movs, movz, move2, movex, moviw, bcc-s-plus, ccr, core-12889]
+related:
+  - core/cpu-68080/new-instructions-core-12883.md
+  - core/cpu-68080/decoder/int-0.md
+  - core/cpu-68080/isa-notes-measured.md
+  - core/saga-registers/system.md
+sources:
+  - "Gunnar (core developer), answers on CLR8/CLR16, nEA, AA/BB/CC and D, relayed by WDrijver, 2026-12-04"
+  - "WDrijver, the core number in CORE REVISION ($DFF3EA), 2026-12-04"
+  - "ApolloOS-Port test/tools/Isa12889.c (branch isa12889-probe, cbf19e5e), run on a V4 with Core 12889 under ApolloOS R9.9-RC04, 2026-12-04"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
+---
+
+## Summary
+
+What the new 68080 instructions of the Core 12883 decoder sheet do on Core
+12889: the field meanings from the core developer, and memory, registers and
+condition codes measured on hardware. CLR8/CLR16 with `d16(An)` clear at the
+wrong address on this core.
+
+## Details
+
+### Field meanings (G, 2026-12-04)
+
+For the `$0E00` forms of [decoder/int-0.md](decoder/int-0.md):
+
+- `nEA`: every effective address except the double-indirect `([...])` modes.
+- `-(An)` and `(An)+` step by the size of the access: 8 for CLR8 and
+  MOVE2.L, 16 for CLR16.
+- `AA` extends the register of the first EA, `BB` extends Reg-B, `CC`
+  extends Reg-C (MOVE2 has three register fields A, B and C), to reach all 32
+  data registers. For D0-D7 and A0-A7 they are `00`.
+- `D` is the direction: `0` = memory read, `1` = memory write.
+
+The core number of the running core is in CORE REVISION, `$DFF3EA` (a word;
+12889 = `$3259`) (WDrijver, 2026-12-04). A decoder sheet belongs to one core
+and a later core can drop an instruction, so test for the exact core numbers
+a program was checked on, not for "12889 or higher".
+
+### Measured on Core 12889 (M)
+
+Method: `C:Isa12889` builds each instruction from the encodings below in a
+buffer, loads all registers, sets the CCR to `$00` and to `$1F` in turn,
+runs the instruction and stores the registers and the CCR. Every encoding is
+the sheet's with `AA=BB=CC=00`; ext = extension word.
+
+| Instruction | Words | Result | CCR |
+|---|---|---|---|
+| `CLR8 (A0)` | `0E10 081E` | 8 bytes at A0 cleared | unchanged |
+| `CLR8 (A0)+` | `0E18 081E` | 8 bytes cleared, A0 + 8; same at A0 offsets 0-8 and 12 (any alignment) | unchanged |
+| `CLR8 -(A0)` | `0E20 081E` | A0 - 8, then 8 bytes cleared | unchanged |
+| `CLR16 (A0)`, `(A0)+`, `-(A0)` | `0E50`/`0E58`/`0E60 081E` | 16 bytes cleared, step 16, any alignment | unchanged |
+| `CLR8 4(A0)`, ext then displacement | `0E28 081E 0004` | **8 bytes cleared at A0 + $081E**, not at A0 + 4 | unchanged |
+| `CLR8 4(A0)`, displacement then ext | `0E28 0004 081E` | nothing cleared | unchanged |
+| `CLR16 4(A0)` | `0E68 081E 0004` | **16 bytes cleared at A0 + $081E** | unchanged |
+| `MOVS.B (A0),D1` | `0E10 1014` | D1 = byte sign-extended to long | X kept, N Z from the result, V=C=0 |
+| `MOVS.W 2(A0),D1` | `0E68 1014 0002` | D1 = word at A0+2 sign-extended | as above |
+| `MOVS.B (A0)+,D1` | `0E18 1014` | A0 + 1 | as above |
+| `MOVZ.B (A0),D1` / `MOVZ.W` | `0E10 1016` / `0E50 1016` | zero-extended to long | as above |
+| `MOVS.W D1,(A0)` (D=1) | `0E50 1814` | **4 bytes written: D1.W sign-extended to long**; D1 unchanged | N Z from the long, V=C=0 |
+| `MOVS.B D1,(A0)` (D=1) | `0E10 1814` | 4 bytes: D1.B sign-extended to long | as above |
+| `MOVEX.W (A0),D1` | `0E50 1010` | low word of D1 = the word byte-swapped, upper word kept | X kept, N Z from the result, V=C=0 |
+| `MOVEX.L (A0),D1` | `0E90 1010` | D1 = the long with its 4 bytes reversed | as above |
+| `MOVEX.W D1,(A0)` (D=1) | `0E50 1810` | the word of D1 byte-swapped in memory | **N Z from the swapped value** |
+| `MOVE2.L (A0),D1:D2` | `0E90 1402` | D1 = (A0), D2 = 4(A0) | **N Z from the second value (D2)**, V=C=0, X kept |
+| `MOVE2.L (A0)+,D1:D2` | `0E98 1402` | as above, A0 + 8 | as above |
+| `MOVE2.L D1:D2,(A0)` (D=1) | `0E90 1C02` | (A0) = D1, 4(A0) = D2 | **N Z from D2** |
+| `MOVE2.L D1:D2,-(A0)` | `0EA0 1C02` | A0 - 8, D1 at the lower address | as above |
+| `MOVE2.L (A0),D1:A1` | `0E90 1409` | Reg-C = 9 is A1: bit 3 of Reg-B and Reg-C selects an address register | as above |
+| `MOVE2.W` / `MOVE2.B (A0),D1:D2` | `0E50` / `0E10 1402` | only the low word / byte of D1 and D2 loaded, upper part kept | as above |
+| `MOVE2.L`, PRM encoding (what vasm 2.0g writes) | `0E90 1091`, store `1891` | same as the sheet encoding | same |
+| `MOVIW.L #-2,D1` | `323D FFFE` | D1 = $FFFFFFFE | same as `MOVE.L #-2,D1` |
+| `ADDIW.L #-2,D1`, `#$7FFF` | `06C1 FFFE` / `7FFF` | same as `ADDI.L` | same as `ADDI.L` (D1 = 1 and D1 = -2) |
+| `CMPIW.L #-2,D1` | `4E01 FFFE` | - | same as `CMPI.L` (D1 = 1 and D1 = -2) |
+| `EXTB.L D1` | `49C1` | same as `EXT.W` + `EXT.L` | same |
+| `EXTUB.L D1` | `4BC1` | same as `MOVEQ #0` + `MOVE.B` + `MOVE.L` | same |
+| `MOVE.W T(PC,D1.W*2),D2` | `343B 1206` | T[D1] (scaled index) | - |
+| `BRA.S+`, `Bcc.S+`, `BSR.S+` +200, +254, -200 | `6049`, `6649`, `6149`, `607F`, `60B9` | land exactly; a not-taken `BNE.S+` falls through | not affected |
+
+Comparison with the classic forms: MOVIW.L, ADDIW.L, CMPIW.L, EXTB.L,
+EXTUB.L, MOVS.B (against `MOVE.B` + `EXTB.L`) and the MOVE2.L load (against
+two `MOVE.L`) give the same registers and the same CCR, with the CCR `$00`
+and `$1F` before.
+
+Not measured: Z of MOVE2 taken apart from N (N comes from the second value);
+EXTUW.L (`$4DC0`, not in the Core 12883 sheet); CLR32, MOVE8/16/32 and the
+other planned or new forms of the sheet.
+
+## Differences from AmigaOS / AROS / 68060
+
+- None of these forms exist on the 68000-68060. On an older 68080 core the
+  `$0E00` area decodes as MOVES (privileged) or as other forms.
+- CLR.L sets Z and clears N, V and C; CLR8 and CLR16 leave the CCR
+  unchanged. Replacing two CLR.L by one CLR8 is only exact where the flags
+  are not read afterwards.
+- The PRM says MOVE2 takes its condition codes from b, the first register.
+  On Core 12889 they come from the second value, the same as two MOVE.L in a
+  row.
+- The PRM has MOVS/MOVZ only as LineA instructions with a load form. The
+  Core 12883 sheet encoding works on Core 12889 and has a store form, which
+  writes a long.
+
+## Do / Don't
+
+- DO use CLR8/CLR16 on `(An)`, `(An)+` and `-(An)` at any alignment.
+- DON'T use CLR8/CLR16 with `d16(An)` on Core 12889: they clear at
+  `An + $081E`, so memory 2 KB away is destroyed.
+- DO treat MOVE2 as two MOVE.L for the condition codes; DON'T rely on the
+  PRM's "flags from b".
+- DO write these forms as words (`dc.w`): vasm 2.0g does not know CLR8 and
+  CLR16, writes MOVS/MOVZ in the old LineA form, and writes MOVE2 in the PRM
+  layout.
+- DO check for the exact core number in `$DFF3EA` before using these forms.
