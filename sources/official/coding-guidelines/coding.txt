@@ -1,0 +1,391 @@
+
+
+Simply 68080 coding guidelines
+
+
+Depending on Core version the CPU has either 2 decoder or 3 decoder enabled.
+And can do up to 2 or 3 operations per cycle.
+Sometimes 2 instructions can be "fused" to one operation.
+This means with fusing the CPU can do peak up to 6 instructions per cycle.
+
+
+Instructions are executed as "groups" of 1 to 6 instructions that are executed together.
+An instruction group is max 16 byte long.
+Instruction in the group have to be either fully independant or if depending they need to be a valid fusing bundles.
+
+
+
+There are different instructions types and different units executing them
+
+FAST INSTRUCTIONS :
+
+1) BRA.S   pc-relative jump  with  8bit PC distance
+   BRA.W   pc-relative jump  with 16bit PC distance 
+   BRA.L   pc-relative jump  with 32bit PC distance
+
+   BRA="BRANCH" instructions is very fast. And never mispredicted.
+   They typically take 1 cycle. And can be executed as last in an instruction group.
+   This means they can be executed together with other instructions in same cycle.
+
+
+2) BSR.S  pc-relative subroutine call, with  8bit PC distance
+   BSR.W  pc-relative subroutine call, with 16bit PC distance
+   BSR.W  pc-relative subroutine call, with 32bit PC distance
+
+   BSR will put return address on stack.
+   BSR "Branch Subroutine" call is very fast. Typically 1 cycle.
+   It can be executed as last instruction in a group in same cycle.
+
+
+3) RTS = "RETURN from Subroutine"
+   RTS will take return address from stack and jump back.
+   RTS is very fast, its single cycle and can be executed with other instructions in same cycle. 
+
+   important: Never manually change/overwrite return address on stack.
+   Doing so is considered very bad coding practice and will cause major slowdown
+
+
+4) DBRA 
+   DBRA ="Decrement Branch" is the preferred way to make coding Loops
+   it decrements a loop counter Register (D0-D31) and loops
+
+   DBRA.W =  use 16bit Loopcounter register
+   DBRA.L =  use 32bit Loopcounter register
+
+   DBRA is very fast.
+   Its single cycle and can be executed as last in a instruction group. 
+   This means together with other instructions in its cycle.
+
+---------------------------------------------
+   good general purpose loop construct, with 32bit counter in D7
+
+   bra.s .start
+.loop:
+   {loopbody}
+.start:
+   dbra.L D7,.loop
+--------------------------------------------
+
+   good general purpose loop construct, with 16bit counter in D7
+
+   bra.s .start
+.loop:
+   {loopbody}
+.start:
+   dbra.W D7,.loop
+--------------------------------------------
+
+Fast memcopy loop:
+   bra.s .start
+.loop:
+   move16 (A0)+,(A1)+
+.start:
+   dbra.L D7,.loop
+
+---------------------------------------------
+
+
+Aldso fast are:
+
+   JSR $absolute
+   JSR d16(pc)
+   JMP $abs
+   JMP d16(pc)
+   rtd 
+
+   They are all processed by the Icache directly and the Branch target cache very early in the pipeline
+   They take typically only 1 CYCLE
+
+
+SLOW INSTRUCTIONS
+   calculated branches like
+   JMP (A0)
+   JMP 16(A1)
+   JSR 16(A2,D0n)
+   -- these instructionsare computed by the EA unit and take much longer over 4 cycle
+
+
+
+
+2) EA instructions
+  The two EA units own the 16 Address register.
+
+  The Ea units execute instructions like
+  LEA (ea),An
+  ADDA.W #imm,An
+  SUBA.L  An/DN,An
+  ADDq #1,An
+  SUBq #1,An
+  MOVEA #imm,An
+
+  EA unit have as inputs
+  Register (An,Dn), #imm
+  EA units update only An register, and produce address for memory/datacache access
+
+  The Ea units can update An on modes like (an)+ / -(an)
+  The CPU can do some EA updates for free each clock.
+  (an)+ , -(An) Ea modes modes make compact code (short encoding)
+  
+
+2) most instructions are ALU instructions.
+   The ALU units own the DATA register.
+   The ALU unit has as possible input Register, #imm, memory  
+   ALU units update Dn register, or memory
+
+
+
+CODING RULES:
+1) try to do it with less instructions. Even if the instruction might be long.
+  add.l #9,D0 is better than (addq.l #8,D0; addq.l #1,D0)
+
+2) use shorter encoding if available.
+
+   MOVE.L    #im,Dn  = 6 Byte  covers all 32bit immediate / works on all destination EA
+   MOVIW.L   #im,Dn  = 4 Byte  covers range of sign extebded 16bit / works on all destination EA
+   MOVEQ     #im,Dn  = 2 Byte  covers range of sign extended 8bit  / can only work on Data Regs
+
+   ADDI.l   #im,Dn  = 6 Byte  covers full 32bit range / works on all destination EA
+   ADDIW.L  #im,Dn  = 4 Byte  covers rnage of sign extended 16bit / works on all destination EA
+   ADDq.L   #im,Dn  = 2 Byte  range 1-8 /  works on all destination EA
+
+   CMPI.l   #im,Dn  = 6 Byte  covers full 32bit range / works on all destination EA
+   CMPIW.l  #im,Dn  = 4 byte  covers only sign extended 16bit range / works on all destination EA
+ 
+    
+ 
+   use short EA options
+   (An)+ might be better than d16(an)
+
+   Do not use double memory indirect MODE != ($1234[An],$1234) 
+   Double memory indirect mode is slow and blocks the core!
+
+   Only exception where using double indirect mode is OK, is a JMP or JSR using it
+   jmp (xxx[An])    
+
+
+3) try to make independant groups of instructionis if possible.
+   Exception are FUSING pairs.
+   If a fusing pair is supported than placing this together is best option.
+
+  Good code example:            
+   add.l D0,D1       -- 3 instructions using different destination = can go in parallel = good
+   add.l D0,D2              
+   add.l D0,D3              
+   and.w #$FF,D1            
+   and.w #$FF,D2            
+   and.w #$FF,D3
+   not    D1
+   not    D2
+   not    D3
+
+ BAD code exmaple:
+   add.l  D0,D1      -- 3 instructions using the same destination = dependancy = not good
+   and.w  #$FF,D1  
+   not    D1
+   add.l  D0,D2
+   and.w  #$FF,D2
+   not    D2
+   add.l  D0,D3
+   and.w  #$FF,D3
+   not    D3
+
+
+4) For workloops
+ 
+   Most integer instructions are single cycle.
+   There is no code latency that can be solved with unrolling.
+   Try to keep the code short.
+   Loops can sometimes/often be free, or very low cost
+   (use DBRA.w for loop with 16bit counter and
+    DBRA.L for loop with 32bit counter)
+
+   Often NOT unrolling is best.
+   Or very controlled and limited unrolling.
+
+
+   if you want to copy bigger chunks of memory, then unroll maybe 
+
+   move.l (a0)+,(a1)+     -- 4 x 32 bit = 16 byte
+   move.l (a0)+,(a1)+
+   move.l (a0)+,(a1)+
+   move.l (a0)+,(a1)+
+   or
+   move16 (a0)+,(a1)+    -- 2 x16 byte = 32byte inside the loop
+   move16 (a0)+,(a1)+ 
+   or just use move32  -- we have an instruction that copies 32 byte!! 
+   move32 (A0)+,(a1)+
+
+   dont unroll much more.
+
+
+5) Code and data placement
+   Our cachelines are 64byte long,both instruction and data cache.
+  
+   Try to keep code and data seperated.
+   If you have code and readonly constants, they can share the same 4K page,
+   but try to keep this to 2 blocks, avoid fine interleaving of them.
+   2k code, then 2k constants is fine.
+   interleaving like 20byte code, 16 byte constants, 50 byte code, 32 byte constant = is bad.
+
+   Do not put writteable data into a code page!!!
+
+
+
+6) Avoid ALU to EA dependancy bubbles
+
+   The ALU owns Data register.
+   The EA unit owns Address register
+
+ 
+   Problem Code example 1)
+   addq.l #1,D0
+   move.l (A0,D0),D1
+
+   This code has a ALU to EA  dependance by D0.
+   This dependancy will make the code run slow 4 cyle instead 2 cycle. = halve speed
+
+
+   Problem Code example 2)
+   move.l (A0),A2
+   move.l (A2),D1
+
+   This code has a Dcache/memory to EA  dependance by A2.
+   This dependancy will make the code run slow 4 cyle instead 2 cycle. = halve speed
+
+
+   EA modes to avoid: never use ([]) the double indirect mode (exception for JMP and JSR)
+   the double indirect mode has a memory depenancy build in.
+   Its always slow. DO NOT USE IT
+
+
+   index EA mode = D8(A0,Am) OR (D8,An,Dn)  = this mode has high risk to create a stall if any register
+                               is "manipulated" by the ALU.
+   This mode is save and good, if all register are updated, manipulated by the EA unit.
+   If you count with counters in it then use AN register as counter for the address
+   use EA instructions like ADDQ/ ADDA or LEA to increment the counter.
+
+   
+
+   index Ea mode is save to use if the last manipulation of the ALU was 2 cycles ago.
+   As we can do more than 1 instruction per cycle this could mean up to 12 instruction apart.
+
+
+   general rule - use Address register for pointers
+   use Data register for ALU operations, use Data register for LoopCounters
+
+
+                   
+   good general purpose loop construct
+
+   bra.s .start
+.loop
+   loopbody 
+.start 
+   dbra.l Dn,.loop
+
+
+very good Loop:
+  bra.s .go
+.loop
+    clr.l (A0)+      -- Ea does update the Pointer! independant from ALU
+.go dbra.l D0,.loop  -- ALU does loop
+
+
+
+8) FPU runs in parallel, FPU instructions have long latency
+   Try to unroll FPU code to avoid the latency.
+   You have 32 FPU register. Use them to avoid latency.
+   Expect 6 cycle latency for FADD or FMUL.
+
+
+
+9) Datacache and memory access
+   Datacache reads are free
+   You can do 1 data cache read for free per cycle. (assuming cache hit)
+   Memory read align does not matter you can read also from 2 cache lines in parallel.
+ 
+   Data Cache will monitor memory access and can prefetch
+   sequential reads with increased addr (an)+ are best predicted.
+   a normal memcopy predict reliable and memory latency is completely removed with core doing prefetches.
+
+   Doing trough memory with increases addresses like (an)+ is fast
+   -(an) is less good
+   and total random access = pointer chase is very bad
+
+  
+   Things to avoid.
+   tables with lookups might be something you want to avoid.
+   depending on size they could cause cache misses which could result in around 16 cycle stall.
+   For math operations is can be faster to spend 10 cycle on Math instructions than doing a table access.
+
+
+   The memory streaming unit is good in predicting 1 access..
+   If you do several stream in parallel like comparing 2 memory regions - this could confused the unit.
+   Try to avoid this.
+
+ 
+   The CPU can do misaligned memory READs and memory WRITEs without penalty.
+   The can write combine.
+   For normal memory copies - just make a simple copy loop.
+   Do NOT add more code to align pointers for copies smaller 1KB
+
+
+   The CPU data cache operate write through.
+   write are automatically combined to 16byte chunks for better bus utilization.
+   The CPU will for a few cycle collect writes and then commit to memory controller
+   This should make typical loops like memclr or memcopy very efficient
+
+   
+   You can do up to 1 cached memory access and 1 memory write each clock
+
+
+*************************************************************************
+GUIDELINES FOR AI
+
+1) Tune for small size
+Convert ADDI.L when possible to ADDIW.L or ADDQ.L
+
+2) Make use of these instructions when possible
+ADDIw.L
+CMPIw.L
+MOVIw.L
+MOVS
+MOVZ
+MOVE2
+--
+
+3) use 
+   DBRA.w (16bit counter) or 
+   DBRA.L (32bit counter) for loop
+ Example Loop body:
+
+  bra.s go
+Loop:
+   {loopcode}
+   dbra.l D0,Loop
+---
+
+
+4) Use new MOVE16 and MOVE16.count for memcopies
+
+5) For games /sprite copies change the GFX to use
+   $00 as tranparents color byte 8clut games
+   and $F81F as transparent color for 16bit games.
+   if needed "move" the colors to do this.
+
+  Use MOVE16.bm and MOVE16.bm.count and
+  MOVE16.wm and MOVE16.wm.count instructions for game GFX copies
+
+
+
+6) use CLR8 and CLR16 instructions for memory clears
+
+
+
+7)  avoid 64Bit AMMX and use 128b AMMX when possible.
+64bit AMMX will be obsolete soon.
+
+
+
+
+

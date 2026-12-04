@@ -34,8 +34,8 @@ for it.
 
 **Per-draw cost** (C:IconBench: GetDiskObject + LayoutIconA once, then
 DrawIconStateA 50 times into one window, best call, timed with the 68080
-clock counter; Core 12870, 1280x720 32-bit RTG, icon.library #602 and
-#605):
+clock counter; Core 12870, 1280x720 32-bit RTG, icon.library #602
+and #605):
 
 | Icon | IDS_NORMAL | IDS_SELECTED |
 |---|---|---|
