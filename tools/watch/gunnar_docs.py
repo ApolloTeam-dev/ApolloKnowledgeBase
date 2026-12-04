@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Nightly check of the core developer's documents (sources/official/watch.json).
+
+  gunnar_docs.py --report FILE                 download, compare, update, report
+  gunnar_docs.py --report FILE --local NAME=PATH ...
+                                               use local files instead of
+                                               downloading (testing)
+
+For each document in sources/official/watch.json:
+
+1. Download it from its address (plain http is fine on GitHub's runners).
+2. Validate it, so that an error page, an empty answer or a broken file never
+   replaces an original: text must be UTF-8 or ASCII with no HTML, and of a
+   plausible size; a spreadsheet must be an OpenDocument spreadsheet with
+   the sheets the converter reads.
+3. Compare it byte for byte with the stored original. Same: nothing to do.
+4. Different: replace the original, set 'retrieved' to today, run the
+   document's converter (tools/intake/), and describe what changed.
+
+The report (Markdown) is the pull request description the workflow opens.
+It lists, per changed document, the changes in the generated knowledge base
+files (rows added, removed or changed in the decoder tables; a diff of the
+text for the guidelines), the hand-written files that cite the document and
+need a human check, and the steps left for the maintainer.
+
+Outputs for GitHub Actions (in $GITHUB_OUTPUT, when set): changed=true|false,
+failed=true|false, names=<changed documents>. Exit status 0 unless the script
+itself breaks: download failures are reported, not raised, so that one
+document's outage does not hide another document's update.
+
+Uses only the Python standard library (plus git, for the citing files).
+"""
+import argparse
+import datetime
+import difflib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+import zipfile
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+WATCH = "sources/official/watch.json"
+USER_AGENT = "ApolloKnowledgeBase-watch/1.0 (+https://github.com/ApolloTeam-dev/ApolloKnowledgeBase)"
+ODS_MIME = b"application/vnd.oasis.opendocument.spreadsheet"
+ODS_SHEETS = ("INT", "AMMX", "3DNOW", "FPU")
+
+# Hand-written files that rely on a document, found by these patterns in
+# their sources: lines. They are not regenerated, so a human checks them.
+CITED_AS = {
+    "sources/official/coding-guidelines/coding.txt": r"coding guidelines|coding\.txt",
+    "sources/official/cpu-decoder/decoder_cpu.ods": r"decoder sheet|decoder_cpu",
+}
+
+
+def rel(p):
+    return os.path.join(ROOT, p)
+
+
+def download(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        if r.status != 200:
+            raise ValueError(f"HTTP {r.status}")
+        return r.read(), r.headers.get("Last-Modified", "")
+
+
+def validate(kind, data):
+    """Raise ValueError when data is not a plausible new version."""
+    if len(data) < 200:
+        raise ValueError(f"only {len(data)} bytes")
+    if kind == "text":
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            raise ValueError("not UTF-8 text")
+        if re.search(r"<\s*(html|body|head|!doctype)\b", text[:2000], re.I):
+            raise ValueError("an HTML page, not the text file")
+        if "68080" not in text:
+            raise ValueError("does not mention the 68080")
+    elif kind == "ods":
+        try:
+            z = zipfile.ZipFile(io.BytesIO(data))
+            mime = z.read("mimetype").strip()
+            content = z.read("content.xml")
+        except (zipfile.BadZipFile, KeyError) as e:
+            raise ValueError(f"not an OpenDocument file ({e})")
+        if mime != ODS_MIME:
+            raise ValueError(f"not a spreadsheet ({mime.decode(errors='replace')})")
+        for s in ODS_SHEETS:
+            if f'table:name="{s}"'.encode() not in content:
+                raise ValueError(f"sheet {s} missing")
+    else:
+        raise ValueError(f"unknown kind {kind}")
+
+
+def generated_files(gen):
+    p = rel(gen)
+    if os.path.isdir(p):
+        return {os.path.join(gen, f): open(os.path.join(p, f), encoding="utf-8").read()
+                for f in sorted(os.listdir(p)) if f.endswith(".md")}
+    return {gen: open(p, encoding="utf-8").read()} if os.path.isfile(p) else {}
+
+
+def table_rows(text):
+    """{first cell: row} for the table rows of a generated file."""
+    rows = {}
+    for ln in text.split("\n"):
+        if ln.startswith("| ") and not ln.startswith("|---"):
+            cells = [c.strip() for c in ln.strip().strip("|").split(" | ")]
+            if cells and cells[0] not in ("Instruction", "Part", "Topic"):
+                key = cells[0]
+                n = 2
+                while key in rows:          # the same name twice: keep both
+                    key = f"{cells[0]} #{n}"
+                    n += 1
+                rows[key] = cells
+    return rows
+
+
+def header(text):
+    for ln in text.split("\n"):
+        if ln.startswith("| Instruction"):
+            return [c.strip() for c in ln.strip().strip("|").split(" | ")]
+    return []
+
+
+def describe_tables(before, after):
+    """Markdown lines: rows added, removed and changed, per generated file."""
+    out = []
+    for f in sorted(set(before) | set(after)):
+        a, b = before.get(f, ""), after.get(f, "")
+        if a == b:
+            continue
+        ra, rb = table_rows(a), table_rows(b)
+        head = header(b) or header(a)
+        lines = []
+        for k in rb.keys() - ra.keys():
+            lines.append(f"- Added: **{k}** ({' / '.join(rb[k][1:])})")
+        for k in ra.keys() - rb.keys():
+            lines.append(f"- Removed: **{k}**")
+        for k in sorted(ra.keys() & rb.keys()):
+            if ra[k] != rb[k]:
+                diffs = []
+                for i, (x, y) in enumerate(zip(ra[k], rb[k])):
+                    if x != y:
+                        col = head[i] if i < len(head) else f"column {i + 1}"
+                        diffs.append(f"{col}: {x or '(empty)'} → {y or '(empty)'}")
+                lines.append(f"- Changed: **{k}**: " + "; ".join(diffs))
+        other = [ln for ln in difflib.unified_diff(
+                     [x for x in a.split("\n") if not x.startswith("| ")],
+                     [x for x in b.split("\n") if not x.startswith("| ")], lineterm="", n=0)
+                 if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+        out.append(f"#### `{f}`")
+        out.append("")
+        out += sorted(lines) or ["- No table rows changed."]
+        if other:
+            out += ["", "Other lines:", "", "```diff"] + other[:60] + ["```"]
+        out.append("")
+    return out
+
+
+def describe_text(old, new, limit=400):
+    diff = list(difflib.unified_diff(old.split("\n"), new.split("\n"),
+                                     "stored original", "published version", lineterm="", n=2))
+    if len(diff) > limit:
+        diff = diff[:limit] + [f"... {len(diff) - limit} more lines: see the PR's files"]
+    return ["```diff"] + diff + ["```", ""]
+
+
+def citing(path, generated):
+    pat = CITED_AS.get(path)
+    if not pat:
+        return []
+    r = subprocess.run(["git", "grep", "-l", "-i", "-E", pat, "--", "*.md"],
+                       cwd=ROOT, capture_output=True, text=True)
+    gen = generated.rstrip("/")
+    return [f for f in r.stdout.split()
+            if not f.startswith(gen) and not f.startswith(("lessons/", "templates/"))]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--report", required=True)
+    ap.add_argument("--local", action="append", default=[], metavar="NAME=PATH")
+    args = ap.parse_args()
+    local = dict(x.split("=", 1) for x in args.local)
+
+    with open(rel(WATCH), encoding="utf-8") as f:
+        watch = json.load(f)
+    today = datetime.date.today().isoformat()
+    changed, failed, sections = [], [], []
+
+    for d in watch["documents"]:
+        name, path, kind = d["name"], d["path"], d["kind"]
+        try:
+            if name in local:
+                data, modified = open(local[name], "rb").read(), ""
+            else:
+                data, modified = download(d["url"])
+            validate(kind, data)
+        except Exception as e:  # noqa: BLE001 - every failure is reported
+            failed.append(f"- **{name}** ({d['url']}): {e}")
+            continue
+        old = open(rel(path), "rb").read() if os.path.isfile(rel(path)) else b""
+        if data == old:
+            continue
+        before = generated_files(d["generated"])
+        with open(rel(path), "wb") as f:
+            f.write(data)
+        d["retrieved"] = today
+        with open(rel(WATCH), "w", encoding="utf-8") as f:
+            json.dump(watch, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        conv = subprocess.run([sys.executable, d["converter"]], cwd=ROOT,
+                              capture_output=True, text=True)
+        after = generated_files(d["generated"])
+        changed.append(name)
+        sec = [f"### {name}", "",
+               f"- Address: {d['url']}" + (f" (Last-Modified: {modified})" if modified else ""),
+               f"- Original: `{path}`, {len(old)} → {len(data)} bytes",
+               f"- Converter: `{d['converter']}`: " + (conv.stdout.strip().splitlines() or ["no output"])[-1],
+               ""]
+        if conv.returncode != 0:
+            sec += ["**The converter failed.** Its output:", "", "```text",
+                    (conv.stdout + conv.stderr).strip()[-3000:], "```", ""]
+        if kind == "text":
+            sec += ["#### Changes in the original", ""]
+            sec += describe_text(old.decode("utf-8", "replace"), data.decode("utf-8", "replace"))
+        sec += ["#### Changes in the generated files", ""]
+        sec += describe_tables(before, after) or ["No generated file changed.", ""]
+        cites = citing(path, d["generated"])
+        if cites:
+            sec += ["#### Hand-written files that rely on this document", "",
+                    "Not regenerated. Check each against the new version: the "
+                    "core developer's documents prevail, so a file that now "
+                    "contradicts them is fixed in this PR or straight after it.", ""]
+            sec += [f"- `{c}`" for c in cites] + [""]
+        if kind == "ods":
+            sec += ["#### For the maintainer", "",
+                    "- The sheet does not name its core. Set `CORE`, `CORE_RELEASE` "
+                    "and the date in `SOURCE_NAME` in `tools/intake/cpudecoder.py` "
+                    "if this version belongs to a new development core, and run "
+                    "the converter again.", ""]
+        sections += sec
+
+    report = ["## Update of the core developer's documents", "",
+              f"The nightly check (`tools/watch/gunnar_docs.py`, {today}) found a "
+              "new version of: " + (", ".join(changed) or "nothing") + ".", "",
+              "The originals are leading and prevail over other knowledge base "
+              "files (AGENTS.md section 4). Generated files whose content changed "
+              "are `draft` again; review them against the original and set "
+              "`status: reviewed` (CONTRIBUTING.md section 11).", ""]
+    report += sections
+    if failed:
+        report += ["### Not checked", "", "These downloads failed or were rejected; "
+                   "their stored originals are unchanged:", ""] + failed + [""]
+    report += ["### Review checklist", "",
+               "- [ ] The generated files match the original (spot-check the changes above)",
+               "- [ ] Hand-written files listed above checked; conflicts fixed",
+               "- [ ] Core number set in the converter (decoder sheet only)",
+               "- [ ] Generated files set to `reviewed` where correct", ""]
+    os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
+    with open(args.report, "w", encoding="utf-8") as f:
+        f.write("\n".join(report))
+
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"changed={'true' if changed else 'false'}\n")
+            f.write(f"failed={'true' if failed else 'false'}\n")
+            f.write(f"names={', '.join(changed)}\n")
+    print("changed: " + (", ".join(changed) or "none"))
+    if failed:
+        print("failed:\n" + "\n".join(failed))
+
+
+if __name__ == "__main__":
+    main()

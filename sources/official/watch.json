@@ -1,0 +1,23 @@
+{
+  "_comment": "Originals that tools/watch/gunnar_docs.py checks every night (.github/workflows/gunnar-docs-watch.yml). 'retrieved' is the date the stored original was fetched; the watcher updates it with the original.",
+  "documents": [
+    {
+      "name": "Simply 68080 coding guidelines",
+      "url": "http://apollo-core.com/coding.txt",
+      "path": "sources/official/coding-guidelines/coding.txt",
+      "kind": "text",
+      "converter": "tools/intake/codingguide.py",
+      "generated": "core/cpu-68080/coding-guidelines.md",
+      "retrieved": "2026-12-04"
+    },
+    {
+      "name": "68080 decoder sheet",
+      "url": "http://www.apollo-core.com/ALPHA/decoder_cpu.ods",
+      "path": "sources/official/cpu-decoder/decoder_cpu.ods",
+      "kind": "ods",
+      "converter": "tools/intake/cpudecoder.py",
+      "generated": "core/cpu-68080/decoder",
+      "retrieved": "2026-12-02"
+    }
+  ]
+}
