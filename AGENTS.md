@@ -126,7 +126,8 @@ Every file starts with YAML frontmatter (full spec in `CONTRIBUTING.md`).
   `board` (if present) include the project's execution mode and V4 model. If
   not, or the target is unknown, say so.
 - **basis** and the tags after facts tell where a fact comes from: **(G)**
-  the core developer, **(M)** measured on V4 hardware, **(official)** official
+  the core developer, **(M)** measured on V4 hardware (only on the latest
+  development core, `measured_on`), **(official)** official
   Apollo documentation such as the 68080 PRM, **(SRC)** source code.
 - **origin**
   - `official`: converted from official Apollo documentation. Authoritative,
@@ -183,6 +184,11 @@ workaround in the knowledge base.
   document intake by a maintainer, set `origin: official` as described in
   `CONTRIBUTING.md` section 11.
 - Never edit a file that has `generated_from` in its frontmatter.
+- Add measured facts (M) only when they were measured on the latest
+  development core (`current_core` in `tools/schema.json`), and set
+  `measured_on` to it. An older measurement is never added or kept: measure
+  again on the current core, or remove it (`CONTRIBUTING.md` section 4,
+  "Measurements").
 - Set `owner` to the person who asked you to make the change, unless they
   name someone else.
 - Never change the `status` of an existing file. Status changes are human

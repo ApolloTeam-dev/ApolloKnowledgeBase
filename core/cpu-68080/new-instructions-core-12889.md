@@ -5,6 +5,7 @@ owner: WDrijver
 status: draft
 origin: ai-assisted
 basis: [core-developer, measured, official]
+measured_on: "Core 12889"
 components: [cpu-68080]
 applies_to:
   core: "Core 12889"

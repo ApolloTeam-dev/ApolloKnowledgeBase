@@ -270,7 +270,11 @@ def main():
                     "- The sheet does not name its core. Set `CORE`, `CORE_RELEASE` "
                     "and the date in `SOURCE_NAME` in `tools/intake/cpudecoder.py` "
                     "if this version belongs to a new development core, and run "
-                    "the converter again.", ""]
+                    "the converter again.",
+                    "- For a new development core, also raise `current_core` in "
+                    "`tools/schema.json`. CI then lists every measured file: "
+                    "measure each again on the new core, or remove its measured "
+                    "facts (CONTRIBUTING.md section 4).", ""]
         sections += sec
 
     report = ["## Update of the core developer's documents", "",

@@ -2,9 +2,9 @@
 title: "SAGA Maggie 3D registers (official names)"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
-basis: [official, source-code, measured]
+basis: [official, source-code]
 components: [saga-3d-maggie]
 applies_to:
   core: "Core 12000+"
@@ -18,7 +18,6 @@ related:
 sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17)"
-  - "Regression test test-maggiecnt, Core 12847, 2026-11-01 (see core/saga-3d-maggie/registers.md)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -26,7 +25,7 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. This file gives the official names; the measured behaviour is in core/saga-3d-maggie/registers.md.
+Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. This file gives the official names; the behaviour is in core/saga-3d-maggie/registers.md.
 
 ## Details
 
@@ -53,7 +52,7 @@ Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF2
 | `$DFF288` | TEXZZzz | W | 3D 32bit ZZZZzzzz |
 | `$DFF28C` | TEXdZZzz | W | 3D 32bit Delta ZZZZzzzz |
 
-Offsets from `$DFF250`, for comparison with the measured layout in [registers.md](../saga-3d-maggie/registers.md):
+Offsets from `$DFF250`, for comparison with the layout in [registers.md](../saga-3d-maggie/registers.md):
 
 | Offset | Name (original) |
 |---|---|
@@ -76,7 +75,7 @@ Offsets from `$DFF250`, for comparison with the measured layout in [registers.md
 | 56 | TEXZZzz |
 | 60 | TEXdZZzz |
 
-### Performance counters at `$DFF300` (SRC and M, not in the original)
+### Performance counters at `$DFF300` (SRC, not in the original)
 
 From the maggie.library source (SRC):
 
@@ -87,7 +86,7 @@ From the maggie.library source (SRC):
 | `$DFF308` | L | R | Destination fetches |
 | `$DFF30C` | L | R | Pixels started, including pixels the depth test or alpha later kills |
 
-The library describes them as free-running. **On Core 12847 they read 0 and never move** (M, regression test test-maggiecnt, 2026-11-01).
+The library describes them as free-running.
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -97,5 +96,4 @@ The library describes them as free-running. **On Core 12847 they read 0 and neve
 
 - DO prefer the library calls (maggie.library) to direct access to these registers: a best practice, not a forced rule (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
 - DO write TEXSTRT (`$DFF25E`) last: it starts the span.
-- DON'T use the counters at `$DFF300` for timing or sync on Core 12847: they read 0.
-- DO check core/saga-3d-maggie/registers.md and its pitfalls for the measured behaviour.
+- DO check core/saga-3d-maggie/registers.md and its pitfalls for the behaviour.

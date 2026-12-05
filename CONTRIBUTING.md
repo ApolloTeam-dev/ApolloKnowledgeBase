@@ -158,6 +158,7 @@ owner: github-handle                      # required, one GitHub handle
 status: draft                             # required, see allowed values
 origin: human                             # required, see allowed values
 basis: [measured, core-developer]         # optional, kinds of source used
+measured_on: "Core 12889"                # only with measured: the current core
 components: [cpu-68080, saga-video-isabelle]  # required, see allowed values
 applies_to:                               # required
   core: "Core 12841+"                     # required, see allowed values
@@ -198,6 +199,10 @@ together.
 - **basis:** optional list of the kinds of source the file relies on, from
   the highest rank to the lowest (see "Sources and their rank" below):
   `core-developer`, `measured`, `official`, `source-code`, `other`
+- **measured_on:** required when `basis` has `measured`, and only then: the
+  core the measurements were made on. It must equal `current_core` in
+  `tools/schema.json`, the latest development core release (see "Measurements"
+  below)
 - **components:** `cpu-68080`, `saga-video-isabelle`, `saga-audio-arne`,
   `saga-dma-anni`, `saga-3d-maggie`, `libraries`, `devs`, `filesys`,
   `commands`, `datatypes`, `toolchain`, `hardware`, `general`
@@ -233,14 +238,30 @@ in `basis`. When sources disagree, the higher rank wins:
 | Rank | Tag | `basis` | Source |
 |---|---|---|---|
 | 1 | **(G)** | `core-developer` | Gunnar, the core developer, including the documents he publishes on apollo-core.com (the coding guidelines and the decoder sheet, section 11). Name the date: "(G, 2026-10-29)" |
-| 2 | **(M)** | `measured` | Measured on real V4 hardware. State the core and the method (counters, test program) |
+| 2 | **(M)** | `measured` | Measured on real V4 hardware, on the latest development core only (`measured_on`). State the method (counters, test program) |
 | 3 | **(official)** | `official` | The 68080 PRM and other official Apollo documents |
 | 4 | **(SRC)** | `source-code` | Read from source code (ApolloOS, a library, ApolloCrossDev) |
 | 5 | | `other` | Anything else, such as forum posts or other apollo-core.com pages |
 
 Within the same rank, the newer core wins. Facts tied to a core say so in the
-text ("on Core 12841") and in `applies_to.core`. A later core can change
-them: measure again on yours.
+text ("on Core 12841") and in `applies_to.core`.
+
+### Measurements
+
+Measurements are welcome, but they count only on the latest development core
+release. A measurement on an older core is no longer representative, and
+neither is anything derived from it.
+
+- `current_core` in `tools/schema.json` names the latest development core.
+- A file whose `basis` has `measured` states `measured_on` with exactly that
+  value, and each (M) fact in it was measured on that core.
+- When a new development core is released, a maintainer raises
+  `current_core`. CI then fails on every file with measurements. For each,
+  either measure again on the new core and update the numbers and
+  `measured_on`, or remove the measured facts, the advice that rests only on
+  them, the (M) tags and `measured` from `basis`. Keep what other sources
+  support.
+- An (M) tag in a file without `measured` in `basis` is an error too.
 
 ---
 

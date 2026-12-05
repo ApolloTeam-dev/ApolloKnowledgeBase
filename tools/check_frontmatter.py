@@ -24,6 +24,9 @@ BASES = list(SCHEMA["bases"])
 # "any", one core ("Core 12841"), a range ("Core 12830-12840") or a minimum
 # ("Core 12841+").
 CORE_RE = re.compile(SCHEMA["core_pattern"])
+# The latest development core: measurements count only on this core.
+CURRENT_CORE = SCHEMA["current_core"]
+M_TAG_RE = re.compile(r"\(M[),]")
 REQUIRED = list(SCHEMA["required"])
 NEEDS_SOURCES = set(SCHEMA["needs_sources"])
 
@@ -70,7 +73,7 @@ def check(path):
         errs.append("file name must be lowercase kebab-case ending in .md")
 
     try:
-        fm, _ = frontmatter(read(path))
+        fm, body = frontmatter(read(path))
     except yaml.YAMLError as e:
         return errs + [f"invalid YAML frontmatter: {e}"]
     if fm is None:
@@ -155,6 +158,19 @@ def check(path):
             errs.append("basis must be a non-empty list")
         else:
             errs += [f"invalid basis '{b}'" for b in basis if b not in BASES]
+
+    # Measurements count only on the latest development core (CONTRIBUTING.md
+    # section 4).
+    measured = isinstance(basis, list) and "measured" in basis
+    mo = fm.get("measured_on")
+    if measured and mo != CURRENT_CORE:
+        errs.append(f"basis 'measured' needs measured_on: \"{CURRENT_CORE}\" "
+                    f"(found {mo!r}): measure again on {CURRENT_CORE}, or "
+                    "remove the measured facts and 'measured' from basis")
+    if mo is not None and not measured:
+        errs.append("measured_on is only for files whose basis has 'measured'")
+    if not measured and M_TAG_RE.search(body or ""):
+        errs.append("an (M) fact needs 'measured' in basis and measured_on")
 
     lv = fm.get("last_verified")
     if status == "verified" and not lv:
