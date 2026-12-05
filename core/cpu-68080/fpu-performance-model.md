@@ -15,6 +15,8 @@ related:
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
   - "Gunnar (core developer), answers on the guidelines, 2026-11-24"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), rule 8"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12889, retrieved 2026-12-05 (core/cpu-68080/decoder/3dnow.md and fpu.md)"
 ---
 
 ## Summary
@@ -28,10 +30,24 @@ and unroll FPU code to cover it (G).
   instruction means the schedule is wrong.**
 - Gunnar's rule of thumb (G): expect about 6 cycles latency for fadd and
   fmul, and unroll FPU code to cover it.
-- Current cores have the 8 FPU registers of the 68K (FP0–FP7), and FPU code
-  is normal 68K code. Later cores will let the FPU use all 32 registers
-  (G, 2026-11-24). This corrects an earlier note here that FPU work could
-  use FP0–FP7 and E0–E23.
+- The coding guidelines (G, rule 8): "You have 32 FPU register. Use them to
+  avoid latency." See [coding-guidelines.md](coding-guidelines.md).
+- **Which instructions reach the 32 registers, on Core 12889** (the decoder
+  sheet for development Core 12889, [decoder/3dnow.md](decoder/3dnow.md)):
+  - The three-operand FPU forms in the AMMX encoding (the sheet's "3DNOW":
+    LOAD, LOADi, FADD, FSUB, FSUBR, FMUL, FDIV, FSQRT, FNEG, FABS, FCMP,
+    FRECI) are implemented. Their register fields are 4 bits wide plus a
+    bank bit (B, D), which gives 32 register numbers: FP0–FP7 and E0–E23
+    (see [prm/fpu-unit.md](prm/fpu-unit.md)).
+  - The classic F-line FPU instructions ([decoder/fpu.md](decoder/fpu.md))
+    have 3-bit register fields, so they reach FP0–FP7 only.
+  - The sheet gives encodings, not semantics: the bank-bit reading is taken
+    from the field layout, and whether these forms are scalar or packed is
+    not documented.
+- This settles Gunnar's earlier statement (G, 2026-11-24) that current cores
+  have FP0–FP7 and later cores give the FPU all 32 registers: on Core 12889
+  normal 68K FPU code still has FP0–FP7, and the 32 registers are reached
+  through the three-operand forms.
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -41,3 +57,8 @@ and unroll FPU code to cover it (G).
 ## Do / Don't
 
 - DO unroll FPU code into independent chains to cover the latency (G).
+- DO spread those chains over the FPU registers (G, guidelines rule 8): on
+  Core 12889 use the three-operand forms to reach E0–E23; classic FPU
+  instructions see FP0–FP7 only.
+- DON'T assume the three-operand forms on an older core: the knowledge base
+  has them only from the decoder sheets of Core 12883 and Core 12889.
