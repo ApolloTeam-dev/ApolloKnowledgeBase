@@ -4,7 +4,7 @@ type: best-practice
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [core-developer, measured]
+basis: [core-developer]
 components: [cpu-68080]
 applies_to:
   core: "any"
@@ -18,7 +18,6 @@ related:
   - core/cpu-68080/new-instructions-core-12883.md
 sources:
   - "Gunnar (core developer), best practice for 68080 code, 2026-12-02 (relayed by WDrijver)"
-  - "ApolloOS-Port, C:CopyBench and the AMMX row copy in graphics (gfx_memblit.h), docs/perf/plan-wb-backingstore.md, Core 12870, 2026-11 (WDrijver)"
 ---
 
 ## Goal
@@ -50,23 +49,9 @@ copy:   move.l  (a0)+,(a1)+         ; two of these issue as one 8-byte move
 
 ## Evidence
 
-C:CopyBench: H rows of W bytes in fast RAM, best of 7, Core 12870 (M).
-The plain loop is `move.l` pairs; the other columns are the complex
-alternatives.
-
-| Rows | `move.l` pairs | AMMX load/store | `move16` |
-|---|---|---|---|
-| 800 B × 120, D-cache cold | 409 µs | 295 µs (1.39×) | 428 µs (slower) |
-| 400 B × 100, warm | 192 µs | 151 µs (1.27×) | 150 µs |
-| 160 B × 120 | 113 µs | 98 µs (1.15×) | 105 µs |
-| 48 B × 400 | 210 µs | 218 µs (slower) | 178 µs |
-
-- AMMX paid only from about 128 bytes per row; `move16` only on warm data
-  and with 16-byte alignment (M).
-- The "obvious" improvement, aligning the destination to 8 with one long
-  before the quads, was **slower** than the plain C path (534 against
-  448 µs) (M); the first trial ROM with it was slower than before. Only
-  the measured baseline showed this.
+The technique is the core developer's (G, 2026-12-02). The measurements
+that backed it were made on Core 12870 and were removed; measure again on
+the latest development core to add evidence.
 
 ## When not to use
 

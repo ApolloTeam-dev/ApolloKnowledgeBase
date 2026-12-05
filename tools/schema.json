@@ -63,6 +63,8 @@
   },
   "core_pattern": "^(any|Core \\d+(\\+|-\\d+)?)$",
   "core_examples": ["any", "Core 12841", "Core 12830-12840", "Core 12841+"],
+  "current_core": "Core 12889",
+  "current_core_comment": "The latest development core release. A file whose basis has 'measured' must state measured_on with exactly this value: measurements count only on the latest development core (CONTRIBUTING.md section 4). Raising it makes CI list every measurement to redo or remove.",
   "required": ["title", "type", "owner", "status", "origin", "components", "applies_to"],
   "needs_sources": ["reference", "best-practice"],
   "lesson_only_fields": {
