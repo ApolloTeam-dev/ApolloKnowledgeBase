@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: "Core 12889"
   os: [any]
-tags: [68080, instructions, clr8, clr16, movs, movz, move2, movex, moviw, bcc-s-plus, ccr, core-12889]
+tags: [68080, instructions, clr8, clr16, memset, clear, movs, movz, move2, movex, moviw, bcc-s-plus, ccr, core-12889]
 related:
   - core/cpu-68080/new-instructions-core-12883.md
   - core/cpu-68080/decoder/int-0.md
@@ -19,6 +19,7 @@ sources:
   - "Gunnar (core developer), answers on CLR8/CLR16, nEA, AA/BB/CC and D, relayed by WDrijver, 2026-12-04"
   - "WDrijver, the core number in CORE REVISION ($DFF3EA), 2026-12-04"
   - "ApolloOS-Port test/tools/Isa12889.c (branch isa12889-probe, cbf19e5e), run on a V4 with Core 12889 under ApolloOS R9.9-RC04, 2026-12-04"
+  - "ApolloOS-Port test/tools/ClrBench.c (branch isa12889-probe), Core 12889, 2026-12-05"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
 ---
 
@@ -93,6 +94,27 @@ EXTUB.L, MOVS.B (against `MOVE.B` + `EXTB.L`) and the MOVE2.L load (against
 two `MOVE.L`) give the same registers and the same CCR, with the CCR `$00`
 and `$1F` before.
 
+### Speed of clearing memory (M)
+
+`C:ClrBench` (ApolloOS-Port, branch `isa12889-probe`), Core 12889: clear n
+bytes with a DBF loop per 16 bytes; cycles per call (CCC clock counter,
+median of 31), cache warm. Cold (512 KB read in between) adds 10-80 cycles
+for every variant alike.
+
+| Size, destination offset | 2x AMMX `STORE Dn,(An)+` | 4x `MOVE.L Dn,(An)+` | 1x `CLR16 (An)+` | 2x `CLR8 (An)+` |
+|---|---|---|---|---|
+| 112 B, +0 / +3 | 39 / 45 | 39 / 45 | 39 / 39 | 46 / 46 |
+| 1 KB, +0 / +3 | 153 / 216 | 153 / 216 | 153 / 153 | 217 / 217 |
+| 64 KB, +0 / +3 | 8434 / 12312 | 8279 / 12312 | 8278 / 8308 | 12313 / 12313 |
+
+- 8-byte aligned (offsets 0 and 8): STORE, fused MOVE.L pairs and CLR16
+  are equally fast, about 7.9 bytes per cycle: the write path is the limit,
+  not the instruction.
+- Misaligned (offset 3): CLR16 keeps full speed; STORE and MOVE.L pairs are
+  about 1.5x slower.
+- CLR8 is the slowest (about 6 bytes per cycle) at any alignment.
+- All four clear exactly right at lengths 16-320 and offsets 0-15.
+
 Not measured: Z of MOVE2 taken apart from N (N comes from the second value);
 EXTUW.L (`$4DC0`, not in the Core 12883 sheet); CLR32, MOVE8/16/32 and the
 other planned or new forms of the sheet.
@@ -113,7 +135,8 @@ other planned or new forms of the sheet.
 
 ## Do / Don't
 
-- DO use CLR8/CLR16 on `(An)`, `(An)+` and `-(An)` at any alignment.
+- DO clear blocks with CLR16 on `(An)`, `(An)+` or `-(An)`: as fast as STORE or MOVE.L pairs when 8-byte aligned, 1.5x faster when not, and no zero register.
+- DON'T expect CLR16 to beat STORE on an aligned destination, and DON'T use CLR8 for speed: it is the slowest way to clear.
 - DON'T use CLR8/CLR16 with `d16(An)` on Core 12889: they clear at
   `An + $081E`, so memory 2 KB away is destroyed.
 - DO treat MOVE2 as two MOVE.L for the condition codes; DON'T rely on the
