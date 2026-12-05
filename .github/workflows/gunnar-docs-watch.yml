@@ -8,11 +8,12 @@ name: Watch the core developer's documents
 # CONTRIBUTING.md section 11.
 #
 # Needs: Settings > Actions > General > "Allow GitHub Actions to create and
-# approve pull requests". Pull requests opened with GITHUB_TOKEN do not start
-# other workflows, so the KB checks run here and their result goes into the
-# PR description. With a secret AKB_WATCH_TOKEN (a fine-grained token with
-# contents, pull requests and issues read/write on this repository) the PR is
-# opened with that token instead, and the normal KB checks run on it too.
+# approve pull requests". The PR is opened with GITHUB_TOKEN, so its author is
+# github-actions[bot] and either maintainer can approve it. Pull requests
+# opened with GITHUB_TOKEN do not start other workflows: the KB checks run here
+# and their result goes into the PR description, and a maintainer starts the
+# required checks by hand (Actions > KB checks > Run workflow, branch
+# intake/gunnar-docs-update; see CONTRIBUTING.md section 11).
 
 on:
   schedule:
@@ -39,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          token: ${{ secrets.AKB_WATCH_TOKEN || github.token }}
+          token: ${{ github.token }}
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -84,7 +85,7 @@ jobs:
       - name: Open or update the pull request
         if: steps.watch.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.AKB_WATCH_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           NAMES: ${{ steps.watch.outputs.names }}
         run: |
           git config user.name "github-actions[bot]"

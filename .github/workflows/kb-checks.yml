@@ -2,6 +2,7 @@ name: KB checks
 
 on:
   pull_request:
+  workflow_dispatch:     # run by hand on a branch, e.g. a nightly intake PR
   push:
     branches: [main]
 
