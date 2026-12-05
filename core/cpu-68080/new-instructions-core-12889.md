@@ -21,6 +21,7 @@ sources:
   - "WDrijver, the core number in CORE REVISION ($DFF3EA), 2026-12-04"
   - "ApolloOS-Port test/tools/Isa12889.c (branch isa12889-probe, cbf19e5e), run on a V4 with Core 12889 under ApolloOS R9.9-RC04, 2026-12-04"
   - "ApolloOS-Port test/tools/ClrBench.c (branch isa12889-probe), Core 12889, 2026-12-05"
+  - "ApolloOS-Port test/tools/Peep080.c (main, 365b08c4): every WB080 phase-2 rewrite and targeted MOVE2 cases against the classic code, Core 12889, 2026-12-05"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), guidelines for AI rule 6"
 ---
@@ -82,6 +83,8 @@ the sheet's with `AA=BB=CC=00`; ext = extension word.
 | `MOVE2.L D1:D2,-(A0)` | `0EA0 1C02` | A0 - 8, D1 at the lower address | as above |
 | `MOVE2.L (A0),D1:A1` | `0E90 1409` | Reg-C = 9 is A1: bit 3 of Reg-B and Reg-C selects an address register | as above |
 | `MOVE2.W` / `MOVE2.B (A0),D1:D2` | `0E50` / `0E10 1402` | only the low word / byte of D1 and D2 loaded, upper part kept | as above |
+| `MOVE2.L 8(A0),D3:D4` | `0EA8 3404 0008` | D3 = 8(A0), D4 = 12(A0): ext then displacement | **N Z from D4**, V=C=0, X kept |
+| `MOVE2.L D1:D2,8(A0)`, `-8(A0)`, `8(A7)` | `0EA8 1C02 0008`, `0EA8 1C02 FFF8`, `0EAF 1C02 0008` | 8(A0) = D1, 12(A0) = D2 | **N Z from D2** |
 | `MOVE2.L`, PRM encoding (what vasm 2.0g writes) | `0E90 1091`, store `1891` | same as the sheet encoding | same |
 | `MOVIW.L #-2,D1` | `323D FFFE` | D1 = $FFFFFFFE | same as `MOVE.L #-2,D1` |
 | `ADDIW.L #-2,D1`, `#$7FFF` | `06C1 FFFE` / `7FFF` | same as `ADDI.L` | same as `ADDI.L` (D1 = 1 and D1 = -2) |
@@ -95,6 +98,28 @@ Comparison with the classic forms: MOVIW.L, ADDIW.L, CMPIW.L, EXTB.L,
 EXTUB.L, MOVS.B (against `MOVE.B` + `EXTB.L`) and the MOVE2.L load (against
 two `MOVE.L`) give the same registers and the same CCR, with the CCR `$00`
 and `$1F` before.
+
+### MOVE2 with d16(An), and its condition codes (M)
+
+`C:Peep080` (ApolloOS-Port `test/tools/Peep080.c`) runs a classic sequence
+and its 68080 replacement from the same state (all 16 registers into a
+128 KB buffer, the CCR random, interrupts off) and compares registers, CCR
+and memory.
+
+- **MOVE2.L with d16(An) works**, load and store, unlike CLR8/CLR16: the
+  extension word comes first, then the displacement. Measured against two
+  MOVE.L: 52 load and 77 store sites of a real program (workbench.library,
+  bases A0, A2-A5 and A7, displacements 4 to 2516), 32 random states each,
+  plus targeted cases with displacements +8 and -8, bases A0 and A7, and the
+  two values 0, 5 and $80000000 in every combination: all equal.
+- **N and Z come from Reg-C**, the value at the higher address: with
+  D1:D2 = 0:5 Z is 0, with 5:0 Z is 1, with $80000000:5 N is 0. V and C are
+  0, X is kept. For loads and for stores to d16(An), (An) and (An)+ that is
+  the same as two MOVE.L in address order.
+- **`MOVE2.L Ra:Rb,-(An)` differs from two pushes.** It stores Ra at the
+  lower address, like `MOVE.L Rb,-(An)` then `MOVE.L Ra,-(An)`, but takes N
+  and Z from Rb, while the two pushes leave them from Ra (the last push).
+  Measured: with Ra:Rb = 0:5 the pushes give Z=1, MOVE2 gives Z=0.
 
 ### Speed of clearing memory (M)
 
@@ -117,8 +142,7 @@ for every variant alike.
 - CLR8 is the slowest (about 6 bytes per cycle) at any alignment.
 - All four clear exactly right at lengths 16-320 and offsets 0-15.
 
-Not measured: Z of MOVE2 taken apart from N (N comes from the second value);
-EXTUW.L (`$4DC0`, not in the Core 12883 sheet); CLR32, MOVE8/16/32 and the
+Not measured: EXTUW.L (`$4DC0`, not in the Core 12883 sheet); CLR32, MOVE8/16/32 and the
 other planned or new forms of the sheet.
 
 ## Differences from AmigaOS / AROS / 68060
@@ -129,8 +153,9 @@ other planned or new forms of the sheet.
   unchanged. Replacing two CLR.L by one CLR8 is only exact where the flags
   are not read afterwards.
 - The PRM says MOVE2 takes its condition codes from b, the first register.
-  On Core 12889 they come from the second value, the same as two MOVE.L in a
-  row.
+  On Core 12889 N and Z come from the second register (Reg-C, the higher
+  address): the same as two MOVE.L in address order, but not the same as
+  two MOVE.L pushes to -(An).
 - The PRM has MOVS/MOVZ only as LineA instructions with a load form. The
   Core 12883 sheet encoding works on Core 12889 and has a store form, which
   writes a long.
@@ -142,8 +167,9 @@ other planned or new forms of the sheet.
 - DON'T expect CLR16 to beat STORE on an aligned destination.
 - DON'T use CLR8/CLR16 with `d16(An)` on Core 12889: they clear at
   `An + $081E`, so memory 2 KB away is destroyed.
-- DO treat MOVE2 as two MOVE.L for the condition codes; DON'T rely on the
-  PRM's "flags from b".
+- DO use MOVE2.L with d16(An) on Core 12889: it works for loads and stores (ext word, then displacement).
+- DO treat MOVE2 as two MOVE.L in address order for the condition codes; DON'T rely on the PRM's "flags from b".
+- DON'T replace two MOVE.L pushes to -(An) by MOVE2 where N or Z is read afterwards: MOVE2 takes them from the other register.
 - DO write these forms as words (`dc.w`): vasm 2.0g does not know CLR8 and
   CLR16, writes MOVS/MOVZ in the old LineA form, and writes MOVE2 in the PRM
   layout.
