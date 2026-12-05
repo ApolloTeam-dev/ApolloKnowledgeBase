@@ -19,6 +19,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 1.1"
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), guidelines for AI rule 7"
 ---
 
 ## Summary
@@ -44,7 +45,7 @@ cycle, the ALU-to-EA bubble, and why FPU and AMMX run in pipe 1 only.
 | 8 | **3 EA units (A, B, C) + one EAMEM**, the single memory address of the cycle |
 | 9 | **Hazard unit** (can stall) |
 | 10 | 3 data-register reads, **D-cache read**, FP register read, vector register read |
-| 11 | **3 ALUs (A, B, C)**, FPU (64-bit), AMMX (drawn as 128-bit: a beta unit not in released cores) |
+| 11 | **3 ALUs (A, B, C)**, FPU (64-bit), AMMX (drawn as 128-bit: a beta unit not in released cores; the coding guidelines say to use 128-bit AMMX where possible, as 64-bit AMMX will be obsolete soon, G) |
 | 12 | **Write stage** (G): all registers are written here (address, data, FP, vector), plus the **D-cache write**. The diagram labels the address boxes "ADDR REG RE", but they are writes |
 | 13 | Write combining |
 | 14 | Write FIFO → memory (can stall) |

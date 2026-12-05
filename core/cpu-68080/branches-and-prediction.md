@@ -18,6 +18,7 @@ related:
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 2.6"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), fast and slow instructions"
 ---
 
 ## Summary
@@ -32,6 +33,23 @@ adds the branch sizes `bcc.s+` and `dbcc.l`.
 
 - A misprediction is detected after the ALU stage (G); a mispredicted RTS is
   caught there too.
+
+### Fast and slow branches (G, coding guidelines)
+
+- Fast, typically 1 cycle, and executed in the same cycle as other
+  instructions: `bra` (`.s`, `.w`, `.l`), `bsr`, `dbra.w`/`dbra.l` (these
+  as the last instruction of a group) and `rts`. `bra` is never
+  mispredicted.
+- Also fast, handled by the I-cache and the branch target cache early in
+  the pipeline, typically 1 cycle: `jsr $abs`, `jsr d16(pc)`, `jmp $abs`,
+  `jmp d16(pc)` and `rtd`.
+- Slow: calculated branches such as `jmp (a0)`, `jmp 16(a1)` or
+  `jsr 16(a2,d0)` are computed by the EA unit and take over 4 cycles.
+- Never change or overwrite the return address on the stack: it is very bad
+  practice and causes a major slowdown.
+
+See [coding-guidelines.md](coding-guidelines.md), "Fast instructions" and
+"Slow instructions".
 
 ### Predication
 
@@ -56,3 +74,6 @@ A `bcc.s` over **one** instruction is executed as a conditional instruction
 ## Do / Don't
 
 - DON'T close loops with `subq.l #1,Dn` + `bne`; use `dbra` or `dbra.l` (G).
+- DO call with `bsr` or `jsr $abs`/`jsr d16(pc)` where you can; a calculated
+  `jmp`/`jsr` costs over 4 cycles (G).
+- DON'T change the return address on the stack before `rts` (G).

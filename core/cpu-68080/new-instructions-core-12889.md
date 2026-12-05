@@ -22,6 +22,7 @@ sources:
   - "ApolloOS-Port test/tools/Isa12889.c (branch isa12889-probe, cbf19e5e), run on a V4 with Core 12889 under ApolloOS R9.9-RC04, 2026-12-04"
   - "ApolloOS-Port test/tools/ClrBench.c (branch isa12889-probe), Core 12889, 2026-12-05"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), guidelines for AI rule 6"
 ---
 
 ## Summary
@@ -137,7 +138,8 @@ other planned or new forms of the sheet.
 ## Do / Don't
 
 - DO clear blocks with CLR16 on `(An)`, `(An)+` or `-(An)`: as fast as STORE or MOVE.L pairs when 8-byte aligned, 1.5x faster when not, and no zero register.
-- DON'T expect CLR16 to beat STORE on an aligned destination, and DON'T use CLR8 for speed: it is the slowest way to clear.
+- DO use CLR8 and CLR16 for memory clears, as the coding guidelines say (G, guidelines for AI rule 6): CLR16 for the bulk, CLR8 for an 8-byte rest. CLR8 was the slowest form in the measurements above (M), so don't clear a large block with CLR8 alone.
+- DON'T expect CLR16 to beat STORE on an aligned destination.
 - DON'T use CLR8/CLR16 with `d16(An)` on Core 12889: they clear at
   `An + $081E`, so memory 2 KB away is destroyed.
 - DO treat MOVE2 as two MOVE.L for the condition codes; DON'T rely on the
