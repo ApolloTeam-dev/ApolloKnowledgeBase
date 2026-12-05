@@ -22,6 +22,7 @@ sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines, version of 2026-11-23"
   - "Gunnar (core developer), answers on the guidelines, 2026-11-24"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), rule 9"
+  - "WDrijver (maintainer), misaligned access without penalty applies to Core 12889, 2026-12-05"
 ---
 
 ## Summary
@@ -70,11 +71,10 @@ comparable with those from Core 12600 and later.
 - The coding guidelines (G, rule 9, [coding-guidelines.md](coding-guidelines.md)):
   misaligned reads and writes have no penalty, a read may span two cache
   lines, writes are combined into 16-byte chunks, and copies under 1 KB need
-  no alignment code. The guidelines name no core.
-- **Conflict:** on 2026-11-24 Gunnar said this applies to Core 13000+ (G,
-  2026-11-24). The published guidelines prevail. Misaligned access is correct
-  on every core, so following them costs at most speed on an older core. The
-  question which cores is open with Gunnar.
+  no alignment code.
+- This applies to Core 12889, the current development core (WDrijver,
+  maintainer, 2026-12-05). It replaces Gunnar's earlier "Core 13000+" (G,
+  2026-11-24).
 - A `.b`/`.w` write into a register also reads its old value: an extra
   dependency. Prefer `.l` or quad register updates.
 
