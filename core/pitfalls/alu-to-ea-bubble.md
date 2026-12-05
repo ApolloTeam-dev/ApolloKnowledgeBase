@@ -18,6 +18,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rules 2-3) and 2.5"
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), rule 6"
 ---
 
 ## Symptom
@@ -35,6 +36,9 @@ too late. EA to EA and ALU to ALU have no latency.
 
 - Producers that cause it: add, moveq, `move.l Dn,Dn`, a load into Dn,
   bfextu, any write to Dn.
+- A load into an An that is then used for addressing has the same cost
+  (G, guidelines rule 6): `move.l (a0),a2` followed by `move.l (a2),d1`
+  takes 4 cycles instead of 2.
 - Consumers that suffer: indexed loads, `lea (An,Dn)`, `move.l Dn,An`, a `*4`
   scaled index, the Dn offset of a memory bitfield.
 
@@ -82,4 +86,5 @@ bitfield offset within the next few instructions.
 |---|---|---|---|
 | ALU to EA costs a bubble of 2 cycles | (official) PRM pipeline page | any | Manual |
 | A Dn written 3 cycles before the EA use gives a 2-cycle bubble; future cores may make it longer, so always avoid it | (G) | any | Statement, 2026-11-03 |
-| An indexed mode is safe when the ALU last changed its registers 2 cycles ago (up to 12 instructions on a core with 3 pipes and fusing) | (G) | any | Coding guidelines draft |
+| A load into An used right after for addressing: 4 cycles instead of 2 | (G) | any | Coding guidelines, rule 6 |
+| An indexed mode is safe when the ALU last changed its registers 2 cycles ago (up to 12 instructions on a core with 3 pipes and fusing) | (G) | any | Coding guidelines, rule 6 |
