@@ -26,6 +26,7 @@ converted in [prm/](prm/index.md).
 
 | Topic | File |
 |---|---|
+| The core developer's coding guidelines (prevail over the rest) | [coding-guidelines.md](coding-guidelines.md) |
 | Any 68080 instruction, by mnemonic | [prm/index.md](prm/index.md) |
 | Registers (D, A, B, E, FP) | [prm/programming-model.md](prm/programming-model.md) |
 | Integer unit, BANK prefix, 3 operands | [prm/integer-unit.md](prm/integer-unit.md) |
