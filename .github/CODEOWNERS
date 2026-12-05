@@ -28,6 +28,7 @@
 /core/cpu-68080/bank-prefix.md @TuKo1982
 /core/cpu-68080/branches-and-prediction.md @TuKo1982
 /core/cpu-68080/caches-and-memory.md @TuKo1982
+/core/cpu-68080/coding-guidelines.md @WDrijver
 /core/cpu-68080/core-at-a-glance.md @TuKo1982
 /core/cpu-68080/execution-units.md @WDrijver
 /core/cpu-68080/fpu-performance-model.md @TuKo1982
