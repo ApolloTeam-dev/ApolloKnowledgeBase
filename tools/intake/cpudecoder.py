@@ -4,6 +4,7 @@
 
   cpudecoder.py           regenerate core/cpu-68080/decoder/
   cpudecoder.py --check   exit 1 if the generated files are out of date
+  cpudecoder.py --core    print the core number and where it came from
 
 The sheet is leading (CONTRIBUTING.md section 11). Never edit the generated
 files: change the original, or this script, and regenerate. Uses only the
@@ -12,8 +13,9 @@ Python standard library.
 The original is a spreadsheet with four sheets (INT, 3DNOW, AMMX, FPU), one
 row per instruction form: the bits of the first opcode word and of the
 extension word, plus two colour columns. Each release of the sheet belongs
-to one development core release (CORE below); replace the file and set CORE
-when a new one arrives. Legend (Gunnar, 2026-12-02):
+to one development core release. Newer sheets name it in a header ("Core
+12889"); the script reads it from there. A sheet without that header is taken
+to belong to `current_core` in tools/schema.json. Legend (Gunnar, 2026-12-02):
 - grey background in the "1st p" column: planned, not yet implemented in
   that core; no grey: implemented;
 - green background in the "2nd pipe" column: the instruction can also run
@@ -30,10 +32,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = "sources/official/cpu-decoder/decoder_cpu.ods"
 OUTDIR = "core/cpu-68080/decoder"
 OWNER = "WDrijver"
-# The core the sheet belongs to. The sheet does not state it yet (Gunnar will
-# add it to future versions); until then a maintainer sets it on each update.
-CORE = "Core 12889+"
-CORE_RELEASE = "development Core 12889"
 URL = "http://www.apollo-core.com/ALPHA/decoder_cpu.ods"
 
 
@@ -46,8 +44,6 @@ def retrieved():
     raise SystemExit(f"{SOURCE} is not listed in sources/official/watch.json")
 
 
-SOURCE_NAME = ("Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for "
-               f"{CORE_RELEASE}, from {URL}, retrieved {retrieved()}")
 LEGEND_SRC = ("Gunnar (core developer), explanation of the decoder sheet's colours, "
               "2026-12-02 (relayed by WDrijver)")
 
@@ -95,6 +91,41 @@ def sheets():
             rows.append(cells)
         out[sh.get(f"{{{T}}}name")] = rows
     return out
+
+
+# The core release a sheet names in its header, e.g. "Core 12889",
+# "Core release: 12889" or "CORE 12889"; looked for in the first rows of
+# every sheet.
+CORE_HEADER = re.compile(r"\bcore\b(?:[\s_-]*release)?\s*[:#=]?\s*(\d{5})\b", re.I)
+HEADER_ROWS = 10
+
+
+def sheet_core(sh):
+    """The core number the sheet names in its header, or None."""
+    found = {m for rows in sh.values() for cells in rows[:HEADER_ROWS]
+             for c in cells if c for m in CORE_HEADER.findall(c[0])}
+    if len(found) > 1:
+        raise SystemExit(f"the sheet names more than one core: {sorted(found)}")
+    return found.pop() if found else None
+
+
+def schema_core():
+    """The number of current_core in tools/schema.json."""
+    with open(os.path.join(ROOT, "tools/schema.json"), encoding="utf-8") as f:
+        m = re.fullmatch(r"Core (\d{5})", json.load(f)["current_core"])
+    if not m:
+        raise SystemExit("current_core in tools/schema.json is not 'Core NNNNN'")
+    return m.group(1)
+
+
+SHEETS = sheets()
+CORE_NUMBER = sheet_core(SHEETS)
+CORE_FROM = "sheet header" if CORE_NUMBER else "current_core in tools/schema.json"
+CORE_NUMBER = CORE_NUMBER or schema_core()
+CORE = f"Core {CORE_NUMBER}+"
+CORE_RELEASE = f"development Core {CORE_NUMBER}"
+SOURCE_NAME = ("Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for "
+               f"{CORE_RELEASE}, from {URL}, retrieved {retrieved()}")
 
 
 def text(cells, i):
@@ -168,7 +199,7 @@ def entries(rows, pipe_columns):
     out = []
     for cells in rows:
         name = text(cells, namecol)
-        if not name or name in ("DECODER",) or name.isdigit():
+        if not name or name in ("DECODER",) or name.isdigit() or CORE_HEADER.search(name):
             continue
         if not has_content(cells, b0):
             continue
@@ -285,7 +316,7 @@ def doc(name, title, tags, summary, details, related=()):
 
 
 def build():
-    sh = sheets()
+    sh = SHEETS
     ints = entries(sh["INT"], True)
     ammx = entries(sh["AMMX"], True)
     dnow = entries(sh["3DNOW"], True)
@@ -328,8 +359,10 @@ def build():
          f"- Original: `{SOURCE}`, Gunnar's decoder sheet. It is leading; these "
          "files are generated from it by `tools/intake/cpudecoder.py`.",
          f"- Each release of the sheet belongs to one development core release; "
-         f"this one to {CORE_RELEASE}. A new release replaces the file and the "
-         "script's CORE setting, and the files are regenerated (Gunnar, 2026-12-02).",
+         f"this one to {CORE_RELEASE} (taken from the {CORE_FROM}). A new release "
+         "replaces the file, and the files are regenerated (Gunnar, 2026-12-02). "
+         "Newer releases name their core in a header, which the converter reads "
+         "(WDrijver, 2026-12-05).",
          "- The sheet gives encodings and the two colour marks, no descriptions "
          "or cycle counts. What the new instructions do: "
          "[../new-instructions-core-12883.md](../new-instructions-core-12883.md) "
@@ -377,6 +410,9 @@ def keep_status(old, new):
 
 
 def main():
+    if "--core" in sys.argv:            # for tools/watch/gunnar_docs.py
+        print(f"{CORE_NUMBER} {CORE_FROM}")
+        return
     files = build()
     out = os.path.join(ROOT, OUTDIR)
     existing = set(os.listdir(out)) if os.path.isdir(out) else set()

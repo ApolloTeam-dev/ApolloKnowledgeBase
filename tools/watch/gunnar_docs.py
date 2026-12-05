@@ -44,6 +44,7 @@ import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WATCH = "sources/official/watch.json"
+SCHEMA = "tools/schema.json"
 USER_AGENT = "ApolloKnowledgeBase-watch/1.0 (+https://github.com/ApolloTeam-dev/ApolloKnowledgeBase)"
 ODS_MIME = b"application/vnd.oasis.opendocument.spreadsheet"
 ODS_SHEETS = ("INT", "AMMX", "3DNOW", "FPU")
@@ -203,6 +204,53 @@ def mentioning(names, generated):
     return found
 
 
+def schema_core():
+    with open(rel(SCHEMA), encoding="utf-8") as f:
+        return json.load(f)["current_core"]
+
+
+def raise_current_core(core):
+    """Set current_core in tools/schema.json, keeping the file's layout."""
+    p = rel(SCHEMA)
+    text = open(p, encoding="utf-8").read()
+    new = re.sub(r'("current_core":\s*")[^"]*(")', lambda m: m.group(1) + core + m.group(2), text, count=1)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(new)
+
+
+def core_update(converter):
+    """The decoder sheet's core release against current_core: raise current_core
+    for a newer core and say what follows. Returns report lines."""
+    r = subprocess.run([sys.executable, converter, "--core"], cwd=ROOT,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return ["**The converter could not determine the core:**", "", "```text",
+                (r.stdout + r.stderr).strip()[-1500:], "```", ""]
+    number, origin = r.stdout.strip().split(" ", 1)
+    current = schema_core()
+    cur = int(re.sub(r"\D", "", current))
+    if origin != "sheet header":
+        return [f"- The sheet names no core in its header, so the files were generated "
+                f"for `current_core` ({current}). If this version belongs to a newer "
+                "development core, raise `current_core` in `tools/schema.json` and run "
+                "the converter again.", ""]
+    if int(number) == cur:
+        return [f"- The sheet names Core {number}, the current development core.", ""]
+    if int(number) < cur:
+        return [f"- **The sheet names Core {number}, older than `current_core` "
+                f"({current}).** Check with the core developer before merging.", ""]
+    raise_current_core(f"Core {number}")
+    return [f"- **New development core: the sheet names Core {number}.** This PR "
+            f"raises `current_core` in `tools/schema.json` from {current} to "
+            f"Core {number}.",
+            "- Measurements count only on the latest development core "
+            "(CONTRIBUTING.md section 4), so `check_frontmatter` now fails on every "
+            "file with measured facts. Before merging, measure each again on "
+            f"Core {number} (update the numbers and `measured_on`), or remove its "
+            "measured facts.",
+            "- Check hand-written files that name the old core as the current one.", ""]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", required=True)
@@ -266,15 +314,7 @@ def main():
             sec += ["#### Other files that mention a changed instruction", ""]
             sec += [f"- `{f}`: {', '.join(sorted(w))}" for f, w in sorted(named.items())] + [""]
         if kind == "ods":
-            sec += ["#### For the maintainer", "",
-                    "- The sheet does not name its core. Set `CORE`, `CORE_RELEASE` "
-                    "and the date in `SOURCE_NAME` in `tools/intake/cpudecoder.py` "
-                    "if this version belongs to a new development core, and run "
-                    "the converter again.",
-                    "- For a new development core, also raise `current_core` in "
-                    "`tools/schema.json`. CI then lists every measured file: "
-                    "measure each again on the new core, or remove its measured "
-                    "facts (CONTRIBUTING.md section 4).", ""]
+            sec += ["#### Core release", ""] + core_update(d["converter"])
         sections += sec
 
     report = ["## Update of the core developer's documents", "",
@@ -291,7 +331,7 @@ def main():
     report += ["### Review checklist", "",
                "- [ ] The generated files match the original (spot-check the changes above)",
                "- [ ] Hand-written files listed above checked; conflicts fixed",
-               "- [ ] Core number set in the converter (decoder sheet only)",
+               "- [ ] Core release checked; on a new core, every measured file measured again or stripped",
                "- [ ] Generated files set to `reviewed` where correct", ""]
     os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
     with open(args.report, "w", encoding="utf-8") as f:

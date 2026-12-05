@@ -498,10 +498,18 @@ check results. A newer version while that PR is open is added to it as a new
 commit and a comment. A failed download opens an issue, which is closed when
 the downloads work again.
 
+The decoder sheet names its core release in a header ("Core 12889"), and the
+converter generates the decoder files for that core. A sheet without the
+header is taken to belong to `current_core` in `tools/schema.json`. When the
+sheet names a newer core than `current_core`, the PR raises `current_core`
+to it: CI then fails on every file with measurements until each is measured
+again on the new core or stripped of its measured facts (section 4,
+"Measurements").
+
 The maintainer then follows step 5 above: check the changes against the
-original, set the core in the converter when a decoder sheet belongs to a
-new core, fix hand-written files that now contradict the original, and set
-correct generated files to `reviewed`. Nothing is merged automatically.
+original, handle the measured files on a new core, fix hand-written files
+that now contradict the original, and set correct generated files to
+`reviewed`. Nothing is merged automatically.
 
 The PR is opened by `github-actions[bot]`, so either maintainer can approve
 it. GitHub does not start the required checks on such a PR: a maintainer
