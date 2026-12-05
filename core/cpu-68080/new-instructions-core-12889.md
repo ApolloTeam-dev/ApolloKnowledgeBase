@@ -19,6 +19,7 @@ related:
 sources:
   - "Gunnar (core developer), answers on CLR8/CLR16, nEA, AA/BB/CC and D, relayed by WDrijver, 2026-12-04"
   - "Gunnar (core developer): MOVE2 is meant to set the same flags as two MOVEs (a write to An sets none), relayed by WDrijver, 2026-12-05"
+  - "Gunnar (core developer): CLR8/CLR16 with d16(An) on Core 12889 is a core fault; both it and the MOVE2 flags will be fixed in a future core, relayed by WDrijver, 2026-12-05"
   - "WDrijver, the core number in CORE REVISION ($DFF3EA), 2026-12-04"
   - "ApolloOS-Port test/tools/Isa12889.c (branch isa12889-probe, cbf19e5e), run on a V4 with Core 12889 under ApolloOS R9.9-RC04, 2026-12-04"
   - "ApolloOS-Port test/tools/ClrBench.c (branch isa12889-probe), Core 12889, 2026-12-05"
@@ -156,6 +157,18 @@ for every variant alike.
 Not measured: EXTUW.L (`$4DC0`, not in the Core 12883 sheet); CLR32, MOVE8/16/32 and the
 other planned or new forms of the sheet.
 
+### Acknowledged faults, to check on the next core (G, 2026-12-05)
+
+The core developer confirmed both points below and plans to change them in
+a future core. Until a core is measured with the change, code must work
+with the Core 12889 behaviour. On every new core, run the measurements of
+this note again (C:Isa12889, C:Peep080) and update this section:
+
+| # | Form | Core 12889 (M) | Intended (G) | What to measure on the next core |
+|---|---|---|---|---|
+| 1 | CLR8/CLR16 `d16(An)` | clears at An+$081E (the extension word is taken as the displacement); with the displacement first it clears nothing | clears 8/16 bytes at An+d16 (a core fault) | `CLR8 4(A0)` and `CLR16 4(A0)` in both word orders, with guard bytes |
+| 2 | MOVE2 condition codes | N Z always from Reg-C, also when Reg-C is An, and for `Ra:Rb,-(An)` | "transparent": the same flags as two MOVEs, so no flags for a write to An, and the flags of the last write for `-(An)` | loads `D3:A4` and `A3:A4`, store `Ra:Rb,-(An)`, against two MOVE.L/MOVEA.L |
+
 ## Differences from AmigaOS / AROS / 68060
 
 - None of these forms exist on the 68000-68060. On an older 68080 core the
@@ -180,7 +193,8 @@ other planned or new forms of the sheet.
 - DO use CLR8 and CLR16 for memory clears, as the coding guidelines say (G, guidelines for AI rule 6): CLR16 for the bulk, CLR8 for an 8-byte rest. CLR8 was the slowest form in the measurements above (M), so don't clear a large block with CLR8 alone.
 - DON'T expect CLR16 to beat STORE on an aligned destination.
 - DON'T use CLR8/CLR16 with `d16(An)` on Core 12889: they clear at
-  `An + $081E`, so memory 2 KB away is destroyed.
+  `An + $081E`, so memory 2 KB away is destroyed (a core fault, to be fixed:
+  see "Acknowledged faults").
 - DO use MOVE2.L with d16(An) on Core 12889: it works for loads and stores (ext word, then displacement).
 - DO treat MOVE2 as two MOVE.L in address order for the condition codes when Reg-C is a data register or the destination is memory (not -(An)); DON'T rely on the PRM's "flags from b".
 - DON'T rely on the flags after a MOVE2 load into an address register, or after MOVE2 to -(An): Core 12889 sets them from Reg-C, two MOVEs would not, and the intended behaviour is the latter.
