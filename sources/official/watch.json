@@ -17,7 +17,7 @@
       "kind": "ods",
       "converter": "tools/intake/cpudecoder.py",
       "generated": "core/cpu-68080/decoder",
-      "retrieved": "2026-12-02"
+      "retrieved": "2026-12-05"
     }
   ]
 }

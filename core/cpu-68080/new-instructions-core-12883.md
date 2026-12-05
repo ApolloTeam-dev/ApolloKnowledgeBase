@@ -26,6 +26,10 @@ sources:
 
 ## Summary
 
+The decoder pages now follow the sheet for development Core 12889. It marks
+MOVE8, MOVE32 (with their .bm/.wm forms) and TOUCH as planned again; the
+table below notes MOVE8 and MOVE32.
+
 The core developer's decoder sheet for development Core 12883 lists opcode
 forms that the PRM does not have, some with other names or meanings than in
 the PRM, and marks which instructions can issue in the second pipe. This
@@ -60,7 +64,8 @@ instructions do and what they cost is not documented yet.
 | FADD, FSUB, FSUBR, FMUL, FDIV, FSQRT, FNEG, FABS, FCMP, FRECI `(ea),FB,FD` | `$FE00` space with A/B/D bank bits, [3dnow.md](decoder/3dnow.md) | implemented | Sheet name "3DNOW": FPU operations with three operands in the AMMX encoding space; FRECI is a reciprocal. Packed or scalar: not documented. |
 | MOVS.B/W, MOVZ.B/W (sign and zero extending loads) | `$0E00`/`$0E40`+nEA, [int-0.md](decoder/int-0.md) | implemented, 2nd/3rd pipe | Not the PRM's LineA MOVS/MOVZ (which no released core has): a new encoding without the Apollo bit. |
 | MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long | `$0EC0`+nEA, [int-0.md](decoder/int-0.md) | **planned** | Moves of 1, 2, 3 and 4 bytes (by the names). |
-| MOVE8, MOVE16, MOVE32 (AMMX) and their .bm/.wm forms | `$0EC0`+nEA, [int-0.md](decoder/int-0.md) | implemented | By the names: memory moves of 8/16/32 bytes, with byte or word masks. Not documented. |
+| MOVE16 (AMMX) and its .bm/.wm forms | `$0EC0`+nEA, [int-0.md](decoder/int-0.md) | implemented | By the names: memory moves of 16 bytes, with byte or word masks. Not documented. |
+| MOVE8, MOVE32 (AMMX) and their .bm/.wm forms | `$0EC0`+nEA, [int-0.md](decoder/int-0.md) | implemented in the Core 12883 sheet; **planned** in the Core 12889 sheet | By the names: memory moves of 8/32 bytes, with byte or word masks. Not documented. |
 | CLR8, CLR16 | `$0E00`/`$0E40`+nEA, [int-0.md](decoder/int-0.md) | implemented | Not documented. |
 | CLR32 | `$0E80`+nEA, [int-0.md](decoder/int-0.md) | **planned** | Not documented. |
 | MOV16Count, MOV16Count.WM | `$04C0`/`$0CC0`+nEA with a count register, [int-0.md](decoder/int-0.md) | implemented | By the name: MOVE16 with a count. Not documented. |

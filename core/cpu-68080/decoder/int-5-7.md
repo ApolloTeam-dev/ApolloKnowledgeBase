@@ -7,13 +7,13 @@ origin: official
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12883+"
+  core: "Core 12889+"
   os: [any]
 tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12883, sources/official/cpu-decoder/ (relayed by WDrijver, 2026-12-02)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12889, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-05"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -22,14 +22,14 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The integer opcodes of lines 5-7: ADDQ/SUBQ, Scc, DBcc, Bcc, MOVEQ, BANK, as decoded by development Core 12883: the encoding of each form, whether it is implemented in this core, and whether it can issue in the second (and third) pipe.
+The integer opcodes of lines 5-7: ADDQ/SUBQ, Scc, DBcc, Bcc, MOVEQ, BANK, as decoded by development Core 12889: the encoding of each form, whether it is implemented in this core, and whether it can issue in the second (and third) pipe.
 
 ## Details
 
 ### Reading the tables
 
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core:** `yes` = implemented in development Core 12883; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
+- **In this core:** `yes` = implemented in development Core 12889; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
@@ -68,7 +68,7 @@ The integer opcodes of lines 5-7: ADDQ/SUBQ, Scc, DBcc, Bcc, MOVEQ, BANK, as dec
 | BCC.W | `0110 cc(4) 0000 0000` | `16bit(16)` | yes |  |
 | BCC.L | `0110 cc(4) 1111 1111` | `32bit(16)` | yes |  |
 | MOVEQ | `0111 REG(3) 0 8bit(8)` |  | yes | yes |
-| BANK | `0111 REG(3) 1 00 EA(6)` |  | yes |  |
+| BANK | `0111 REG(3) 1 00 EA(6)` |  | yes | yes |
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -76,6 +76,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in development Core 12883, and a form marked `yes` exists only from that core on unless the PRM lists it.
+- DO check the core: `planned` forms do not exist in development Core 12889, and a form marked `yes` exists only from that core on unless the PRM lists it.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).

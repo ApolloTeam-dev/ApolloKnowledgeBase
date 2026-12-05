@@ -7,13 +7,13 @@ origin: official
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12883+"
+  core: "Core 12889+"
   os: [any]
 tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12883, sources/official/cpu-decoder/ (relayed by WDrijver, 2026-12-02)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12889, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-05"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -22,14 +22,14 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080 moves, as decoded by development Core 12883: the encoding of each form, whether it is implemented in this core, and whether it can issue in the second (and third) pipe.
+The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080 moves, as decoded by development Core 12889: the encoding of each form, whether it is implemented in this core, and whether it can issue in the second (and third) pipe.
 
 ## Details
 
 ### Reading the tables
 
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core:** `yes` = implemented in development Core 12883; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
+- **In this core:** `yes` = implemented in development Core 12889; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
@@ -95,19 +95,19 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | MOVE2.L | `0000 1110 10 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  |
 | MOVZ2.B | `0000 1110 00 nEA(6)` | `Reg-B(4) 0--- ---- ----` | planned |  |
 | MOVZ2.W | `0000 1110 01 nEA(6)` | `Reg-B(4) 0--- ---- ----` | planned |  |
-| MOVE8.bm (AMMX) | `0000 1110 11 nEA(6)` | `1010 01AA BB EA-B(6)` | yes |  |
-| MOVE8.wm (AMMX) | `0000 1110 11 nEA(6)` | `1011 01AA BB EA-B(6)` | yes |  |
+| MOVE8.bm (AMMX) | `0000 1110 11 nEA(6)` | `1010 01AA BB EA-B(6)` | planned |  |
+| MOVE8.wm (AMMX) | `0000 1110 11 nEA(6)` | `1011 01AA BB EA-B(6)` | planned |  |
 | MOVE16.bm (AMMX) | `0000 1110 11 nEA(6)` | `1100 01AA BB EA-B(6)` | yes |  |
 | MOVE16.wm (AMMX) | `0000 1110 11 nEA(6)` | `1101 01AA BB EA-B(6)` | yes |  |
-| MOVE32.bm (AMMX) | `0000 1110 11 nEA(6)` | `1110 01AA BB EA-B(6)` | yes |  |
-| MOVE32.wm (AMMX) | `0000 1110 11 nEA(6)` | `1111 01AA BB EA-B(6)` | yes |  |
+| MOVE32.bm (AMMX) | `0000 1110 11 nEA(6)` | `1110 01AA BB EA-B(6)` | planned |  |
+| MOVE32.wm (AMMX) | `0000 1110 11 nEA(6)` | `1111 01AA BB EA-B(6)` | planned |  |
 | MOVE.byte | `0000 1110 11 nEA(6)` | `0000 01AA BB EA-B(6)` | planned |  |
 | MOVE.word | `0000 1110 11 nEA(6)` | `0001 01AA BB EA-B(6)` | planned |  |
 | MOVE.tripple | `0000 1110 11 nEA(6)` | `0010 01AA BB EA-B(6)` | planned |  |
 | MOVE.long | `0000 1110 11 nEA(6)` | `0011 01AA BB EA-B(6)` | planned |  |
-| MOVE8 (AMMX) | `0000 1110 11 nEA(6)` | `0100 01AA BB EA-B(6)` | yes |  |
+| MOVE8 (AMMX) | `0000 1110 11 nEA(6)` | `0100 01AA BB EA-B(6)` | planned |  |
 | MOVE16 (AMMX) | `0000 1110 11 nEA(6)` | `0101 01AA BB EA-B(6)` | yes |  |
-| MOVE32 (AMMX) | `0000 1110 11 nEA(6)` | `0110 01AA BB EA-B(6)` | yes |  |
+| MOVE32 (AMMX) | `0000 1110 11 nEA(6)` | `0110 01AA BB EA-B(6)` | planned |  |
 | CAS.L | `0000 1110 11 EA(6)` | `0000 000 Reg(3) 00 0 reg(3)` | yes |  |
 | CAS2.L | `0000 1110 1111 1100` | `0 Reg(3) 000 Reg(3) 00 0 reg(3)` | yes |  |
 | BTST Dn,(ea) | `0000 REG(3) 1 00 EA(6)` |  | yes | yes |
@@ -125,6 +125,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in development Core 12883, and a form marked `yes` exists only from that core on unless the PRM lists it.
+- DO check the core: `planned` forms do not exist in development Core 12889, and a form marked `yes` exists only from that core on unless the PRM lists it.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).
