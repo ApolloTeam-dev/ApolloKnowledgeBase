@@ -95,19 +95,19 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | MOVE2.L | `0000 1110 10 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  |
 | MOVZ2.B | `0000 1110 00 nEA(6)` | `Reg-B(4) 0--- ---- ----` | planned |  |
 | MOVZ2.W | `0000 1110 01 nEA(6)` | `Reg-B(4) 0--- ---- ----` | planned |  |
-| MOVE8.bm (AMMX) | `0000 1110 11 nEA(6)` | `1010 01AA BB EA-B(6)` | yes |  |
-| MOVE8.wm (AMMX) | `0000 1110 11 nEA(6)` | `1011 01AA BB EA-B(6)` | yes |  |
+| MOVE8.bm (AMMX) | `0000 1110 11 nEA(6)` | `1010 01AA BB EA-B(6)` | planned |  |
+| MOVE8.wm (AMMX) | `0000 1110 11 nEA(6)` | `1011 01AA BB EA-B(6)` | planned |  |
 | MOVE16.bm (AMMX) | `0000 1110 11 nEA(6)` | `1100 01AA BB EA-B(6)` | yes |  |
 | MOVE16.wm (AMMX) | `0000 1110 11 nEA(6)` | `1101 01AA BB EA-B(6)` | yes |  |
-| MOVE32.bm (AMMX) | `0000 1110 11 nEA(6)` | `1110 01AA BB EA-B(6)` | yes |  |
-| MOVE32.wm (AMMX) | `0000 1110 11 nEA(6)` | `1111 01AA BB EA-B(6)` | yes |  |
+| MOVE32.bm (AMMX) | `0000 1110 11 nEA(6)` | `1110 01AA BB EA-B(6)` | planned |  |
+| MOVE32.wm (AMMX) | `0000 1110 11 nEA(6)` | `1111 01AA BB EA-B(6)` | planned |  |
 | MOVE.byte | `0000 1110 11 nEA(6)` | `0000 01AA BB EA-B(6)` | planned |  |
 | MOVE.word | `0000 1110 11 nEA(6)` | `0001 01AA BB EA-B(6)` | planned |  |
 | MOVE.tripple | `0000 1110 11 nEA(6)` | `0010 01AA BB EA-B(6)` | planned |  |
 | MOVE.long | `0000 1110 11 nEA(6)` | `0011 01AA BB EA-B(6)` | planned |  |
-| MOVE8 (AMMX) | `0000 1110 11 nEA(6)` | `0100 01AA BB EA-B(6)` | yes |  |
+| MOVE8 (AMMX) | `0000 1110 11 nEA(6)` | `0100 01AA BB EA-B(6)` | planned |  |
 | MOVE16 (AMMX) | `0000 1110 11 nEA(6)` | `0101 01AA BB EA-B(6)` | yes |  |
-| MOVE32 (AMMX) | `0000 1110 11 nEA(6)` | `0110 01AA BB EA-B(6)` | yes |  |
+| MOVE32 (AMMX) | `0000 1110 11 nEA(6)` | `0110 01AA BB EA-B(6)` | planned |  |
 | CAS.L | `0000 1110 11 EA(6)` | `0000 000 Reg(3) 00 0 reg(3)` | yes |  |
 | CAS2.L | `0000 1110 1111 1100` | `0 Reg(3) 000 Reg(3) 00 0 reg(3)` | yes |  |
 | BTST Dn,(ea) | `0000 REG(3) 1 00 EA(6)` |  | yes | yes |

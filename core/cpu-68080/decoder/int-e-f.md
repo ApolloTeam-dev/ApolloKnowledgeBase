@@ -65,8 +65,8 @@ The integer opcodes of lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP, as
 | MOVE16 $1234,(An)+ | `1111 0110 0000 1 REG(3)` | `32bit(16)` | yes |  |
 | MOVE16 (An),$1234 | `1111 0110 0001 0 REG(3)` | `32bit(16)` | yes |  |
 | MOVE16 $1234,(An) | `1111 0110 0001 1 REG(3)` | `32bit(16)` | yes |  |
-| TOUCH | `1111 0110 0010 1 REG(3)` |  | yes |  |
-| TOUCH d8,(An,Xn*S) | `1111 0110 0011 0 REG(3)` |  | yes |  |
+| TOUCH | `1111 0110 0010 1 REG(3)` |  | planned |  |
+| TOUCH d8,(An,Xn*S) | `1111 0110 0011 0 REG(3)` |  | planned |  |
 | PFLUSH | `1111 0101 000 Mode(2) REG(3)` |  | yes |  |
 | PTEST | `1111 0101 01R0 1 REG(3)` |  | yes |  |
 | CINV | `1111 0100 Cache(2) 0 Scop(2) REG(3)` |  | yes |  |

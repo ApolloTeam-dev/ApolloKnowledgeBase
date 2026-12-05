@@ -53,8 +53,8 @@ Every opcode form that development Core 12883 decodes, from the core developer's
 ### Counts
 
 - Integer forms: 303; AMMX: 66; 3DNOW: 12; FPU: 72.
-- Planned, not yet implemented (8): CLR32, MOVZ2.B, MOVZ2.W, MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, HINT.
-- Forms that can issue in the second (and third) pipe: 128, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
+- Planned, not yet implemented (16): CLR32, MOVZ2.B, MOVZ2.W, MOVE8.bm (AMMX), MOVE8.wm (AMMX), MOVE32.bm (AMMX), MOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, MOVE8 (AMMX), MOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S).
+- Forms that can issue in the second (and third) pipe: 129, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
 
 ## Differences from AmigaOS / AROS / 68060
 

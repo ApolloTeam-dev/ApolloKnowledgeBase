@@ -70,10 +70,10 @@ The integer opcodes of line 4: miscellaneous, as decoded by development Core 128
 | TAS | `0100 1010 11 EA(6)` |  | yes |  |
 | ILLEGAL | `0100 1010 1111 1100` |  | yes |  |
 | BGND | `0100 1010 1111 1010` |  | yes |  |
-| MULU 32*32 => 32 | `0100 1100 00 EA(6)` | `Reg(1) XXX 00AA LL00 0000` | yes |  |
-| MULU 32*32 => 64 | `0100 1100 00 EA(6)` | `Reg-L(4) 01AA LL0C Reg-C(1) XXX` | yes |  |
-| MULS 32*32 => 32 | `0100 1100 00 EA(6)` | `Reg(4) 10AA LL00 0000` | yes |  |
-| MULS 32*32 => 64 | `0100 1100 00 EA(6)` | `Reg-L(4) 11AA LL0C Reg-C(4)` | yes |  |
+| MULU 32*32 => 32 | `0100 1100 00 EA(6)` | `0 Reg(3) 00AA LL00 0000` | yes |  |
+| MULU 32*32 => 64 | `0100 1100 00 EA(6)` | `0 Reg(3) 01AA LL0C Reg-C(1) XXX` | yes |  |
+| MULS 32*32 => 32 | `0100 1100 00 EA(6)` | `0 Reg(3) 10AA LL00 0000` | yes |  |
+| MULS 32*32 => 64 | `0100 1100 00 EA(6)` | `0 Reg(3) 11AA LL0C Reg-C(4)` | yes |  |
 | MAAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `0 Reg-L(3) 00AA LL1B <<>>(1) <<(1) 0A` | yes |  |
 | MSAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `0 Reg-L(3) 11AA LL1B <<>>(1) <<>>(1) 0A` | yes |  |
 | MASAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `0 Reg-L(3) 01AA LL1B <<>>(1) <<>>(1) 0A` | yes |  |

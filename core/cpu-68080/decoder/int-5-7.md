@@ -68,7 +68,7 @@ The integer opcodes of lines 5-7: ADDQ/SUBQ, Scc, DBcc, Bcc, MOVEQ, BANK, as dec
 | BCC.W | `0110 cc(4) 0000 0000` | `16bit(16)` | yes |  |
 | BCC.L | `0110 cc(4) 1111 1111` | `32bit(16)` | yes |  |
 | MOVEQ | `0111 REG(3) 0 8bit(8)` |  | yes | yes |
-| BANK | `0111 REG(3) 1 00 EA(6)` |  | yes |  |
+| BANK | `0111 REG(3) 1 00 EA(6)` |  | yes | yes |
 
 ## Differences from AmigaOS / AROS / 68060
 
