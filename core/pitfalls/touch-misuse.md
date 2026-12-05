@@ -15,7 +15,12 @@ related:
   - core/best-practices/memory-access-patterns.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 5.2 and 12"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12889, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-05"
 ---
+
+On development Core 12889 TOUCH is not implemented: the core developer's
+decoder sheet marks both forms planned (G, [decoder/int-e-f.md](../cpu-68080/decoder/int-e-f.md)).
+What follows applies to the cores that have it.
 
 ## Symptom
 
@@ -55,3 +60,4 @@ Search for `touch (An)` or full-extension `touch` forms.
 |---|---|---|---|
 | Only mode 6, brief extension, no multiplier | (official) PRM, TOUCH page | any | Manual |
 | Only the 2-word `(An,Xn)` brief extension is valid | (G) | Core 12841 | Statement |
+| Both TOUCH forms planned, not implemented | (G) decoder sheet | Core 12889 | Sheet |

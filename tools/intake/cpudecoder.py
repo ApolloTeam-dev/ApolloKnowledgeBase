@@ -19,6 +19,7 @@ when a new one arrives. Legend (Gunnar, 2026-12-02):
 - green background in the "2nd pipe" column: the instruction can also run
   in the second pipe (on cores with 3 pipes: second and third).
 """
+import json
 import os
 import re
 import sys
@@ -29,10 +30,24 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = "sources/official/cpu-decoder/decoder_cpu.ods"
 OUTDIR = "core/cpu-68080/decoder"
 OWNER = "WDrijver"
-CORE = "Core 12883+"
-CORE_RELEASE = "development Core 12883"
+# The core the sheet belongs to. The sheet does not state it yet (Gunnar will
+# add it to future versions); until then a maintainer sets it on each update.
+CORE = "Core 12889+"
+CORE_RELEASE = "development Core 12889"
+URL = "http://www.apollo-core.com/ALPHA/decoder_cpu.ods"
+
+
+def retrieved():
+    """The date the current original was fetched, from sources/official/watch.json."""
+    with open(os.path.join(ROOT, "sources/official/watch.json"), encoding="utf-8") as f:
+        for d in json.load(f)["documents"]:
+            if d["path"] == SOURCE:
+                return d["retrieved"]
+    raise SystemExit(f"{SOURCE} is not listed in sources/official/watch.json")
+
+
 SOURCE_NAME = ("Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for "
-               f"{CORE_RELEASE}, sources/official/cpu-decoder/ (relayed by WDrijver, 2026-12-02)")
+               f"{CORE_RELEASE}, from {URL}, retrieved {retrieved()}")
 LEGEND_SRC = ("Gunnar (core developer), explanation of the decoder sheet's colours, "
               "2026-12-02 (relayed by WDrijver)")
 
