@@ -94,7 +94,7 @@ jobs:
           if [ -z "$pr" ]; then
             git switch -C "$BRANCH"
           fi
-          git add -A sources/official core
+          git add -A sources/official core tools/schema.json
           git commit -q -m "Intake: new version of $NAMES" -m "Found by the nightly check (tools/watch/gunnar_docs.py)."
           if [ -n "$pr" ]; then
             # Never force-push an open update: maintainers may have added commits.

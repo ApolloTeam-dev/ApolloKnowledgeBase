@@ -27,7 +27,7 @@ Every opcode form that development Core 12889 decodes, from the core developer's
 ### About the original
 
 - Original: `sources/official/cpu-decoder/decoder_cpu.ods`, Gunnar's decoder sheet. It is leading; these files are generated from it by `tools/intake/cpudecoder.py`.
-- Each release of the sheet belongs to one development core release; this one to development Core 12889. A new release replaces the file and the script's CORE setting, and the files are regenerated (Gunnar, 2026-12-02).
+- Each release of the sheet belongs to one development core release; this one to development Core 12889 (taken from the current_core in tools/schema.json). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
 - The sheet gives encodings and the two colour marks, no descriptions or cycle counts. What the new instructions do: [../new-instructions-core-12883.md](../new-instructions-core-12883.md) and the PRM ([../prm/index.md](../prm/index.md)).
 - The FPU sheet has one green cell, at FMOVECR, outside any column with a stated meaning; it is not used here.
 
