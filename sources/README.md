@@ -11,6 +11,11 @@ Maintainers only.
 | Original | Converter | Generated files |
 |---|---|---|
 | `official/AC68080PRM.odt` (68080 Programmer's Reference Manual) | `tools/intake/prm68080.py` | `core/cpu-68080/prm/` |
+| `official/coding-guidelines/coding.txt` (Gunnar's Simply 68080 coding guidelines, watched nightly) | `tools/intake/codingguide.py` | `core/cpu-68080/coding-guidelines.md` |
+| `official/cpu-decoder/decoder_cpu.ods` (Gunnar's 68080 decoder sheet, watched nightly) | `tools/intake/cpudecoder.py` | `core/cpu-68080/decoder/` |
+
+`official/watch.json` lists the originals that `tools/watch/gunnar_docs.py`
+checks every night for a newer published version (CONTRIBUTING.md section 11).
 
 This folder is not knowledge base content. AI agents read the generated
 files, not these originals.

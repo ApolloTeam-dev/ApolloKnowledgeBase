@@ -84,7 +84,7 @@ you read.
 | Target OS is ApolloOS only, or working on ApolloOS itself (ApolloOS.R10) | `os/apolloos-specific-on-v4.md`, `os/` subfolders |
 | Execution mode is `os-takeover` (games, demos) | `os/os-takeover.md`, `core/` |
 | Writing code at all | `conventions/`, `toolchain/` |
-| CPU-heavy or assembly code | `core/cpu-68080/`, `core/best-practices/`, `core/pitfalls/` |
+| CPU-heavy or assembly code | `core/cpu-68080/coding-guidelines.md` first (the core developer's own rules), then `core/cpu-68080/`, `core/best-practices/`, `core/pitfalls/` |
 | Graphics, screens, video modes | `core/saga-video-isabelle/`, `core/saga-registers/` |
 | Sound | `core/saga-audio-arne/`, `core/saga-registers/` |
 | Memory transfers, DMA | `core/saga-dma-anni/` |

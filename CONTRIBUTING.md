@@ -232,11 +232,11 @@ in `basis`. When sources disagree, the higher rank wins:
 
 | Rank | Tag | `basis` | Source |
 |---|---|---|---|
-| 1 | **(G)** | `core-developer` | Gunnar, the core developer. Name the date: "(G, 2026-10-29)" |
+| 1 | **(G)** | `core-developer` | Gunnar, the core developer, including the documents he publishes on apollo-core.com (the coding guidelines and the decoder sheet, section 11). Name the date: "(G, 2026-10-29)" |
 | 2 | **(M)** | `measured` | Measured on real V4 hardware. State the core and the method (counters, test program) |
 | 3 | **(official)** | `official` | The 68080 PRM and other official Apollo documents |
 | 4 | **(SRC)** | `source-code` | Read from source code (ApolloOS, a library, ApolloCrossDev) |
-| 5 | | `other` | Anything else, such as forum posts or apollo-core.com |
+| 5 | | `other` | Anything else, such as forum posts or other apollo-core.com pages |
 
 Within the same rank, the newer core wins. Facts tied to a core say so in the
 text ("on Core 12841") and in `applies_to.core`. A later core can change
@@ -453,6 +453,37 @@ regenerate.
    converter, and review the diff of the generated files in the PR. CI fails
    when the generated files do not match the original
    (`tools/intake/<script> --check`).
+
+### Watched originals: the core developer's documents
+
+Gunnar publishes two documents that are kept up to date by a nightly check
+instead of by hand: the "Simply 68080 coding guidelines"
+(<http://apollo-core.com/coding.txt>, converted by `tools/intake/codingguide.py`
+into `core/cpu-68080/coding-guidelines.md`) and the 68080 decoder sheet
+(<http://www.apollo-core.com/ALPHA/decoder_cpu.ods>, converted by
+`tools/intake/cpudecoder.py` into `core/cpu-68080/decoder/`). They are listed
+in `sources/official/watch.json`, and as the core developer's own documents
+they prevail over every other file (AGENTS.md section 4).
+
+Every night `.github/workflows/gunnar-docs-watch.yml` runs
+`tools/watch/gunnar_docs.py`. It downloads each document, rejects anything
+that is not a valid version (an error page, an empty or broken file), and
+compares it with the stored original. On a change it replaces the original,
+runs the converter and opens a pull request `intake/gunnar-docs-update` for
+the maintainers, with a report of what changed: rows added, removed or
+changed in the decoder tables, a diff of the guidelines, the hand-written
+files that cite the document or mention a changed instruction, and the KB
+check results. A newer version while that PR is open is added to it as a new
+commit and a comment. A failed download opens an issue, which is closed when
+the downloads work again.
+
+The maintainer then follows step 5 above: check the changes against the
+original, set the core in the converter when a decoder sheet belongs to a
+new core, fix hand-written files that now contradict the original, and set
+correct generated files to `reviewed`. Nothing is merged automatically.
+
+To test the check without downloading:
+`python tools/watch/gunnar_docs.py --report report.md --local "68080 decoder sheet=<file>"`.
 
 When the PR states that the Markdown becomes leading instead, leave out
 `generated_from` and remove the original from `sources/official/`. From then
