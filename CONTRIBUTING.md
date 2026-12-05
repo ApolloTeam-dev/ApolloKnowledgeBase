@@ -503,6 +503,11 @@ original, set the core in the converter when a decoder sheet belongs to a
 new core, fix hand-written files that now contradict the original, and set
 correct generated files to `reviewed`. Nothing is merged automatically.
 
+The PR is opened by `github-actions[bot]`, so either maintainer can approve
+it. GitHub does not start the required checks on such a PR: a maintainer
+starts them by hand under Actions > "KB checks" > "Run workflow", on the branch
+`intake/gunnar-docs-update`, after each new commit on it.
+
 To test the check without downloading:
 `python tools/watch/gunnar_docs.py --report report.md --local "68080 decoder sheet=<file>"`.
 
