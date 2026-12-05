@@ -18,6 +18,7 @@ related:
   - core/saga-registers/system.md
 sources:
   - "Gunnar (core developer), answers on CLR8/CLR16, nEA, AA/BB/CC and D, relayed by WDrijver, 2026-12-04"
+  - "Gunnar (core developer): MOVE2 is meant to set the same flags as two MOVEs (a write to An sets none), relayed by WDrijver, 2026-12-05"
   - "WDrijver, the core number in CORE REVISION ($DFF3EA), 2026-12-04"
   - "ApolloOS-Port test/tools/Isa12889.c (branch isa12889-probe, cbf19e5e), run on a V4 with Core 12889 under ApolloOS R9.9-RC04, 2026-12-04"
   - "ApolloOS-Port test/tools/ClrBench.c (branch isa12889-probe), Core 12889, 2026-12-05"
@@ -114,8 +115,18 @@ and memory.
   two values 0, 5 and $80000000 in every combination: all equal.
 - **N and Z come from Reg-C**, the value at the higher address: with
   D1:D2 = 0:5 Z is 0, with 5:0 Z is 1, with $80000000:5 N is 0. V and C are
-  0, X is kept. For loads and for stores to d16(An), (An) and (An)+ that is
-  the same as two MOVE.L in address order.
+  0, X is kept. **Also when Reg-C is an address register.** Two classic
+  moves set no flags for a write to An (MOVEA), so MOVE2 equals two MOVEs
+  only for stores to d16(An), (An) and (An)+, and for loads whose Reg-C is
+  a data register. Measured against two MOVE.L/MOVEA.L (loads of 8(A0),
+  the CCR set by TST.L before, values 0/5/$80000000):
+
+  | Load | Two classic moves | MOVE2 on Core 12889 |
+  |---|---|---|
+  | `D3:D4`, `A3:D4` | N Z from D4 | from D4: equal |
+  | `D3:A4` | N Z from D3 (MOVEA sets none) | **from A4** |
+  | `A3:A4` | **unchanged** | **set from A4** |
+
 - **`MOVE2.L Ra:Rb,-(An)` differs from two pushes.** It stores Ra at the
   lower address, like `MOVE.L Rb,-(An)` then `MOVE.L Ra,-(An)`, but takes N
   and Z from Rb, while the two pushes leave them from Ra (the last push).
@@ -154,8 +165,11 @@ other planned or new forms of the sheet.
   are not read afterwards.
 - The PRM says MOVE2 takes its condition codes from b, the first register.
   On Core 12889 N and Z come from the second register (Reg-C, the higher
-  address): the same as two MOVE.L in address order, but not the same as
-  two MOVE.L pushes to -(An).
+  address), always: the same as two MOVEs in address order, except for a
+  load into an address register (MOVEA sets no flags) and two pushes to
+  -(An). The core developer's intent is that MOVE2 sets the same flags as
+  two MOVEs (G, 2026-12-05), so these three cases may change in a later
+  core.
 - The PRM has MOVS/MOVZ only as LineA instructions with a load form. The
   Core 12883 sheet encoding works on Core 12889 and has a store form, which
   writes a long.
@@ -168,7 +182,8 @@ other planned or new forms of the sheet.
 - DON'T use CLR8/CLR16 with `d16(An)` on Core 12889: they clear at
   `An + $081E`, so memory 2 KB away is destroyed.
 - DO use MOVE2.L with d16(An) on Core 12889: it works for loads and stores (ext word, then displacement).
-- DO treat MOVE2 as two MOVE.L in address order for the condition codes; DON'T rely on the PRM's "flags from b".
+- DO treat MOVE2 as two MOVE.L in address order for the condition codes when Reg-C is a data register or the destination is memory (not -(An)); DON'T rely on the PRM's "flags from b".
+- DON'T rely on the flags after a MOVE2 load into an address register, or after MOVE2 to -(An): Core 12889 sets them from Reg-C, two MOVEs would not, and the intended behaviour is the latter.
 - DON'T replace two MOVE.L pushes to -(An) by MOVE2 where N or Z is read afterwards: MOVE2 takes them from the other register.
 - DO write these forms as words (`dc.w`): vasm 2.0g does not know CLR8 and
   CLR16, writes MOVS/MOVZ in the old LineA form, and writes MOVE2 in the PRM
