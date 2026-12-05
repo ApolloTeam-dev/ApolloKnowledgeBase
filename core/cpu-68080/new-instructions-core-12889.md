@@ -139,7 +139,7 @@ for every variant alike.
   not the instruction.
 - Misaligned (offset 3): CLR16 keeps full speed; STORE and MOVE.L pairs are
   about 1.5x slower.
-- CLR8 is the slowest (about 6 bytes per cycle) at any alignment.
+- CLR8 is the slowest at any alignment: 4.7 bytes per cycle at 1 KB and 5.3 at 64 KB, no faster than STORE or MOVE.L pairs at offset 3.
 - All four clear exactly right at lengths 16-320 and offsets 0-15.
 
 Not measured: EXTUW.L (`$4DC0`, not in the Core 12883 sheet); CLR32, MOVE8/16/32 and the
