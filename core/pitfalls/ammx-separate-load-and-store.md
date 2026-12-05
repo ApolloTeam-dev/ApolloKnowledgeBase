@@ -48,10 +48,8 @@ AMMX instructions have two forms (G, official):
   instructions `packuswb b,d,<vea>` and `pack3216 b,d,<vea>`.
 
 So a separate `load` is not needed when the value is used once, and a pack
-needs no `store` after it. There is one AMMX unit; the second pipe accepts
-AMMX stores only (M, see
-[superscalar-issue.md](../cpu-68080/superscalar-issue.md)), so every extra
-`load` takes a slot on that unit.
+needs no `store` after it. There is one AMMX unit, so every extra `load`
+takes a slot on that unit.
 
 Other AMMX operations have no form that writes to memory: the PRM's
 "write to memory (b,d,vea)" mode is marked future, and vasm 2.0g rejects
