@@ -41,7 +41,8 @@ random access is very bad (G).
   cycles of stall; use 16 as the reference (G, 2026-11-24). So 10 cycles of
   arithmetic can beat a table access (G, 2026-11-23).
 - Use `touch d8(An,Dn)` only for random accesses, never on a sequential
-  stream.
+  stream, and only on a core that has TOUCH: development Core 12889 does not
+  (see [touch-misuse.md](../pitfalls/touch-misuse.md)).
 - A loop that keeps its counter or accumulator in memory with
   read-modify-write: Gunnar expects it to run at about 1 iteration per cycle
   (G).
