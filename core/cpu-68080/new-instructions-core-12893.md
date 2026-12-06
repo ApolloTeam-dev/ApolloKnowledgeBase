@@ -21,10 +21,11 @@ sources:
   - "Gunnar (core developer): MOVE2 is meant to set the same flags as two MOVEs (a write to An sets none), relayed by WDrijver, 2026-12-05"
   - "Gunnar (core developer): CLR8/CLR16 with d16(An) on Core 12889 is a core fault; both it and the MOVE2 flags will be fixed in a future core, relayed by WDrijver, 2026-12-05"
   - "WDrijver, the core number in CORE REVISION ($DFF3EA), 2026-12-04"
-  - "ApolloOS-Port test/tools/Isa12889.c (main, 6f4d5e83), 97 tests one at a time, on a V4 Unicorn with Core 12893 under ApolloOS R9.9-RC04, 2026-12-06"
+  - "ApolloOS-Port test/tools/Isa12889.c (main, 26e67d3a), 101 tests one at a time, on a V4 Unicorn with Core 12893 under ApolloOS R9.9-RC04, 2026-12-06"
   - "ApolloOS-Port test/tools/Peep080.c with the 394 cases of tools/wb080/peep080gen.py and the 5 of tools/wb080/move2flags.py, Core 12893, 2026-12-06"
   - "ApolloOS-Port test/asm/ApolloClrMeasure.s 1.0 (main, 290d87e9), Core 12893, 2026-12-06; reviewed by Gunnar, his check in the FPGA simulator pending"
   - "TuKo1982, findings on MOVE16 (AMMX), CLR32 and MOVE2 on Core 12893, relayed by WDrijver, 2026-12-06"
+  - "Gunnar (core developer): the addressing modes MOVE16 (AMMX) supports today, relayed by WDrijver, 2026-12-06"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), guidelines for AI rule 6"
 ---
@@ -36,8 +37,9 @@ field meanings from the core developer, and memory, registers, condition
 codes and clearing speed measured on hardware. Changed since Core 12889:
 CLR8/CLR16 with `d16(An)` clear at An+d16, MOVE2 loads into an address
 register set the flags like two MOVEs, and CLR16 to a 16-byte aligned
-address is faster. On Core 12893 MOVE16 (AMMX) with a `-(An)` or `d16(An)`
-destination is wrong, and CLR32 does nothing.
+address is faster. On Core 12893 MOVE16 (AMMX) with a `-(An)` or Vn
+destination does not work as specified, a `d16(An)` destination is not
+supported, and CLR32 does nothing.
 
 ## Details
 
@@ -134,29 +136,34 @@ CCR compared):
 For the three `-(A0)` sizes: with D1 = $FFFFFF80 and D2 = 1 the two pushes
 set N, MOVE2 clears it.
 
-### MOVE16 (AMMX) (M)
+### MOVE16 (AMMX)
 
 `$0EC0`+nEA, extension `$5400`+EA-B ([decoder/int-0.md](decoder/int-0.md)),
-16 bytes; source $11..$20; CCR `$00` and `$1F` in:
+16 bytes. **nEA is the source and EA-B the destination** (M): `0ED1 5410`
+copies the 16 bytes at (A1) to (A0). The decoder sheet allows every EA in
+both fields; the core developer lists what MOVE16 supports today (G,
+2026-12-06). Measured on Core 12893 with C:Isa12889, source $11..$20 or
+$21..$30, CCR `$00` and `$1F` in:
 
-- **nEA is the source and EA-B the destination**: `0ED1 5410` copies the
-  16 bytes at (A1) to (A0).
-- `(A1)` to `(A0)+` and `(A1)+` to `(A0)+`: right; `(An)+` steps by 16.
-- A `-(A0)` source steps A0 by -16; a `16(A0)` source works.
-- **`-(A0)` destination** (`0ED1 5420`): writes at A0, not at A0-16, and
-  A0 is unchanged.
-- **`d16(A0)` destination** (`0ED1 5428 d16`): writes at A0, not at
-  A0+d16, and **the displacement word is not part of the instruction**: the
-  CPU runs it as the next instruction. With d16 = `$4E71` it ran as a NOP;
-  with `$0010` it ran as `ORI.B` and the test program crashed (Line-F
-  emulator error, then a CHK error at a wild PC).
-- With D1 as nEA (after LOAD.Q of D1 and D2), nothing is written to `(A0)`.
-- No form changed the CCR.
+| Mode | Supported (G) | Core 12893 (M) |
+|---|---|---|
+| source Vn (V0-V31) | yes | `0EC1 5410` after LOAD.Q of D1 and D2: writes the 16 bytes of the pair D1:D2. Right in 13 of 14 runs; in one run (both CCR passes) nothing was written |
+| source `(An)`, `(An)+`, `-(An)` | yes | right; `(An)+` steps by +16, `-(An)` by -16 |
+| source `d16(An)` | yes | right |
+| source `$abs.l` | yes | right (`0EF9 5410` + the address) |
+| destination Vn (V0-V31) | yes | **nothing loaded**: after `0ED1 5401` (to D1) D1, D2 and D3 are unchanged |
+| destination `(An)`, `(An)+` | yes | right; `(An)+` steps by +16 |
+| destination `-(An)` | yes | **wrong**: `0ED1 5420` writes at A0, not at A0-16, and A0 is unchanged |
+| destination `d16(An)` | **no** | `0ED1 5428 d16` writes at A0, and the displacement word is not part of the instruction: the CPU runs it as the next instruction. With d16 = `$4E71` it ran as a NOP; with `$0010` as `ORI.B`, and the test program crashed (Line-F emulator error, then a CHK error at a wild PC) |
 
-TuKo1982 reported the same `-(An)` and `d16(An)` destination results on Core
-12893 (2026-12-06). Not reproduced here, because his encodings are not known
-yet: `move16 Vn,d16(An)` with longs 2-3 wrong in 3 of 4 runs, and a CCR
-change from `$1F` to `$00`.
+No form changed the CCR. V0-V31 are the 32 AMMX registers; which V number
+selects which D or E register, and how the AA/BB bits extend the register
+field here, is not documented yet: only D1 (V1, AA = BB = 0) was measured.
+
+TuKo1982 reported on Core 12893 (2026-12-06) the same `-(An)` and
+`d16(An)` destination results, `move16 Vn,d16(An)` with longs 2-3 wrong in
+3 of 4 runs (`d16(An)` is not a supported destination), and a CCR change
+from `$1F` to `$00`, not reproduced here.
 
 ### Speed of clearing memory (M)
 
@@ -224,9 +231,12 @@ C:Peep080 with tools/wb080/move2flags.py, ApolloClrMeasure) and update it.
   there.
 - DON'T use CLR32: it clears nothing on Core 12893 (the sheet marks it
   planned).
-- DON'T use MOVE16 (AMMX) with a `-(An)` or `d16(An)` destination on Core
-  12893: it writes at An, and with `d16(An)` the displacement word runs as
-  code.
+- DO use MOVE16 (AMMX) only in the supported modes (G): source Vn,
+  `(An)`, `(An)+`, `-(An)`, `d16(An)`, `$abs.l`; destination Vn, `(An)`,
+  `(An)+`, `-(An)`. DON'T use a `d16(An)` destination: its displacement
+  word runs as code.
+- DON'T rely on a `-(An)` or Vn destination of MOVE16 (AMMX) on Core 12893:
+  `-(An)` writes at An and leaves An unchanged, Vn loads nothing (M).
 - DO use MOVE2.L with `d16(An)`: it works for loads and stores (ext word,
   then displacement).
 - DO treat MOVE2 as two MOVEs in address order for the condition codes,
