@@ -25,6 +25,7 @@
 /core/best-practices/prefer-library-calls-for-saga-chips.md @WDrijver
 /core/best-practices/simple-1-cycle-instructions-first.md @WDrijver
 /core/best-practices/use-fusable-pairs.md @TuKo1982
+/core/cpu-68080/ammx-measured-behaviour.md @WDrijver
 /core/cpu-68080/ammx-throughput.md @WDrijver
 /core/cpu-68080/bank-prefix.md @TuKo1982
 /core/cpu-68080/branches-and-prediction.md @TuKo1982
