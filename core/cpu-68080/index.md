@@ -49,6 +49,7 @@ converted in [prm/](prm/index.md).
 | Branch costs, prediction, predication | [branches-and-prediction.md](branches-and-prediction.md) |
 | FPU performance model | [fpu-performance-model.md](fpu-performance-model.md) |
 | Cache lines, streaming, misses, alignment | [caches-and-memory.md](caches-and-memory.md) |
+| Memory bandwidth measured on Core 12893: copy (MOVE16, AMMX, MOVE.L), fill, hot and cold, misaligned access | [memory-bandwidth.md](memory-bandwidth.md) |
 | BANK prefix, E and B registers | [bank-prefix.md](bank-prefix.md) |
 | ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
 | CCC and IEP counters | [performance-counters.md](performance-counters.md) |
