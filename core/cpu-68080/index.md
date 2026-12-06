@@ -31,6 +31,7 @@ converted in [prm/](prm/index.md).
 | Registers (D, A, B, E, FP) | [prm/programming-model.md](prm/programming-model.md) |
 | Integer unit, BANK prefix, 3 operands | [prm/integer-unit.md](prm/integer-unit.md) |
 | AMMX SIMD unit and its instruction format | [prm/ammx-unit.md](prm/ammx-unit.md), [prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) |
+| AMMX instruction throughput measured on Core 12893: every kind at the same rate, dependent chains included | [ammx-throughput.md](ammx-throughput.md) |
 | Floating point unit | [prm/fpu-unit.md](prm/fpu-unit.md) |
 | Apollo bit (SR bit 11), LineA instructions | [prm/apollo-bit.md](prm/apollo-bit.md) |
 | Superscalar pipes, fusing, pipeline | [prm/superscalar.md](prm/superscalar.md), [prm/instruction-fusing.md](prm/instruction-fusing.md), [prm/pipeline.md](prm/pipeline.md) |
