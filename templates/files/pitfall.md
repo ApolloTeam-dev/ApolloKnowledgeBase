@@ -5,7 +5,7 @@ owner: <github-handle>
 status: draft
 origin: <human | ai-assisted | official>
 basis: [<optional, one or more, highest rank first: core-developer, measured, official, source-code, other>]
-measured_on: "<only when basis has measured: the latest development core, current_core in tools/schema.json, e.g. Core 12889>"
+measured_on: "<only when basis has measured: the oldest core of its measurements, at most current_core in tools/schema.json, e.g. Core 12893>"
 components: [<one or more: cpu-68080, saga-video-isabelle, saga-audio-arne, saga-dma-anni, saga-3d-maggie, libraries, devs, filesys, commands, datatypes, toolchain, hardware, general>]
 applies_to:
   core: "<any | Core 12841 | Core 12830-12840 | Core 12841+>"

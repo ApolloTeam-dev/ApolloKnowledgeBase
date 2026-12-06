@@ -126,9 +126,14 @@ Every file starts with YAML frontmatter (full spec in `CONTRIBUTING.md`).
   `board` (if present) include the project's execution mode and V4 model. If
   not, or the target is unknown, say so.
 - **basis** and the tags after facts tell where a fact comes from: **(G)**
-  the core developer, **(M)** measured on V4 hardware (only on the latest
-  development core, `measured_on`), **(official)** official
+  the core developer, **(M)** measured on V4 hardware, **(official)** official
   Apollo documentation such as the 68080 PRM, **(SRC)** source code.
+- **Measurements** carry their core (`measured_on`, or `(M, Core NNNNN)`).
+  Measured on `current_core` (`tools/schema.json`): an official finding.
+  Measured on an older core: provisional. When your answer relies on a
+  provisional measurement, warn that it was measured on that older core and
+  is not an official AKB finding, and offer to measure it again on
+  `current_core`.
 - **origin**
   - `official`: converted from official Apollo documentation. Authoritative,
     but conversion errors are possible while the status is `draft`.
@@ -184,10 +189,9 @@ workaround in the knowledge base.
   document intake by a maintainer, set `origin: official` as described in
   `CONTRIBUTING.md` section 11.
 - Never edit a file that has `generated_from` in its frontmatter.
-- Add measured facts (M) only when they were measured on the latest
-  development core (`current_core` in `tools/schema.json`), and set
-  `measured_on` to it. An older measurement is never added or kept: measure
-  again on the current core, or remove it (`CONTRIBUTING.md` section 4,
+- Keep one measurement per fact: a measurement on a newer core replaces the
+  older one, never sits beside it. Record the core in `measured_on` (the
+  oldest in the file) or as `(M, Core NNNNN)` (`CONTRIBUTING.md` section 4,
   "Measurements").
 - Set `owner` to the person who asked you to make the change, unless they
   name someone else.
