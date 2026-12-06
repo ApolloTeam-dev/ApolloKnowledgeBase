@@ -7,11 +7,11 @@ origin: official
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12889+"
+  core: "Core 12893+"
   os: [any]
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12889, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-05"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12893, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-05"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -20,14 +20,14 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-Every opcode form that development Core 12889 decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("3DNOW") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
+Every opcode form that development Core 12893 decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("3DNOW") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
 
 ## Details
 
 ### About the original
 
 - Original: `sources/official/cpu-decoder/decoder_cpu.ods`, Gunnar's decoder sheet. It is leading; these files are generated from it by `tools/intake/cpudecoder.py`.
-- Each release of the sheet belongs to one development core release; this one to development Core 12889 (taken from the current_core in tools/schema.json). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
+- Each release of the sheet belongs to one development core release; this one to development Core 12893 (taken from the current_core in tools/schema.json). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
 - The sheet gives encodings and the two colour marks, no descriptions or cycle counts. What the new instructions do: [../new-instructions-core-12883.md](../new-instructions-core-12883.md) and the PRM ([../prm/index.md](../prm/index.md)).
 - The FPU sheet has one green cell, at FMOVECR, outside any column with a stated meaning; it is not used here.
 
@@ -62,6 +62,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in development Core 12889, and a form marked `yes` exists only from that core on unless the PRM lists it.
+- DO check the core: `planned` forms do not exist in development Core 12893, and a form marked `yes` exists only from that core on unless the PRM lists it.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).
