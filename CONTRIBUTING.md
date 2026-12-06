@@ -158,7 +158,7 @@ owner: github-handle                      # required, one GitHub handle
 status: draft                             # required, see allowed values
 origin: human                             # required, see allowed values
 basis: [measured, core-developer]         # optional, kinds of source used
-measured_on: "Core 12889"                # only with measured: the current core
+measured_on: "Core 12893"                # only with measured: oldest core measured
 components: [cpu-68080, saga-video-isabelle]  # required, see allowed values
 applies_to:                               # required
   core: "Core 12841+"                     # required, see allowed values
@@ -200,9 +200,9 @@ together.
   the highest rank to the lowest (see "Sources and their rank" below):
   `core-developer`, `measured`, `official`, `source-code`, `other`
 - **measured_on:** required when `basis` has `measured`, and only then: the
-  core the measurements were made on. It must equal `current_core` in
-  `tools/schema.json`, the latest development core release (see "Measurements"
-  below)
+  oldest core among the file's measurements, at most `current_core` in
+  `tools/schema.json`. Older than `current_core` means the file holds
+  provisional measurements (see "Measurements" below)
 - **components:** `cpu-68080`, `saga-video-isabelle`, `saga-audio-arne`,
   `saga-dma-anni`, `saga-3d-maggie`, `libraries`, `devs`, `filesys`,
   `commands`, `datatypes`, `toolchain`, `hardware`, `general`
@@ -238,7 +238,7 @@ in `basis`. When sources disagree, the higher rank wins:
 | Rank | Tag | `basis` | Source |
 |---|---|---|---|
 | 1 | **(G)** | `core-developer` | Gunnar, the core developer, including the documents he publishes on apollo-core.com (the coding guidelines and the decoder sheet, section 11). Name the date: "(G, 2026-10-29)" |
-| 2 | **(M)** | `measured` | Measured on real V4 hardware, on the latest development core only (`measured_on`). State the method (counters, test program) |
+| 2 | **(M)** | `measured` | Measured on real V4 hardware. Official on the latest development core, provisional on an older one (`measured_on`, "Measurements" below). State the method (counters, test program) |
 | 3 | **(official)** | `official` | The 68080 PRM and other official Apollo documents |
 | 4 | **(SRC)** | `source-code` | Read from source code (ApolloOS, a library, ApolloCrossDev) |
 | 5 | | `other` | Anything else, such as forum posts or other apollo-core.com pages |
@@ -248,20 +248,33 @@ text ("on Core 12841") and in `applies_to.core`.
 
 ### Measurements
 
-Measurements are welcome, but they count only on the latest development core
-release. A measurement on an older core is no longer representative, and
-neither is anything derived from it.
+Only a measurement on the latest development core release counts as an
+official AKB finding. An older measurement may stay as long as no newer one of
+the same thing exists, but it is provisional.
 
 - `current_core` in `tools/schema.json` names the latest development core.
-- A file whose `basis` has `measured` states `measured_on` with exactly that
-  value, and each (M) fact in it was measured on that core.
+- **One measurement per fact.** A file keeps at most one measurement of each
+  specific thing: the one from the most recent core. A measurement on a newer
+  core replaces the older one, with its numbers, core and method. Never keep
+  both.
+- **Official:** measured on `current_core`.
+- **Provisional:** measured on an older core, with no measurement on
+  `current_core` yet. It may be used, but an agent that relies on it warns
+  that it comes from the older core and is not an official finding, and
+  offers to measure it again on `current_core`. Measuring it again makes it
+  official.
+- **Where the core is recorded:** `measured_on` is the oldest core among the
+  file's measurements. A bare (M) tag means `measured_on`; a fact measured
+  on another core names it in the tag, `(M, Core 12893)`, or in the Core
+  column of the Evidence table.
+- `check_frontmatter` fails on a missing or malformed `measured_on`, on a
+  core newer than `current_core`, and on an (M) tag older than
+  `measured_on`. It lists files with provisional measurements as warnings
+  without failing.
 - When a new development core is released, a maintainer raises
-  `current_core`. CI then fails on every file with measurements. For each,
-  either measure again on the new core and update the numbers and
-  `measured_on`, or remove the measured facts, the advice that rests only on
-  them, the (M) tags and `measured` from `basis`. Keep what other sources
-  support.
-- An (M) tag in a file without `measured` in `basis` is an error too.
+  `current_core`. Every measurement on the previous core becomes
+  provisional; nothing has to be removed.
+- An (M) tag in a file without `measured` in `basis` is an error.
 
 ---
 
@@ -502,12 +515,12 @@ The decoder sheet names its core release in a header ("Core 12889"), and the
 converter generates the decoder files for that core. A sheet without the
 header is taken to belong to `current_core` in `tools/schema.json`. When the
 sheet names a newer core than `current_core`, the PR raises `current_core`
-to it: CI then fails on every file with measurements until each is measured
-again on the new core or stripped of its measured facts (section 4,
-"Measurements").
+to it: the measurements on the previous core become provisional, and CI
+lists their files as warnings until they are measured again on the new core
+(section 4, "Measurements").
 
 The maintainer then follows step 5 above: check the changes against the
-original, handle the measured files on a new core, fix hand-written files
+original, note the now provisional measurements on a new core, fix hand-written files
 that now contradict the original, and set correct generated files to
 `reviewed`. Nothing is merged automatically.
 

@@ -243,11 +243,10 @@ def core_update(converter):
     return [f"- **New development core: the sheet names Core {number}.** This PR "
             f"raises `current_core` in `tools/schema.json` from {current} to "
             f"Core {number}.",
-            "- Measurements count only on the latest development core "
-            "(CONTRIBUTING.md section 4), so `check_frontmatter` now fails on every "
-            "file with measured facts. Before merging, measure each again on "
-            f"Core {number} (update the numbers and `measured_on`), or remove its "
-            "measured facts.",
+            "- Measurements on the previous core are now provisional "
+            "(CONTRIBUTING.md section 4): agents warn when they use them. "
+            "`check_frontmatter` lists those files as warnings; measure them again "
+            f"on Core {number} to make them official.",
             "- Check hand-written files that name the old core as the current one.", ""]
 
 
@@ -331,7 +330,7 @@ def main():
     report += ["### Review checklist", "",
                "- [ ] The generated files match the original (spot-check the changes above)",
                "- [ ] Hand-written files listed above checked; conflicts fixed",
-               "- [ ] Core release checked; on a new core, every measured file measured again or stripped",
+               "- [ ] Core release checked; on a new core, the files with now provisional measurements noted",
                "- [ ] Generated files set to `reviewed` where correct", ""]
     os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
     with open(args.report, "w", encoding="utf-8") as f:

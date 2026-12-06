@@ -4,6 +4,7 @@ Rules: see CONTRIBUTING.md sections 2-4."""
 import datetime
 import os
 import re
+import sys
 
 import yaml
 
@@ -24,9 +25,13 @@ BASES = list(SCHEMA["bases"])
 # "any", one core ("Core 12841"), a range ("Core 12830-12840") or a minimum
 # ("Core 12841+").
 CORE_RE = re.compile(SCHEMA["core_pattern"])
-# The latest development core: measurements count only on this core.
+# The latest development core: measurements on it are official, older ones provisional.
 CURRENT_CORE = SCHEMA["current_core"]
 M_TAG_RE = re.compile(r"\(M[),]")
+M_CORE_RE = re.compile(r"\(M,\s*Core (\d{5})\)")   # (M, Core 12870): measured on that core
+ONE_CORE_RE = re.compile(r"Core (\d{5})")
+CURRENT = int(ONE_CORE_RE.fullmatch(CURRENT_CORE).group(1))
+PROVISIONAL = []    # (path, core): measurements older than current_core
 REQUIRED = list(SCHEMA["required"])
 NEEDS_SOURCES = set(SCHEMA["needs_sources"])
 
@@ -159,14 +164,26 @@ def check(path):
         else:
             errs += [f"invalid basis '{b}'" for b in basis if b not in BASES]
 
-    # Measurements count only on the latest development core (CONTRIBUTING.md
-    # section 4).
+    # Measurements: official on current_core, provisional on an older core
+    # (CONTRIBUTING.md section 4).
     measured = isinstance(basis, list) and "measured" in basis
     mo = fm.get("measured_on")
-    if measured and mo != CURRENT_CORE:
-        errs.append(f"basis 'measured' needs measured_on: \"{CURRENT_CORE}\" "
-                    f"(found {mo!r}): measure again on {CURRENT_CORE}, or "
-                    "remove the measured facts and 'measured' from basis")
+    m = ONE_CORE_RE.fullmatch(mo) if isinstance(mo, str) else None
+    if measured and not m:
+        errs.append(f"basis 'measured' needs measured_on: \"Core NNNNN\", the "
+                    f"oldest core of its measurements (found {mo!r})")
+    elif measured:
+        oldest = int(m.group(1))
+        tags = [int(c) for c in M_CORE_RE.findall(body or "")]
+        for c in sorted(set([oldest] + tags)):
+            if c > CURRENT:
+                errs.append(f"Core {c} is newer than current_core ({CURRENT_CORE}): "
+                            "raise current_core in tools/schema.json first")
+        if tags and min(tags) < oldest:
+            errs.append(f"measured_on must be the oldest core of the file's "
+                        f"measurements: (M, Core {min(tags)}) is older than {mo}")
+        if oldest < CURRENT:
+            PROVISIONAL.append((path, mo))
     if mo is not None and not measured:
         errs.append("measured_on is only for files whose basis has 'measured'")
     if not measured and M_TAG_RE.search(body or ""):
@@ -231,6 +248,12 @@ def main():
     errors = []
     for path in content_files():
         errors += [(path, e) for e in check(path)]
+    # Measurements older than current_core are allowed but provisional
+    # (CONTRIBUTING.md section 4): listed, not failed.
+    for path, core in PROVISIONAL:
+        print(f"::warning file={path}::provisional measurement(s) from {core}; "
+              f"official only when measured again on {CURRENT_CORE}")
+        print(f"{path}: provisional measurement(s) from {core}", file=sys.stderr)
     report(errors)
 
 
