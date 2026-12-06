@@ -35,6 +35,7 @@
 /core/cpu-68080/fpu-performance-model.md @TuKo1982
 /core/cpu-68080/index.md @WDrijver
 /core/cpu-68080/isa-notes-measured.md @TuKo1982
+/core/cpu-68080/memory-bandwidth.md @WDrijver
 /core/cpu-68080/new-instructions-core-12883.md @WDrijver
 /core/cpu-68080/new-instructions-core-12893.md @WDrijver
 /core/cpu-68080/performance-counters.md @TuKo1982
