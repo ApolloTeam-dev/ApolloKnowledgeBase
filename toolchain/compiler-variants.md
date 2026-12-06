@@ -21,6 +21,7 @@ sources:
   - "WDrijver (ApolloCrossDev maintainer), 2026-11-04"
   - "WDrijver (maintainer), 2026-11-11: LineA instructions are not yet implemented; only a few unreleased test cores had them"
   - "github.com/WDrijver/ApolloCrossDev pull requests #26, #28, #29, #30, #34, #35 and #37 (merged 2026-11-16 to 2026-11-25), install scripts at commit c1fba26a4"
+  - "WDrijver, GCC-6.50-Dev install of 2026-11-25: the -Os long long sign test (toolchain/pitfalls/gcc-ifconv-long-long-sign-test.md), 2026-12-06"
 ---
 
 ## Summary
@@ -95,9 +96,11 @@ It applies none by TuKo1982 and none of the bbb fixes.
 | ICE in `schedule_region` when bbb moves a copy out of a loop | [gcc-bbb-propagate-moves-ice.md](pitfalls/gcc-bbb-propagate-moves-ice.md) | Fixed | Not fixed | Not fixed |
 | bbb pass gives an early loop exit the old pointer value | [gcc-bbb-propagate-moves-loop-exit.md](pitfalls/gcc-bbb-propagate-moves-loop-exit.md) | Fixed | Not fixed | Not fixed |
 | ICE in `print_operand_address2` on computed gotos (Dev builds of 2026-11-03 only) | [double-memory-indirect.md](../core/pitfalls/double-memory-indirect.md) | Fixed (patch removed) | Not affected | Not affected |
+| At `-Os`, if-conversion and bbb test a `long long` against 0 by its high half | [gcc-ifconv-long-long-sign-test.md](pitfalls/gcc-ifconv-long-long-sign-test.md) | **Not fixed** (2026-12-06) | Not checked | Not checked |
 
 "Fixed" means the install script applies the patch at ApolloCrossDev commit
-`c1fba26a4` (2026-11-25). A fix only reaches you when you reinstall the
+`c1fba26a4` (2026-11-25). "Not fixed" means the bug was reproduced with that
+install; the bbb pass is not free of bugs in GCC-6.50-Dev. A fix only reaches you when you reinstall the
 variant; an older install still has the bug. Each pitfall gives the date from
 which an install has the fix.
 
