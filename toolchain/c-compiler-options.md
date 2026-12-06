@@ -17,6 +17,7 @@ sources:
   - "github.com/WDrijver/ApolloCrossDev Projects/_makefiles/Makefile"
   - "WDrijver (ApolloCrossDev maintainer), 2026-11-02"
   - "lessons/2026-11-akb-verification.md"
+  - "Flype44, reports on C11 atomics and on ULONG with printf, the hypotheses; checked by WDrijver 2026-12-06 with ApolloCrossDev GCC-6.50-Dev (-Wall at -std=gnu89/gnu99/c99/gnu11 and the default, links with and without -latomic)"
 ---
 
 ## Summary
@@ -81,11 +82,28 @@ generated code is the same.
 | SDL | `-lSDL -lSDL_ttf -lfreetype` |
 | MUI | `-lmui` |
 | Math | `-lm` |
+| C11 atomics | `-latomic` (see [gcc-c11-atomics-need-libatomic.md](pitfalls/gcc-c11-atomics-need-libatomic.md)) |
 
 GCC picks the libraries by CPU and FPU options (multilib). `-m68080`, with
 or without `-m68881`, links the base libraries (multilib folder `.`), not
 the `libm020` or `libm020/libm881` builds (SRC: `m68k-amigaos-gcc
 -print-multi-directory` and `-print-multi-lib`, GCC-6.50-Dev).
+
+### ULONG and printf formats
+
+With the NDK headers, `ULONG` is `unsigned int` (and `LONG` is `int`) at
+GCC's default `-std=gnu11`, and also at `gnu99` and `c99`. So `-Wall` warns
+on `printf("%lu", ulongValue)`: "'%lu' expects ... 'ULONG {aka unsigned
+int}'". Only `-std=gnu89` makes `ULONG` an `unsigned long`. Both are 32 bits,
+so the output is right; the warning is about the type. Cast to
+`(unsigned long)` or use `%u`, and don't switch the language standard for
+it. CI checks the type at the default standard:
+
+```c
+// kb:compile
+#include <exec/types.h>
+_Static_assert(__builtin_types_compatible_p(ULONG, unsigned int), "ULONG is unsigned int");
+```
 
 ### Other options in the Makefile template
 

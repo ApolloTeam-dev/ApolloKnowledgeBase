@@ -17,6 +17,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rules 19 and 21) and 9.1-9.2"
   - "WDrijver/gcc, gcc/config/m68k/m68k.c (branch gcc-6-base-amiga): no 680x0 CPU option sets FL_68881 for the AmigaOS target"
   - "lessons/2026-11-akb-verification.md"
+  - "Flype44, a report that soft-float doubles need -lm, the hypothesis; checked by WDrijver 2026-12-06 with ApolloCrossDev GCC-6.50-Dev (-m68080 without -m68881, linked with and without -lm)"
 ---
 
 ## Symptom
@@ -60,6 +61,9 @@ m68k-amigaos-gcc lib.o app.o -noixemul -o app            # mixed
 
 - `m68k-amigaos-nm *.o | grep -E '__(add|sub|mul|div)[sd]f3|__floatsi|__fix'`
   lists objects that use soft-float.
+- A link that fails with `undefined reference to __adddf3` or `__muldf3`
+  means soft-float double code: libnix needs `-lm` for those routines. If
+  you did not intend soft float, add `-m68881` instead.
 - Compile one float function with `-S` and check for `fmul`/`fadd` instead
   of calls.
 
