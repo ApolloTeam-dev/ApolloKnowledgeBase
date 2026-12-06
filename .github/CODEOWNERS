@@ -171,6 +171,7 @@
 /core/saga-registers/sprite-collision.md @WDrijver
 /core/saga-registers/system.md @WDrijver
 /core/saga-video-isabelle/index.md @WDrijver
+/core/saga-video-isabelle/refresh-rates.md @WDrijver
 /examples/saga-pip-overlay-and-chroma-key.md @WDrijver
 /examples/saga-pointer-sprite.md @WDrijver
 /guides/testing-on-v4-hardware.md @WDrijver
