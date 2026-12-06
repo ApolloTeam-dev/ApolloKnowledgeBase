@@ -113,3 +113,8 @@ or bgdbserver, so these older targets fail on a new install.
 - DO add `.cpp` files to the template's file lists yourself when using C++.
   The template does not collect them.
 - DON'T remove `-m68080` from `C_OPTIONS` or `S_FLAGS`.
+- DO consider adding `-fno-common` to `C_OPTIONS`: without it, a library
+  base declared at file scope without a value makes libnix open that library
+  before `main()` (see
+  [libnix-common-library-base-auto-open.md](pitfalls/libnix-common-library-base-auto-open.md)).
+  The template does not have it yet.
