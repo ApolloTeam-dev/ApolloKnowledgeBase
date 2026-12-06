@@ -142,6 +142,7 @@
 /core/pitfalls/alu-to-ea-bubble.md @TuKo1982
 /core/pitfalls/ammx-separate-load-and-store.md @WDrijver
 /core/pitfalls/bank-prefix-pitfalls.md @TuKo1982
+/core/pitfalls/bitfield-clobbers-upper-half-of-dn.md @WDrijver
 /core/pitfalls/double-memory-indirect.md @WDrijver
 /core/pitfalls/fpu-47-bit-context-save.md @TuKo1982
 /core/pitfalls/fpu-precision-and-rounding.md @TuKo1982
