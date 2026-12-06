@@ -151,6 +151,7 @@
 /core/pitfalls/fused-copy-overlap.md @TuKo1982
 /core/pitfalls/icache-code-placement.md @WDrijver
 /core/pitfalls/maggie-span-usage.md @TuKo1982
+/core/pitfalls/no-trace-mode-on-regular-cores.md @WDrijver
 /core/pitfalls/pc-relative-destination.md @TuKo1982
 /core/pitfalls/touch-misuse.md @TuKo1982
 /core/saga-3d-maggie/index.md @WDrijver
