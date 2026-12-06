@@ -16,7 +16,10 @@ sources:
 
 Isabelle, the SAGA video chip: screen modes and video features.
 
-**This folder has no content of its own yet.** The official register map
+Measured here: [refresh-rates.md](refresh-rates.md), the vertical blank
+rate of every SAGA resolution (Core 12893).
+
+The official register map
 is in `core/saga-registers/`: [chunky-plane.md](../saga-registers/chunky-plane.md)
 (GFXMODE, screen modes), [colour-ports.md](../saga-registers/colour-ports.md),
 [pip.md](../saga-registers/pip.md), [pointer.md](../saga-registers/pointer.md),
