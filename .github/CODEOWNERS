@@ -227,6 +227,9 @@
 /toolchain/pitfalls/gcc-fsincos-ice.md @TuKo1982
 /toolchain/pitfalls/gcc-ifconv-long-long-sign-test.md @WDrijver
 /toolchain/pitfalls/gcc-mrtd-calling-convention.md @TuKo1982
+/toolchain/pitfalls/libnix-common-library-base-auto-open.md @WDrijver
+/toolchain/pitfalls/libnix-precision-string-zero.md @WDrijver
+/toolchain/pitfalls/libnix-stack-variable-ignored.md @WDrijver
 /toolchain/pitfalls/vasm-68080-encoding-issues.md @TuKo1982
 /toolchain/pitfalls/vasm-bare-load-directive.md @WDrijver
 /toolchain/pitfalls/vasm-pc-relative-destination.md @TuKo1982
