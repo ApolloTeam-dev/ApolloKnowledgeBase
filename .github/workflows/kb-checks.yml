@@ -26,6 +26,8 @@ jobs:
       - name: Generated files match their originals
         run: for s in tools/intake/*.py; do python "$s" --check; done
       - name: Owners are GitHub users
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # authenticated: 1000 API calls an hour instead of 60
         run: python tools/check_owners.py
       - name: SAGA addresses are documented
         run: python tools/check_saga_addresses.py
