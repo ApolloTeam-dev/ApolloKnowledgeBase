@@ -10,6 +10,10 @@ read `ApolloKnowledgeBase/AGENTS.md` and follow it. It explains the platform,
 the assumptions you must not make, and which knowledge base files to read for
 your task. Paths in that file are relative to `ApolloKnowledgeBase/`.
 
+All code in this repository that runs on a V4 follows the knowledge base's
+rules (`ApolloKnowledgeBase/AGENTS.md` section 6), including test programs,
+benchmarks and other code for internal use.
+
 If `ApolloKnowledgeBase/` is empty, the submodule has not been initialized.
 Ask the user to run `git submodule update --init` instead of proceeding
 without it.
