@@ -171,8 +171,21 @@ workaround in the knowledge base.
 
 ## 6. Writing code
 
+- **This section applies to all code that runs on an Apollo V4**, whatever
+  it is for: products, and equally test programs, reproducers, benchmarks,
+  probes, diagnostics, one-off scripts and code written for internal use,
+  for a bug report or for the core developer. There is no "quick test"
+  exception. The core developer reads code against his rules: code that
+  breaks them hides the finding, and a measurement or reproducer built that
+  way may measure the code instead of the core.
 - Apply the relevant best practices and avoid all relevant pitfalls of each
-  pillar.
+  pillar. For 68080 code that includes the coding guidelines
+  (`core/cpu-68080/coding-guidelines.md`), for example the loop form of rule
+  4 (counter in a data register, `bra.s` to a `dbra`/`dbra.l` at the end).
+- Check the code against them before you run it on a V4 or share it, not
+  after someone asks. If a rule cannot be followed (the point of a
+  reproducer is a plain 68000 form, say), state it in the code and when
+  you share it.
 - Build with ApolloCrossDev as described in `toolchain/` (step by step: the
   apollo-build skill, section 9), and fix all errors and warnings before
   presenting code.
