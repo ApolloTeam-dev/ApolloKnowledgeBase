@@ -63,7 +63,7 @@
   },
   "core_pattern": "^(any|Core \\d+(\\+|-\\d+)?)$",
   "core_examples": ["any", "Core 12841", "Core 12830-12840", "Core 12841+"],
-  "current_core": "Core 12893",
+  "current_core": "Core 12895",
   "current_core_comment": "The latest development core release. Measurements on it are official AKB findings; measurements on an older core are provisional (agents warn and offer to measure again). measured_on in a file is the oldest core of its measurements and may not be newer than this (CONTRIBUTING.md section 4).",
   "required": ["title", "type", "owner", "status", "origin", "components", "applies_to"],
   "needs_sources": ["reference", "best-practice"],
