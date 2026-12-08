@@ -21,6 +21,7 @@
 /core/best-practices/fewer-and-shorter-instructions.md @WDrijver
 /core/best-practices/interleave-dependency-chains.md @TuKo1982
 /core/best-practices/memory-access-patterns.md @TuKo1982
+/core/best-practices/pack3216-for-argb32-to-rgb565.md @WDrijver
 /core/best-practices/predicated-bcc-over-one-instruction.md @TuKo1982
 /core/best-practices/prefer-library-calls-for-saga-chips.md @WDrijver
 /core/best-practices/simple-1-cycle-instructions-first.md @WDrijver
@@ -144,6 +145,7 @@
 /core/pitfalls/alu-to-ea-bubble.md @TuKo1982
 /core/pitfalls/ammx-separate-load-and-store.md @WDrijver
 /core/pitfalls/bank-prefix-pitfalls.md @TuKo1982
+/core/pitfalls/beam-position-long-read-tears.md @WDrijver
 /core/pitfalls/bitfield-clobbers-upper-half-of-dn.md @WDrijver
 /core/pitfalls/double-memory-indirect.md @WDrijver
 /core/pitfalls/fpu-47-bit-context-save.md @TuKo1982
@@ -153,6 +155,7 @@
 /core/pitfalls/maggie-span-usage.md @TuKo1982
 /core/pitfalls/no-trace-mode-on-regular-cores.md @WDrijver
 /core/pitfalls/pc-relative-destination.md @TuKo1982
+/core/pitfalls/pip-registers-do-not-read-back.md @WDrijver
 /core/pitfalls/touch-misuse.md @TuKo1982
 /core/saga-3d-maggie/index.md @WDrijver
 /core/saga-3d-maggie/registers.md @TuKo1982
