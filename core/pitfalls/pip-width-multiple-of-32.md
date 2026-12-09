@@ -15,8 +15,8 @@ related:
   - core/saga-registers/pip.md
   - core/pitfalls/pip-registers-do-not-read-back.md
 sources:
-  - "ApolloOS-R10-Dev test/tools/PipStride.c (WDrijver, 2026-12-09), run on a V4 with Core 12895, frames from an HDMI capture"
-  - "ApolloOS-R10-Dev os/rom/intuition/dragpip.c, commits 8ebf074 and c660f66 (the SAGA PIP window drag of ApolloOS R10, tag v0.9.3)"
+  - "ApolloOS-R10-Dev tools/tests/amiga/PipStride.c (WDrijver, 2026-12-09), run on a V4 with Core 12895, frames from an HDMI capture"
+  - "ApolloOS-R10-Dev rom/intuition/dragpip.c, commits 8ebf074 and c660f66 (the SAGA PIP window drag of ApolloOS R10, tag v0.9.3)"
 ---
 
 ## Symptom
@@ -95,7 +95,7 @@ pixel? To test, show a grid (white lines every 64 columns, green every 32
 rows) at the width in question and look at the screen output: the lines
 must stay straight. A screenshot taken through the OS (ReadPixelArray)
 does not show a PIP, so capture the video output.
-ApolloOS-R10-Dev's `test/tools/PipStride.c` does this for PIP 2 with the
+ApolloOS-R10-Dev's `tools/tests/amiga/PipStride.c` does this for PIP 2 with the
 width, row length, pointer offset and X start as arguments.
 
 ## Evidence
