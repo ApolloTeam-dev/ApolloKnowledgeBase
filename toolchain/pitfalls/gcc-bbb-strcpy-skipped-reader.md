@@ -5,7 +5,7 @@ owner: WDrijver
 status: draft
 origin: ai-assisted
 basis: [measured, source-code]
-measured_on: 12895
+measured_on: "Core 12895"
 components: [toolchain]
 applies_to:
   core: "any"
@@ -36,7 +36,8 @@ Bebbo's bbb pass `opt_strcpy` (`-fbbb=s`) looks for
 move x,dN ; move dN,y ; tst dN ; bcc
 ```
 
-and replaces the first three with `move x,y` (the move sets the flags).
+and replaces the first three with `move x,y` (the move sets the flags). GCC prints the branch as `jeq`; it is `beq`
+below.
 Its state machine keeps the load (`x2reg`) when the instruction after the
 load is another copy of `dN` that is not followed by the test: it drops that
 candidate and takes the next copy of `dN` as the store. The instruction it
@@ -53,14 +54,14 @@ but `s`):
     move.l  (116,a6),d0
     move.l  d0,a0          ; a0 is used after the branch
     move.l  d0,(4,a2)
-    jeq     .L2104
+    beq     .L2104
 ```
 
 With the default `-fbbb`:
 
 ```asm
     move.l  (116,a6),(4,a2)
-    jeq     .L2104         ; a0 still holds an older pointer
+    beq     .L2104         ; a0 still holds an older pointer
 ```
 
 ## Right
