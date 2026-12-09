@@ -18,6 +18,7 @@ related:
 sources:
   - "github.com/WDrijver/ApolloOS-Port commit 1219d07c (FreeType built without bbb pass s, ApolloOS R10 issue #10), 2026-12-09"
   - "ApolloCrossDev GCC-6.50-Dev source, gcc/bbb-opts.c, function opt_strcpy"
+  - "github.com/WDrijver/ApolloCrossDev pull request #41 (bbb-strcpy-skipped-reader-fix.patch, proposed 2026-12-09)"
 ---
 
 ## Symptom
@@ -67,7 +68,9 @@ With the default `-fbbb`:
 
 ## Right
 
-Until GCC-6.50-Dev has a fix, compile an affected file without pass `s`:
+A fix for GCC-6.50-Dev is proposed in ApolloCrossDev pull request #41
+(`bbb-strcpy-skipped-reader-fix.patch`, not merged yet). Until then,
+compile an affected file without pass `s`:
 `-fbbb=abcefhilmnprz0` keeps every other bbb pass. ApolloOS R10 does this
 for all of FreeType. `-fbbb=-` also works but turns off all bbb passes.
 
@@ -79,11 +82,25 @@ for all of FreeType. `-fbbb=-` also works but turns off all bbb passes.
    and once with `-fbbb=abcefhilmnprz0`. In the second output, look for a
    load `move.S x,dN`, then an instruction that reads `dN`, then
    `move.S dN,y` and a conditional branch. If the first output has
-   `move.S x,y` there, the reader got a stale `dN`.
+   `move.S x,y` there, the reader got a stale `dN`. The reader can also
+   end up after the branch, as the second FreeType case below shows, so
+   also check the code right after the branch for a read of a register
+   that the first output never sets.
 
-Most firings of the pass are correct: in a full ApolloOS R10 build the pass
-fired 76 times in 4,165 compiled files, and only the two in FreeType's
-`autofit.c` had the wrong shape.
+Most firings of the pass are correct. In a full ApolloOS R10 build the pass
+fired 76 times in 4,165 compiled files. A cc1 with the fix from pull
+request #41 changed the output of only one of the 51 files where it fired:
+FreeType's `autofit.c`, at two places. Besides the stale `a0` above,
+`af_property_get_face_globals` stored `d1`, which nothing set, instead of
+the loaded value:
+
+```asm
+    move.l  (116,a2),(-4,a5)   ; default -fbbb: the load into d0 is gone
+    beq     .L1951
+    move.l  (12,a5),a0
+    clr.l   d0
+    move.l  d1,(a0)            ; d1 was never set
+```
 
 ## Evidence
 
@@ -93,4 +110,4 @@ fired 76 times in 4,165 compiled files, and only the two in FreeType's
 | Of the bbb passes, `s` alone causes it: passes `r`+`s` crash, `r` alone and all passes but `s` pass | (M) | 12895 | Same test, `-fbbb=` letter sets on `autofit.c` |
 | The skipped reader: the load is deleted although `move.l d0,a0` reads `d0` | (SRC) | any (compiler output) | `-S` output with and without `s`; `opt_strcpy` in `bbb-opts.c` |
 | Without pass `s`, 9 TrueType fonts at sizes 11 and 30, and antialiased, load without a crash | (M) | 12895 | Same test program, library installed in LIBS:, two cold boots |
-| 76 firings in a full ApolloOS R10 build, 2 with the wrong shape | (SRC) | any (compiler output) | `-fbbb=+v` build log and an asm comparison script |
+| 76 firings in a full ApolloOS R10 build, all wrong code in `autofit.c` (two places) | (SRC) | any (compiler output) | `-fbbb=+v` build log; cc1 built from the GCC-6.50-Dev `bbb-opts.c` with and without the fix, `-S` output of the 51 firing files compared |
