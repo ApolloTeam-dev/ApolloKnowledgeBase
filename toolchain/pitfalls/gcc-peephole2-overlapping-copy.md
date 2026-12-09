@@ -71,6 +71,7 @@ unsigned char *lzcopy(unsigned char *out, unsigned dist, unsigned len)
 ```
 
 ```asm
+; kb:no-assemble (GCC output: jhi, cmpiw.l are GCC spellings)
 .L3:
     move.b  (a1)+,(a0)+
     subq.l  #3,d0
@@ -88,6 +89,7 @@ so copies between separate objects (struct fields, two arrays) are still
 merged:
 
 ```asm
+; kb:no-assemble (GCC output: jhi, cmpiw.l are GCC spellings)
 .L3:
     move.b  (a1)+,(a0)+
     subq.l  #3,d0
