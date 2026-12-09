@@ -36,8 +36,9 @@ Bebbo's bbb pass `opt_strcpy` (`-fbbb=s`) looks for
 move x,dN ; move dN,y ; tst dN ; bcc
 ```
 
-and replaces the first three with `move x,y` (the move sets the flags). GCC prints the branch as `jeq`; it is `beq`
-below.
+and replaces the first three with `move x,y` (the move sets the flags).
+GCC prints the branch as `jeq`; the examples below use `beq`.
+
 Its state machine keeps the load (`x2reg`) when the instruction after the
 load is another copy of `dN` that is not followed by the test: it drops that
 candidate and takes the next copy of `dN` as the store. The instruction it
