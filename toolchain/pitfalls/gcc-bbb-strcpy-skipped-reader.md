@@ -88,8 +88,8 @@ for all of FreeType. `-fbbb=-` also works but turns off all bbb passes.
    that the first output never sets.
 
 Most firings of the pass are correct. In a full ApolloOS R10 build the pass
-fired 76 times in 4,165 compiled files. A cc1 with the fix from pull request
-#41 changed the output of only one of the 51 files where it fired:
+fired 76 times in 4,165 compiled files. A cc1 with the fix from pull
+request #41 changed the output of only one of the 51 files where it fired:
 FreeType's `autofit.c`, at two places. Besides the stale `a0` above,
 `af_property_get_face_globals` stored `d1`, which nothing set, instead of
 the loaded value:
