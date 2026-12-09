@@ -225,6 +225,7 @@
 /toolchain/pitfalls/gcc-bbb-propagate-moves-loop-exit.md @WDrijver
 /toolchain/pitfalls/gcc-bbb-shift-wrong-code.md @TuKo1982
 /toolchain/pitfalls/gcc-bbb-stale-memory-value.md @WDrijver
+/toolchain/pitfalls/gcc-bbb-strcpy-skipped-reader.md @WDrijver
 /toolchain/pitfalls/gcc-btst-memory-bit-number.md @WDrijver
 /toolchain/pitfalls/gcc-c11-atomics-need-libatomic.md @WDrijver
 /toolchain/pitfalls/gcc-dbra-address-register-loop.md @TuKo1982
