@@ -232,6 +232,7 @@
 /toolchain/pitfalls/gcc-fsincos-ice.md @TuKo1982
 /toolchain/pitfalls/gcc-ifconv-long-long-sign-test.md @WDrijver
 /toolchain/pitfalls/gcc-mrtd-calling-convention.md @TuKo1982
+/toolchain/pitfalls/gcc-peephole2-overlapping-copy.md @WDrijver
 /toolchain/pitfalls/gcc-varargs-taglist-in-data.md @WDrijver
 /toolchain/pitfalls/libnix-common-library-base-auto-open.md @WDrijver
 /toolchain/pitfalls/libnix-precision-string-zero.md @WDrijver
