@@ -156,6 +156,7 @@
 /core/pitfalls/no-trace-mode-on-regular-cores.md @WDrijver
 /core/pitfalls/pc-relative-destination.md @TuKo1982
 /core/pitfalls/pip-registers-do-not-read-back.md @WDrijver
+/core/pitfalls/pip-width-multiple-of-32.md @WDrijver
 /core/pitfalls/touch-misuse.md @TuKo1982
 /core/saga-3d-maggie/index.md @WDrijver
 /core/saga-3d-maggie/registers.md @TuKo1982
