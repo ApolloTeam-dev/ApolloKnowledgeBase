@@ -98,6 +98,7 @@ It applies none by TuKo1982 and none of the bbb fixes.
 | ICE in `print_operand_address2` on computed gotos (Dev builds of 2026-11-03 only) | [double-memory-indirect.md](../core/pitfalls/double-memory-indirect.md) | Fixed (patch removed) | Not affected | Not affected |
 | At `-Os`, if-conversion and bbb test a `long long` against 0 by its high half | [gcc-ifconv-long-long-sign-test.md](pitfalls/gcc-ifconv-long-long-sign-test.md) | **Not fixed** (2026-12-06) | Not checked | Not checked |
 | bbb pass s drops a load whose register is still read; stale pointer | [gcc-bbb-strcpy-skipped-reader.md](pitfalls/gcc-bbb-strcpy-skipped-reader.md) | Fixed (2026-12-09) | Not checked | Not checked |
+| ICE on `memset` with a constant fill byte of 0x80 or more and a constant length | [gcc-setmem-high-byte-ice.md](pitfalls/gcc-setmem-high-byte-ice.md) | **Not fixed** (2026-12-09) | Not checked | Not checked |
 | peephole2 merges two overlapping byte copies into one word copy | [gcc-peephole2-overlapping-copy.md](pitfalls/gcc-peephole2-overlapping-copy.md) | Fixed (2026-12-09) | Not checked | Not checked |
 
 "Fixed" means the install script applies the patch at ApolloCrossDev commit
