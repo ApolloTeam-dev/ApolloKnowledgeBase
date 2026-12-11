@@ -519,6 +519,15 @@ to it: the measurements on the previous core become provisional, and CI
 lists their files as warnings until they are measured again on the new core
 (section 4, "Measurements").
 
+A `current_core` raised by hand (not by the intake PR) changes the decoder
+pages too: the sheet has no core header, so its generated pages carry
+`current_core`. Regenerate them in the same commit
+(`python3 tools/intake/cpudecoder.py`) and run every intake script with
+`--check` before pushing (`for f in tools/intake/*.py; do python3 "$f"
+--check; done`; they need only the Python standard library). A bump without
+this fails CI on `main` and on every open PR until the pages are
+regenerated (#134, fixed in #136).
+
 The maintainer then follows step 5 above: check the changes against the
 original, note the now provisional measurements on a new core, fix hand-written files
 that now contradict the original, and set correct generated files to
