@@ -27,6 +27,10 @@ OS-specific guidelines yet.
 
 Gate 68080 code on AttnFlags bit 10 and FPU code on the 68881 flag at run
 time.
+In scripts, `ApolloControl DETECT` returns 0 on a 68080; flashing a Core or
+ROM, soft-kicking a ROM and the V4 settings are done with ApolloFlash,
+ApolloMap and ApolloControl under every OS:
+[commands/apollo-v4-cli-tools.md](commands/apollo-v4-cli-tools.md).
 
 ### OS functions per target OS
 
