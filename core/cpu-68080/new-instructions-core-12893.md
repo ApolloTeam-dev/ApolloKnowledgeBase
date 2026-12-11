@@ -10,7 +10,7 @@ components: [cpu-68080]
 applies_to:
   core: "Core 12893"
   os: [any]
-tags: [68080, instructions, clr8, clr16, clr32, memset, clear, movs, movz, move2, movex, moviw, move16, bcc-s-plus, ccr, core-12893]
+tags: [68080, instructions, clr8, clr16, clr32, memset, clear, movs, movz, move2, movex, moviw, move16, move8, ammx, bcc-s-plus, ccr, core-12893, core-12899]
 related:
   - core/cpu-68080/new-instructions-core-12883.md
   - core/cpu-68080/decoder/int-0.md
@@ -26,6 +26,9 @@ sources:
   - "ApolloOS-Port test/asm/ApolloClrMeasure.s 1.0 (main, 290d87e9), Core 12893, 2026-12-06; reviewed by Gunnar, his check in the FPGA simulator pending"
   - "TuKo1982, findings on MOVE16 (AMMX), CLR32 and MOVE2 on Core 12893, relayed by WDrijver, 2026-12-06"
   - "Gunnar (core developer): the addressing modes MOVE16 (AMMX) supports today, relayed by WDrijver, 2026-12-06"
+  - "Gunnar (core developer): the register of the MOVE16/MOVE8 (AMMX) register forms belongs to the new 128-bit AMMX unit, not a data register; d16(An) is not a supported destination, relayed by WDrijver, 2026-12-11"
+  - "Gunnar (core developer), 68080 programming model: A0-A15, D0-D31, FP0-FP31, V0-V31 (128-bit AMMX), relayed by WDrijver, 2026-12-11"
+  - "ApolloOS-R10-Dev tools/tests/asm/InsnCheck.s (insncheck-vregs, bacae56), every form against a MOVE.L/CLR.L reference over 4 KB at 16 offsets, plain and after a two-stream write burst, on a V4 Unicorn with Core 12899, 2026-12-11"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026), core/cpu-68080/prm/"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), guidelines for AI rule 6"
 ---
@@ -39,7 +42,11 @@ CLR8/CLR16 with `d16(An)` clear at An+d16, MOVE2 loads into an address
 register set the flags like two MOVEs, and CLR16 to a 16-byte aligned
 address is faster. On Core 12893 MOVE16 (AMMX) with a `-(An)` or Vn
 destination does not work as specified, a `d16(An)` destination is not
-supported, and CLR32 does nothing.
+supported, and CLR32 does nothing. Since Core 12899 the register of the
+MOVE16/MOVE8 (AMMX) register forms is a register of the 128-bit AMMX unit,
+not a data register (G, 2026-12-11); MOVE8 round trips through it are right,
+and so are the MOVE16 (AMMX) `-(An)` destination and all memory forms of
+MOVE8.
 
 ## Details
 
@@ -53,6 +60,12 @@ For the `$0E00` forms of [decoder/int-0.md](decoder/int-0.md):
 - `AA` extends the register of the first EA, `BB` extends Reg-B, `CC`
   extends Reg-C (MOVE2 has three register fields A, B and C), to reach all 32
   data registers. For D0-D7 and A0-A7 they are `00`.
+- Exception: in MOVE16 (AMMX) and MOVE8 (AMMX) a register-direct EA (mode
+  `000`) names one of the 32 128-bit AMMX vector registers V0-V31, not a
+  data register (G, 2026-12-11). `AA` (nEA) and `BB` (EA-B) extend its
+  register field to four separate registers on Core 12899 (M, below); the
+  numbering V = 8 x AA/BB + register is assumed from the rule above, not
+  confirmed.
 - `D` is the direction: `0` = memory read, `1` = memory write.
 
 The core number of the running core is in CORE REVISION, `$DFF3EA` (a word;
@@ -156,9 +169,45 @@ $21..$30, CCR `$00` and `$1F` in:
 | destination `-(An)` | yes | **wrong**: `0ED1 5420` writes at A0, not at A0-16, and A0 is unchanged |
 | destination `d16(An)` | **no** | `0ED1 5428 d16` writes at A0, and the displacement word is not part of the instruction: the CPU runs it as the next instruction. With d16 = `$4E71` it ran as a NOP; with `$0010` as `ORI.B`, and the test program crashed (Line-F emulator error, then a CHK error at a wild PC) |
 
-No form changed the CCR. V0-V31 are the 32 AMMX registers; which V number
-selects which D or E register, and how the AA/BB bits extend the register
-field here, is not documented yet: only D1 (V1, AA = BB = 0) was measured.
+No form changed the CCR. The Vn rows above read Vn as the data registers
+(V1 = D1, the 16 bytes in D1:D2); that reading no longer holds: the
+register belongs to the 128-bit AMMX unit (G, 2026-12-11, below).
+
+#### Core 12899 (M, G, 2026-12-11)
+
+The Core 12899 decoder sheet fixes MOVE16 (AMMX) to an `(An)+` source
+(`$0ED8`+An, extension `$5400`+EA-B) and lists MOVE8 (AMMX) as `$0EC0`+nEA,
+extension `$4400`+EA-B (8 bytes). The sheet shows no addressing-mode limits
+and does not say which register a register-direct EA names; the core
+developer: **the register is one of the 32 128-bit AMMX vector registers
+V0-V31, not a data register** (the 68080 has A0-A15, D0-D31, FP0-FP31 and
+V0-V31), and `d16(An)` is not a supported destination (G).
+
+Measured with `C:InsnCheck` (source above): each form against a
+MOVE.L/CLR.L reference, 4 KB at source offsets 0-15, whole buffers with
+guard bytes and the end addresses of A0/A1 compared, once plain and once
+right after a two-stream write burst. `v1`, `v2` = register field 1 and 2
+with `AA = BB = 0`.
+
+| Form | Words | Core 12899 (M) |
+|---|---|---|
+| MOVE16 `(a0)+,(a1)+` / `(a1)` / `-(a1)` | `0ED8 5419` / `5411` / `5421` | right at every offset (`-(a1)` was wrong on 12893) |
+| MOVE8 `(a0)+,(a1)+` / `-(a0),-(a1)` / `(a0),(a1)` | `0ED8 4419` / `0EE0 4421` / `0ED0 4411` | right at every offset |
+| MOVE8 `(a0)+,v1` then `v1,(a1)+` | `0ED8 4401`, `0EC1 4419` | right (round trip) |
+| MOVE8 into `v1` and `v2`, then out of both | `0ED8 4401`, `0ED8 4402`, `0EC1 4419`, `0EC2 4419` | right: two separate registers |
+| MOVE8 `-(a0),v1` then `v1,-(a1)` | `0EE0 4401`, `0EC1 4421` | right |
+| MOVE8 into register 1 with BB = 00, 01, 10, 11 (v1, v9, v17, v25), then out with AA = 00-11 | `0ED8 4401/4441/4481/44C1`, `0EC1 4419/4519/4619/4719` | right: four separate registers. A control with the BB = 01 and AA = 01 words made `00` fails at every offset |
+| MOVE8 `(a0)+,D1`, read as D1 | `0ED8 4401` | D1 not loaded: as expected, the target is not D1 |
+| MOVE8 `D1,(a1)+` after `LOAD (a0)+,D1` | `0EC1 4419` | wrong bytes written: D1 is not its source |
+| MOVE16 `(a0)+,v1` | `0ED8 5401` | D1:D2 not loaded; no way to read v1 back with MOVE16 (its source is `(An)+` only) |
+| MOVE16 `(a0)+,16(a1)` | `0ED8 5429 0010` | wrong: d16 destination not supported (G) |
+| MOVE8 `8(a0),8(a1)` | `0EE8 4429 0008 0008` | the machine crashed: d16 destination not supported (G) |
+| CLR8 / CLR16 `(An)`, `(An)+`, `-(An)`, `d16(An)` | `0E19`.. (CLR8), `0E59`.. (CLR16), ext `081E` [+ d16] | right at every offset |
+| 68040 MOVE16 `(a0)+,(a1)+` | `F620 9000` | right (aligned) |
+
+Speed on Core 12899, 64 KB copy, warm caches (`ApolloCopyMeasure`,
+cycles): MOVE16 (AMMX) 12317, 68040 MOVE16 12319, AMMX LOAD/STORE 16408,
+MOVE.L 20510, MOVE8 (AMMX) memory to memory 20510 (no gain over MOVE.L).
 
 TuKo1982 reported on Core 12893 (2026-12-06) the same `-(An)` and
 `d16(An)` destination results, `move16 Vn,d16(An)` with longs 2-3 wrong in
@@ -237,6 +286,14 @@ C:Peep080 with tools/wb080/move2flags.py, ApolloClrMeasure) and update it.
   word runs as code.
 - DON'T rely on a `-(An)` or Vn destination of MOVE16 (AMMX) on Core 12893:
   `-(An)` writes at An and leaves An unchanged, Vn loads nothing (M).
+- DON'T expect a data register in the register forms of MOVE16/MOVE8
+  (AMMX): the register is one of V0-V31, the 128-bit AMMX registers (G,
+  Core 12899); `AA`/`BB` extend the register field.
+  Test them by a round trip (MOVE8 into the register and back out), not by
+  reading Dn.
+- DON'T use a `d16(An)` destination with MOVE8 (AMMX) either: on Core 12899
+  its displacement word runs as code, and `MOVE8 8(a0),8(a1)` crashed the
+  machine (M).
 - DO use MOVE2.L with `d16(An)`: it works for loads and stores (ext word,
   then displacement).
 - DO treat MOVE2 as two MOVEs in address order for the condition codes,
