@@ -18,6 +18,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 4), 2.4 and 5.3"
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03), coding rules 4, 6 and 7"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
+  - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver), answer 3"
 ---
 
 ## Goal
@@ -26,7 +27,8 @@ Speed: "Loops can often be free, or very low cost" (G).
 
 ## Technique
 
-`dbra` is the best loop instruction (G). Use `dbra` for a 16-bit counter and
+"DBRA is always the recommended loop instruction" (G, 2026-12-11, asked
+"For loop counters, SUBQ+BNE or DBRA?"). Use `dbra` for a 16-bit counter and
 the 080 encoding `dbra.l` for a 32-bit counter (see
 [prm/integer/dbcc-l.md](../cpu-68080/prm/integer/dbcc-l.md))..
 
@@ -40,7 +42,8 @@ A good general-purpose loop (G):
     dbra.l  d0,.loop
 ```
 
-Keep the loop counter in a data register and pointers in address registers.
+Keep the loop counter in a data register and pointers in address registers
+(see [pointers-and-indexes-in-address-registers.md](pointers-and-indexes-in-address-registers.md)).
 Then the EA unit updates the pointer and the ALU runs the loop, independently
 of each other (G):
 
@@ -63,14 +66,19 @@ with an EA instruction, so it does not hit the
 ```
 
 Gunnar does not recommend closing loops with `subq.l #1,Dn` + `bne` (G,
-2026-11-03). One reason is the loop size limit: a short branch reaches at
-most 256 bytes back (`bcc.s+`), while `dbra` has a 16-bit displacement.
+2026-11-03), and confirmed `dbra` as the answer on 2026-12-11 (G). One
+reason is the loop size limit: a short branch reaches at most 256 bytes back
+(`bcc.s+`), while `dbra` has a 16-bit displacement. The PRM lists
+`subq.l #1,dn` + `bne` as a fused pair that is "almost dbra"
+([prm/instruction-fusing.md](../cpu-68080/prm/instruction-fusing.md)); that
+does not change the recommendation.
 
 ## Evidence
 
 | Variant | Measurement | Core | Test setup |
 |---|---|---|---|
 | `subq.l` + `bne` | Not recommended, partly for the loop size limit | any | Statement (G, 2026-11-03) |
+| `subq` + `bne` or `dbra` | "DBRA is always the recommended loop instruction" | any | Statement (G, 2026-12-11) |
 
 Gunnar: "DBRA is fast and nearly free" (G).
 

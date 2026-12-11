@@ -42,12 +42,12 @@ extension does not do what the PRM describes.
 
 ## Right
 
-Use `touch d8(An,Dn)`:
+Use `touch d8(An,Xn)`, with the index in an address register (G, 2026-12-11):
 
 ```asm
-    touch   0(a1,d1.l)      ; 2-word brief extension
+    touch   0(a1,a2.l)      ; 2-word brief extension, index in An
     ; ... other work ...
-    move.b  0(a1,d1.l),d2
+    move.b  0(a1,a2.l),d2
 ```
 
 ## Detection

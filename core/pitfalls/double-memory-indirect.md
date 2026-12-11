@@ -54,7 +54,7 @@ and then address through it:
 ```asm
     movea.l (table,a0),a1           ; load the pointer early
     ; ... other work ...
-    move.l  (a1,d0.l*4),d1
+    move.l  (a1,a2.l*4),d1          ; index in an address register
 ```
 
 A jump table may keep the mode:

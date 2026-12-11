@@ -14,11 +14,13 @@ related:
   - core/cpu-68080/pipeline-15-stages.md
   - core/cpu-68080/prm/pipeline.md
   - core/best-practices/close-loops-with-dbra.md
+  - core/best-practices/pointers-and-indexes-in-address-registers.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rules 2-3) and 2.5"
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), rule 6"
+  - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver), answer 1"
 ---
 
 ## Symptom
@@ -66,6 +68,9 @@ loop:
 
 Other fixes:
 
+- Avoid a data register as index altogether: "Avoid using DataRegister for
+  INDEX!!!" (G, 2026-12-11, see
+  [pointers-and-indexes-in-address-registers.md](../best-practices/pointers-and-indexes-in-address-registers.md)).
 - Keep every register of an indexed mode `(d8,An,Xn)` updated by the EA
   unit: then the mode is safe and good (G). Use an address register as the
   index counter and step it with `addq`, `adda` or `lea`.
@@ -87,4 +92,5 @@ bitfield offset within the next few instructions.
 | ALU to EA costs a bubble of 2 cycles | (official) PRM pipeline page | any | Manual |
 | A Dn written 3 cycles before the EA use gives a 2-cycle bubble; future cores may make it longer, so always avoid it | (G) | any | Statement, 2026-11-03 |
 | A load into An used right after for addressing: 4 cycles instead of 2 | (G) | any | Coding guidelines, rule 6 |
+| Use An for pointers and indexes; avoid Dn as index | (G) | any | Statement, 2026-12-11 |
 | An indexed mode is safe when the ALU last changed its registers 2 cycles ago (up to 12 instructions on a core with 3 pipes and fusing) | (G) | any | Coding guidelines, rule 6 |

@@ -21,6 +21,7 @@ sources:
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
   - "Gunnar (core developer), Simply 68080 coding guidelines, version of 2026-11-23"
   - "Gunnar (core developer), answers on the guidelines, 2026-11-24"
+  - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver)"
 ---
 
 ## Summary
@@ -74,6 +75,10 @@ the ALUs that own the data registers. Most cores run 2 pipes; 3 are planned.
 
 ### Memory per cycle (G, 2026-11-03)
 
+- The register file takes 4 to 6 writes and 8 to 12 reads per cycle, the
+  data cache only 1 read and 1 write (G, 2026-12-11). Hence: always keep
+  work variables in registers (see
+  [keep-work-variables-in-registers.md](../best-practices/keep-work-variables-in-registers.md)).
 - The data cache does one read and one write per cycle. A loop of
   `add.l #1,memcounter` + `dbra` should run about 100 million times a second
   at 100 MHz: 100 million reads and 100 million writes, here to the same
@@ -94,8 +99,11 @@ the ALUs that own the data registers. Most cores run 2 pipes; 3 are planned.
 
 ## Do / Don't
 
-- DO keep pointers in address registers and data, counters and arithmetic in
-  data registers.
+- DO keep pointers and indexes in address registers, and work variables,
+  loop counters and arithmetic in data registers (G, 2026-12-11; see
+  [pointers-and-indexes-in-address-registers.md](../best-practices/pointers-and-indexes-in-address-registers.md)).
+- DO keep work variables in registers, not in memory (G, 2026-12-11; see
+  [keep-work-variables-in-registers.md](../best-practices/keep-work-variables-in-registers.md)).
 - DO update pointers with EA instructions (`addq`, `adda`, `lea`) or with
   `(An)+`, not with the ALU.
 - DO call and jump through absolute or PC-relative targets in hot code, not

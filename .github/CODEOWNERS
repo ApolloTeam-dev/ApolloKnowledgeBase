@@ -20,8 +20,10 @@
 /core/best-practices/code-size-and-placement.md @TuKo1982
 /core/best-practices/fewer-and-shorter-instructions.md @WDrijver
 /core/best-practices/interleave-dependency-chains.md @TuKo1982
+/core/best-practices/keep-work-variables-in-registers.md @WDrijver
 /core/best-practices/memory-access-patterns.md @TuKo1982
 /core/best-practices/pack3216-for-argb32-to-rgb565.md @WDrijver
+/core/best-practices/pointers-and-indexes-in-address-registers.md @WDrijver
 /core/best-practices/predicated-bcc-over-one-instruction.md @TuKo1982
 /core/best-practices/prefer-library-calls-for-saga-chips.md @WDrijver
 /core/best-practices/simple-1-cycle-instructions-first.md @WDrijver

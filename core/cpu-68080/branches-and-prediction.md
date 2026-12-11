@@ -67,13 +67,14 @@ A `bcc.s` over **one** instruction is executed as a conditional instruction
 ## Differences from AmigaOS / AROS / 68060
 
 - Close loops with `dbra` (`dbra.l` for a 32-bit counter). Gunnar does not
-  recommend `subq.l` + `bne` (G).
+  recommend `subq.l` + `bne`: `dbra` is always the recommended loop
+  instruction (G, 2026-12-11).
 - A `bcc.s` over one instruction becoming a conditional instruction is 68080
   specific.
 
 ## Do / Don't
 
-- DON'T close loops with `subq.l #1,Dn` + `bne`; use `dbra` or `dbra.l` (G).
+- DON'T close loops with `subq.l #1,Dn` + `bne`; use `dbra` or `dbra.l` (G, 2026-12-11).
 - DO call with `bsr` or `jsr $abs`/`jsr d16(pc)` where you can; a calculated
   `jmp`/`jsr` costs over 4 cycles (G).
 - DON'T change the return address on the stack before `rts` (G).

@@ -181,7 +181,11 @@ workaround in the knowledge base.
 - Apply the relevant best practices and avoid all relevant pitfalls of each
   pillar. For 68080 code that includes the coding guidelines
   (`core/cpu-68080/coding-guidelines.md`), for example the loop form of rule
-  4 (counter in a data register, `bra.s` to a `dbra`/`dbra.l` at the end).
+  4 (counter in a data register, `bra.s` to a `dbra`/`dbra.l` at the end),
+  and the core developer's answers of 2026-12-11: pointers and indexes in
+  address registers, work variables in data registers and never in memory
+  (`core/best-practices/pointers-and-indexes-in-address-registers.md`,
+  `core/best-practices/keep-work-variables-in-registers.md`).
 - Check the code against them before you run it on a V4 or share it, not
   after someone asks. If a rule cannot be followed (the point of a
   reproducer is a plain 68000 form, say), state it in the code and when
