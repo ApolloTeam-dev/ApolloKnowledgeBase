@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12895, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-05"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12895, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-11"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---

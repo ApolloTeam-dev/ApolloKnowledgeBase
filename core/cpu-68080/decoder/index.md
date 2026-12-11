@@ -11,7 +11,7 @@ applies_to:
   os: [any]
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12895, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-05"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12895, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-11"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -52,9 +52,9 @@ Every opcode form that development Core 12895 decodes, from the core developer's
 
 ### Counts
 
-- Integer forms: 303; AMMX: 66; 3DNOW: 12; FPU: 72.
-- Planned, not yet implemented (16): CLR32, MOVZ2.B, MOVZ2.W, MOVE8.bm (AMMX), MOVE8.wm (AMMX), MOVE32.bm (AMMX), MOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, MOVE8 (AMMX), MOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S).
-- Forms that can issue in the second (and third) pipe: 129, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
+- Integer forms: 305; AMMX: 66; 3DNOW: 12; FPU: 72.
+- Planned, not yet implemented (15): CLR32, MOVZ2.B, MOVZ2.W, MOVE8.bm (AMMX), MOVE8.wm (AMMX), MOVE32.bm (AMMX), MOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, MOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S).
+- Forms that can issue in the second (and third) pipe: 130, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
 
 ## Differences from AmigaOS / AROS / 68060
 
