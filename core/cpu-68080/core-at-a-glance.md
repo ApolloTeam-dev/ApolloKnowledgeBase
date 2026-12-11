@@ -19,6 +19,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 1"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
   - "Gunnar (core developer), memory controller width, 2026-11-04"
+  - "Gunnar (core developer), 68080 programming model: A0-A15, D0-D31, FP0-FP31, V0-V31 (128-bit AMMX), relayed by WDrijver, 2026-12-11"
 ---
 
 ## Summary
@@ -30,6 +31,7 @@ from the PRM, the core developer's statement wins.
 
 | Item | Value |
 |---|---|
+| Registers | 16 address registers A0-A15 (32-bit), 32 data registers D0-D31 (32-bit), 32 FPU registers FP0-FP31 (64-bit), 32 AMMX vector registers V0-V31 (128-bit) (G, 2026-12-11). Names of A8-A15 and D8-D31 in assembler: [bank-prefix.md](bank-prefix.md) |
 | Clock (V4) | 14 x 7.09379 MHz = 99.31 MHz. The PAL colour clock of 3546895 Hz drives the Paula/ARNE periods |
 | Pipeline | The PRM summarizes it in 7 steps (I-fetch, decode, register fetch, EA, D-cache, ALU, write back). The real depth is 15 stages, see [pipeline-15-stages.md](pipeline-15-stages.md) |
 | Pipes | PRM: 3 (Anton, Bruno, Cesar). A third pipe comes in a future core (G) |
