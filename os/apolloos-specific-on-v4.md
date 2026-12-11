@@ -10,6 +10,7 @@ applies_to:
   os: [apolloos-r10]
 related:
   - os/apolloos-and-amigaos-on-v4.md
+  - os/commands/apollo-v4-cli-tools.md
   - os/pitfalls/aros-exec-differs-for-amigaos-modules.md
 sources:
   - "ApolloOS-Port R8 (D20), commits daf5bad, c29d71a, 0747763, 15a0ea4; V4 test 2026-11-24"
@@ -67,7 +68,10 @@ fat95 through FileSystem.resource.
 
 ### Commands
 
-No content yet.
+ApolloFlash (flash a Core or a ROM), ApolloMap (soft-kick a ROM) and
+ApolloControl (read and set V4 settings) are in `C:`; R10's Startup-Sequence
+runs `ApolloControl ID=2`. See
+[commands/apollo-v4-cli-tools.md](commands/apollo-v4-cli-tools.md).
 
 ### Datatypes
 
