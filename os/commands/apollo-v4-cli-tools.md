@@ -11,7 +11,7 @@ applies_to:
   core: "any"
   os: [any]
   board: [v4-standalone, v4-unicorn, v4-icedrake, v4-manticore, v4-firebird]
-last_verified: 2026-12-11
+last_verified: 2026-12-12
 tags: [apolloflash, apollomap, apollocontrol, flash, core, jic, rom, softkick, settings]
 related:
   - os/apolloos-specific-on-v4.md
@@ -21,6 +21,7 @@ sources:
   - "ApolloSoftware README, section Cores and ROM (github.com/ApolloTeam-dev/ApolloSoftware), 2026-12-11"
   - "ApolloFlash 2.31, ApolloMap 2.31 and ApolloControl 2.23: their templates and ApolloControl's HELP, read on an Apollo V4 Unicorn, Core 12895, 2026-12-11"
   - "ApolloFlash 2.31 flashing Core 12899 (UNICORN_12899_x14_18.jic) on an Apollo V4 Unicorn running Core 12895, 2026-12-11 (ApolloOS-R10-Dev ROADMAP, section Core 12899 on DEV)"
+  - "ApolloFlash 2.31 flashing Core 12900 (UNICORN_12900_x14_16.jic) on an Apollo V4 Unicorn running Core 12899, YES answered from a file by input redirection, 2026-12-12"
   - "ApolloOS R10 S/Startup-Sequence and ReadMe (ApolloOS-R10-Dev release/), 2026-12-11"
 ---
 
@@ -63,6 +64,18 @@ Flashing a core, as measured with version 2.31 (Core 12895 to Core 12899):
    `CORE flashing done. You need to Power-off - Wait 10 seconds - Power on`.
 4. The new core runs after that power cycle, not after a reset:
    `ApolloControl CORE` then shows the new number.
+
+ApolloFlash reads the `YES` from standard input, so a flash can run
+without anyone at the keyboard (from a script or a remote shell): put a
+file holding `YES` and a newline next to the image and redirect it, e.g.
+`C:ApolloFlash RAM:UNICORN_12900_x14_16.jic <RAM:yes.txt`. Measured with
+2.31 for a core (Core 12899 to 12900) and for a ROM only; the output is the
+same as typed by hand. The redirected `YES` also answers the disclaimer
+without a look at the board line, so check the file is meant for the board
+before you start (name, size), read `.JIC CORE for:` and the layout codes
+in the output afterwards, check that it ends with `flashing done`, then
+power-cycle.
+Copy the image to `RAM:` first and compare its checksum with the source.
 
 `EXTROM/K` and `FORCE/S` are not covered here.
 
