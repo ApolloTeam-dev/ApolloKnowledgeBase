@@ -54,14 +54,15 @@ correctness and speed test on a V4.
         bra.s   .go
 .loop:  move16  (a0)+,(a1)+     ; 68040 form $F620 $9000, no alignment needed
 .go:    dbra.l  d1,.loop        ; 32-bit counter in a data register
-        move16c d0,(a0),(a1)    ; the rest: d0 mod 16 bytes, no AND needed
+        dc.w    $04D0,$0411     ; move16c d0,(a0),(a1): the rest, d0 mod 16 bytes
         rts
 ```
 
   The current routine is 78 bytes as gas assembles it (68 with every branch
   `.s`): a byte, word and long step to align the destination to 8, a
   `subq.l`/`bne` MOVE16 loop and a byte loop for up to 15 bytes.
-- vasm has no MOVE16C mnemonic: `move16c d0,(a0),(a1)` is `$04D0 $0411`
+
+- vasm has no MOVE16C mnemonic, so the example writes its words: `move16c d0,(a0),(a1)` is `$04D0 $0411`
   (first word `0000010011` + source EA, extension word Dn in bits 15-12,
   bit 10 set, destination EA in bits 5-0).
 
