@@ -55,7 +55,10 @@ only starts on the second pass over the code.
   [prm/instruction-fusing.md](prm/instruction-fusing.md)).
 - Together they fit in one group of at most 16 bytes (some I-cache variants:
   18) (G, 2026-11-03). See [execution-units.md](execution-units.md).
-- Together they need at most one data-cache access.
+- Together they need at most one data-cache access. Registers have no such
+  limit (4–6 writes and 8–12 reads per cycle, G, 2026-12-11): keep work
+  variables in registers, see
+  [keep-work-variables-in-registers.md](../best-practices/keep-work-variables-in-registers.md).
 - `nop` is a pipeline barrier.
 
 ### Learning
