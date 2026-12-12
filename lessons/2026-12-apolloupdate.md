@@ -16,20 +16,24 @@ sources:
 ---
 
 ## Project
+
 ApolloUpdate: the MUI client that installs and updates software, cores and
 ROMs from the ApolloSoftware libraries, on ApolloOS, AmigaOS 3.1-3.2.x and
 OtherOS. Releases 0.101 to 0.126, November to December 2026.
 
 ## What went well
+
 - One `make release` routine (version bump, build, tests, both commits,
   workflow and web check) took releases 0.107 to 0.126 out.
 - The plain-C parts (repo, table, startup-script merge) are host-tested
   against the live trees (`make hosttest`).
 
 ## What went wrong
+
 - Small AmigaOS API conventions, each found only on a real machine (below).
 
 ## What the AI got wrong
+
 - Expected amiga.lib `sprintf` to return the number of characters, as in
   ISO C. It returns no count.
 - Expected `MUI_Request` button numbers to run 0, 1, 2 from the left. They
@@ -41,6 +45,7 @@ OtherOS. Releases 0.101 to 0.126, November to December 2026.
   volume is missing.
 
 ## Evidence
+
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | amiga.lib `sprintf` returns no count; print with `%ld` and `(LONG)` casts | (SRC) ApolloUpdate AGENTS.md, 0.126 | any | found while building on V4 |
@@ -49,6 +54,7 @@ OtherOS. Releases 0.101 to 0.126, November to December 2026.
 | `pr_WindowPtr = -1` around a `Lock` that may fail keeps it quiet | (SRC) ApolloUpdate AGENTS.md | any | V4 hand test |
 
 ## Candidates for distillation
+
 - `os/pitfalls/`: one page each for the `MUI_Request` button numbering and
   the missing ENV:/T: without a Startup-Sequence.
 - `toolchain/pitfalls/`: amiga.lib `sprintf` returns no count.
