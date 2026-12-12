@@ -59,8 +59,8 @@ fit more instructions in a group and in the I-cache.
 
    `(An)+` is shorter, and the EA unit updates the pointer for free.
 
-See [prm/integer/moviw.md](../cpu-68080/prm/integer/moviw.md) (don't use its
-LineA encoding), [prm/integer/addiw.md](../cpu-68080/prm/integer/addiw.md)
+See [prm/integer/moviw.md](../cpu-68080/prm/integer/moviw.md) (from core
+12870), [prm/integer/addiw.md](../cpu-68080/prm/integer/addiw.md)
 and [prm/integer/cmpiw.md](../cpu-68080/prm/integer/cmpiw.md).
 
 ## Evidence

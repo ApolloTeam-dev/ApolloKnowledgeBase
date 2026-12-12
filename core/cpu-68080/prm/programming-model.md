@@ -2,7 +2,7 @@
 title: "68080 user programming model"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -15,7 +15,7 @@ related:
   - core/cpu-68080/prm/b-registers.md
   - core/cpu-68080/prm/apollo-bit.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -40,6 +40,14 @@ The original draws the user programming model as register boxes, with the captio
 | E0–E23 general purpose registers for integer and float | 24 | 64 bits (three columns: E0–E7, E8–E15, E16–E23) | none (new) |
 
 The document owner adds (2026-11-03): the PC is 32 bits wide. CC is the 8-bit condition-code part of the 16-bit SR; SR itself is not part of the user programming model.
+
+### Under the drawing
+
+- A new internal core state. (V4 only, 2027)
+- Registers become 128bit in stead of 64bit.
+- Data and Float have now an expansion with general purpose E0..E23 for both.
+- Data and Float get dedicated separate units. Renamed to D8..31 & FP8..31.
+- Address follows that by now having A0..15 in stead of A0..7 + B0..7.
 
 ## Differences from AmigaOS / AROS / 68060
 

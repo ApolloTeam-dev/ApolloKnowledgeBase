@@ -2,7 +2,7 @@
 title: "MOVE16: Move 16-byte block"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, move16]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -27,44 +27,35 @@ generated_from: sources/official/AC68080PRM.odt
 
 | Field | Value |
 |---|---|
-| Operation | `memory: source → destination` |
-| Syntax | `MOVE16 (Ax)+,(Ay)+`<br>`MOVE16 (An)+,abs.l`<br>`MOVE16 (An),abs.l`<br>`MOVE16 abs.l,(An)+`<br>`MOVE16 abs.l,(An)` |
-| Description | Moves 16 bytes memory to the destination. The absolute is always a long extension word. |
+| Operation | `source → destination` |
+| Syntax | `MOVE16 <nea>,<nea>` |
+| Description | Move 16 bytes. |
 | Condition codes | not affected |
 
 ### Encoding
 
-first:
-
 | Word | Bits | Content |
 |---|---|---|
-| 1 | 15–3 | `1111011000100` |
-| 1 | 2–0 | Register Ax |
-| 2 | 15 | `1` |
-| 2 | 14–12 | Register Ay |
-| 2 | 11–0 | `000000000000` |
+| 1 | 15–6 | `0000111011` |
+| 1 | 5–3 | aMode |
+| 1 | 2–0 | aRegister |
+| 2 | 15–10 | `010101` |
+| 2 | 9–8 | A |
+| 2 | 7–6 | B |
+| 2 | 5–3 | bMode |
+| 2 | 2–0 | bRegister |
 
-Others:
-
-| Word | Bits | Content |
-|---|---|---|
-| 1 | 15–5 | `11110110000` |
-| 1 | 4 | m |
-| 1 | 3 | d |
-| 1 | 2–0 | Register |
-
-- mode m=0: (An)+ else (An)
-- direction d=0: register → absolute else absolute → register
+- This is “move &lt;nea&gt;,&lt;nea&gt;” with size = 5
+- Dn not allowed as source or destination.
+- The move16 introduced on the 040 is also present. It no longer has any alignment restriction.
 
 ### Notes
 
-- Move16 is seen as line-F coprocessor with id=3, like touch.
-- Introduced on the 68040 with a 16 byte alignment restriction,
-- move16 does NOT have to be aligned on the 68080.
+- A octa-word move. From core 12898. Not on V2.
 
 ## Differences from AmigaOS / AROS / 68060
 
-- The 68000–68060 have MOVE16. This page covers only the 68080 addition: no 16-byte alignment restriction. For the classic forms, the Motorola manual applies.
+- The 68000–68060 have MOVE16. This page covers only the 68080 addition: the general MOVE16 <nea>,<nea> form (MOVE with size 5), and no 16-byte alignment restriction. For the classic forms, the Motorola manual applies.
 - On the 68040, MOVE16 needs 16-byte aligned addresses. The 68080 has no alignment restriction.
 
 ## Do / Don't

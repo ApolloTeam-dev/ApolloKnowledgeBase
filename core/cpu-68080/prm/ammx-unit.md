@@ -2,7 +2,7 @@
 title: "68080 AMMX unit"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/ammx/ammx-format.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -32,7 +32,7 @@ AMMX is the 68080's 64-bit SIMD unit: a line-F coprocessor with id 7, 3-operand,
 - Ammx instructions are normally 3 operand, unlike the 2 operand 68k.
 - It can use all the address registers, A0..7 & B0..7.
 - Ammx does not change the condition-codes at all. Pcmp sets the condition in the destination register. Bsel can be used to make conditional changes with that.
-- See page 56 of the original ([ammx/pcmpccb.md](ammx/pcmpccb.md)) for this example with register values.
+- See page 64 of the original ([ammx/pcmpccb.md](ammx/pcmpccb.md)) for this example with register values.
 
 ```asm
     pcmpgtb	d0,d1,d2	; d2 = (d1>d0)
@@ -40,7 +40,7 @@ AMMX is the 68080's 64-bit SIMD unit: a line-F coprocessor with id 7, 3-operand,
 ```
 
 - or storeilm d1,d2,(a0) ; if (d1&lt;=d0) then write d1
-- Ammx format: page 42 of the original ([ammx/ammx-format.md](ammx/ammx-format.md))
+- Ammx format: page 50 of the original ([ammx/ammx-format.md](ammx/ammx-format.md))
 
 ### Vector handling by type
 

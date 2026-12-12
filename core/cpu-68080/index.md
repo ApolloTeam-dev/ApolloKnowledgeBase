@@ -34,7 +34,8 @@ converted in [prm/](prm/index.md).
 | AMMX instruction throughput measured on Core 12893: every kind at the same rate, dependent chains included | [ammx-throughput.md](ammx-throughput.md) |
 | AMMX behaviour measured on Core 12893: STOREC above 8, VPERM with E registers, Dn upper halves, E registers across task switches | [ammx-measured-behaviour.md](ammx-measured-behaviour.md) |
 | Floating point unit | [prm/fpu-unit.md](prm/fpu-unit.md) |
-| Apollo bit (SR bit 11), LineA instructions | [prm/apollo-bit.md](prm/apollo-bit.md) |
+| Apollo bit (SR bit 11) | [prm/apollo-bit.md](prm/apollo-bit.md) |
+| Condition codes; address modes `<ea>`, `<nea>`, `<vea>` | [prm/condition-codes.md](prm/condition-codes.md), [prm/address-modes.md](prm/address-modes.md) |
 | Superscalar pipes, fusing, pipeline | [prm/superscalar.md](prm/superscalar.md), [prm/instruction-fusing.md](prm/instruction-fusing.md), [prm/pipeline.md](prm/pipeline.md) |
 | Cycle counts, benchmark, optimizing | [prm/instruction-timing.md](prm/instruction-timing.md), [prm/instruction-efficiency.md](prm/instruction-efficiency.md), [prm/optimizing.md](prm/optimizing.md) |
 | Caches, bus, trace | [prm/specs.md](prm/specs.md), [prm/trace.md](prm/trace.md) |

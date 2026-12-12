@@ -2,7 +2,7 @@
 title: "STOREM3: Store gfx-masked register into memory"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/ammx/ammx-format.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -51,7 +51,7 @@ generated_from: sources/official/AC68080PRM.odt
 - mask\_mode: writing is done when:
 - 0 - Long: 2x 32bit color when msb=1
 - 1 - Byte: 8x 8bit color-index when &lt;&gt;0
-- 2 - word: 4x Sixteen bit color when color&lt;&gt;$f81f ( = max red & blue = purple)
+- 2 - word: 4x Sixteen bit color when color&lt;&gt;$F81F ( = max red & blue = purple)
 - 3 - Word: 4x 15bit color when msb=0
 - Not allowed &lt;vea&gt; : #imm
 - No masking is done when destination is a register.

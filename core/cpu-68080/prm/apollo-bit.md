@@ -2,19 +2,19 @@
 title: "68080 Apollo bit (SR bit 11)"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
 applies_to:
   core: "any"
   os: [any]
-tags: [68080, sr, linea, multitasking]
+tags: [68080, sr, multitasking]
 related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/integer/move-sr.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -22,17 +22,13 @@ generated_from: sources/official/AC68080PRM.odt
 
 ## Summary
 
-SR bit 11, the Apollo bit, keeps E registers intact across task switches on a ROM-patched AmigaOS and enables the LineA instructions. User mode may set and clear it.
+SR bit 11, the Apollo bit, keeps E registers intact across task switches on a ROM-patched AmigaOS. User mode may set and clear it.
 
 ## Details
 
-- Multitask & additional line-a instructions.
 - ApolloOS always saves the new registers on task switching.
 - A program that sets SR bit 11 keeps e-registers intact when switching task on an rom patched OS like amiga or coffin. The 080 allows it to be set in user-mode.
 - Other bits will of course give a privilege exception as expected.
-- LineA-instructions become valid when the apollo-bit in SR is set.
-- LineA $a000..$a00f will not be used to be atari-os compatible.
-- “LineA” instructions are: clr.q , mov3q , moviw.l , mov(s/z)
 - Ori #$800,sr sets the apollo-bit.
 - Andi #$f7ff,sr clears the apollo-bit.
 - The apollo-bit affects only the program that sets it. Setting it and expecting another program to behave if the apollo-bit is set does not work.

@@ -2,7 +2,7 @@
 title: "68080 optimizing tips"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -15,7 +15,7 @@ related:
   - core/cpu-68080/prm/integer/movec.md
   - core/cpu-68080/prm/integer/touch.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -58,7 +58,13 @@ skip
    Both are executed in 1 cycle.
 ```
 
-- Do not unroll loops. Stay in cache.
+- The CPU can do several writes to register each cycle (4-6 max)
+- And it can do MANY reads from register each cycle (8-12)
+- while it can only do 1 READ from Dcache and 1 Write.
+- Cache miss (memory read) takes about 12 cycles extra.
+- Do not unroll loops. Stay in cache. Integer calculations that takes less than 12 instructions/cycles most likely will be faster than lookup in (big) tables.
+- Use Address-register as pointer. Prefer Address-register for INDEX as it is earlier in the pipeline (avoiding waits) than Data-register.
+- Register use is the fastest, immediate in instruction is fast too. Avoid stack (memory) if registers can be used.
 
 ## Differences from AmigaOS / AROS / 68060
 

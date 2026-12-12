@@ -2,7 +2,7 @@
 title: "STOREC: Store Counted bytes from register into memory"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/ammx/ammx-format.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -31,7 +31,7 @@ generated_from: sources/official/AC68080PRM.odt
 | Operation | `b → <vea> with a maximum of count bytes` |
 | Syntax | `STOREC b,count,<vea>` |
 | Short | Store at most "count" bytes from b into destination |
-| Description | It stores between 0 and 8 bytes of b depending on the count value. |
+| Description | It stores between 0 and 8 bytes of b depending on the count value. In (An)+ & -(An) mode An change by 8, count value does not matter. |
 | Condition codes | not affected |
 
 ### Encoding

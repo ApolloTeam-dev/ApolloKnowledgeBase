@@ -2,7 +2,7 @@
 title: "MOVE: Move"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, move]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -27,10 +27,10 @@ generated_from: sources/official/AC68080PRM.odt
 
 | Field | Value |
 |---|---|
-| Operation | `Bn → <ea>` |
-| Syntax | `MOVE Bn,<ea>`<br>`MOVEA <ea>,Bn` (next page in the original) |
-| Description | Move B-address register into destination. |
-| Condition codes | see table |
+| Operation | `source → destination` |
+| Syntax | `MOVE <nea>,<nea>`<br>`MOVE Bn,<ea>`<br>`MOVEA <ea>,Bn` (next page in the original) |
+| Description | Move source to destination. |
+| Condition codes | \* |
 
 ### Condition codes
 
@@ -39,6 +39,27 @@ generated_from: sources/official/AC68080PRM.odt
 | – | * | * | 0 | 0 |
 
 ### Encoding
+
+| Word | Bits | Content |
+|---|---|---|
+| 1 | 15–6 | `0000111011` |
+| 1 | 5–3 | aMode |
+| 1 | 2–0 | aRegister |
+| 2 | 15 | `0` |
+| 2 | 14–12 | Size |
+| 2 | 11–10 | `01` |
+| 2 | 9–8 | A |
+| 2 | 7–6 | B |
+| 2 | 5–3 | bMode |
+| 2 | 2–0 | bRegister |
+
+- S=Size 0=byte, 1=word, 3= long. 2=tripple(3) 4=move8, 5=move16, 6=move32
+- \*move8/16/32 do not affected condition codes.
+- A & B= 2bit nea extension so all 32 data-registers can be used.
+- Not validated as correct working.
+- From core 12898. Not on V2.
+
+MOVE Bn,&lt;ea&gt;:
 
 | Word | Bits | Content |
 |---|---|---|
@@ -51,22 +72,11 @@ generated_from: sources/official/AC68080PRM.odt
 - Size is long. Can be banked so &lt;ea&gt; includes En.
 - &lt;ea&gt; does not allow An (or Bn)
 
-### Example
-
-```asm
-    move.l    b0,d1
-```
-
-```text
-bn b0: .. .. .. .. 00 12 34 56
-Result:
-ea d1: .. .. .. .. 00 12 34 56
-```
-
 ## Differences from AmigaOS / AROS / 68060
 
-- The 68000–68060 have MOVE. This page covers only the 68080 addition: MOVE with a B address register as source. For the classic forms, the Motorola manual applies.
+- The 68000–68060 have MOVE. This page covers only the 68080 addition: MOVE <nea>,<nea> with register extension bits, the new sizes triple, move8, move16 and move32, and MOVE with a B address register as source. For the classic forms, the Motorola manual applies.
 
 ## Do / Don't
 
-- DON'T use An or Bn as the destination `<ea>`.
+- DON'T use An or Bn as the destination `<ea>` of MOVE.L Bn,`<ea>`.
+- DON'T rely on MOVE `<nea>`,`<nea>` with extension bits yet: the manual says it is not validated as working correctly. From core 12898, not on V2.

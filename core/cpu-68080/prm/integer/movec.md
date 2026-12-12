@@ -2,7 +2,7 @@
 title: "MOVEC: Move Control register"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, movec]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -45,11 +45,10 @@ generated_from: sources/official/AC68080PRM.odt
 
 - a=1: address register else data register
 - direction d=0: Rc to Rn else Rn to Rc
+- \*Event counters increase by one when that event happens.
 - Greyed out are not present in recent cores.
 
 ### Control registers
-
-Event counters increase by one when that event happens.
 
 | Rc | Name | Meaning | Marked * in the original | Grayed out in the original |
 |---|---|---|---|---|
@@ -61,6 +60,8 @@ Event counters increase by one when that event happens.
 | $80D | BPW | Branches Predicted Wrong | yes | yes |
 | $80E | DCH | Data Cache Hits | yes | yes |
 | $80F | DCM | Data Cache Miss | yes | yes |
+| $81C | ACC0 | Accumulator for MAC instruction (register is cleared after reading !) | no | no |
+| $81D | ACC1 | Accumulator for MAC instruction (register is cleared after reading !) | no | no |
 | $00A | STR | STalls Register | yes | yes |
 | $00B | STC | STalls Cache | yes | yes |
 | $00C | IEP3 | Instructions Executed Pipe 3 (was STH STalls Hazard ) | yes | partly |

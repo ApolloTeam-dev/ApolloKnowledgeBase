@@ -2,7 +2,7 @@
 title: "68080 instruction fusing"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/superscalar.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -52,7 +52,7 @@ The 68080 fuses certain pairs (and one triple) of instructions into a single 64-
 | `move.l (ea),dn` | `extb.l dn` | & swap |
 | `move.w (ea),dn` | `ext.l dn` | movs.w (ea),dn |
 | `ext.w dn` | `ext.l dn` | extb.l |
-| `subq.l #1,dn` | `bne.s/s+/w` | almost dbra |
+| `subq.l #1,dn` | `bne.s/s+` | almost dbra (using dbra is preferred ) |
 | `fmove.x fpn,fpm` | `fmul.x fpx,fpm` | fmul fpn,fpx,fpm |
 | `fmove.x fpn,fpm` | `fadd.x fpx,fpm` | fadd fpn,fpx,fpm |
 

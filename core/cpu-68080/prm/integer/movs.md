@@ -2,7 +2,7 @@
 title: "MOVS: Move with Sign extend"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, movs]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -27,9 +27,9 @@ generated_from: sources/official/AC68080PRM.odt
 
 | Field | Value |
 |---|---|
-| Operation | `<ea> → Dn.L` (LineA instruction) |
-| Syntax | `MOVS.B <ea>,Dn`<br>`MOVS.W <ea>,Dn` |
-| Description | Move the source operand to data register and sign extend to long. |
+| Operation | `<nea> → Dn.L` |
+| Syntax | `MOVS.B <nea>,Dn`<br>`MOVS.B Dn,<nea>`<br>`MOVS.W <nea>,Dn`<br>`MOVS.W Dn,<nea>` |
+| Description | Move the source operand, sign extend to long, to destination. Signed move to long destination. |
 | Condition codes | see table |
 
 ### Condition codes
@@ -42,14 +42,23 @@ generated_from: sources/official/AC68080PRM.odt
 
 | Word | Bits | Content |
 |---|---|---|
-| 1 | 15–12 | `1010` |
-| 1 | 11–9 | Dn |
-| 1 | 8–7 | `10` |
-| 1 | 6 | S |
+| 1 | 15–8 | `00001110` |
+| 1 | 7–6 | Size |
 | 1 | 5–3 | Mode |
 | 1 | 2–0 | Register |
+| 2 | 15 | `0` |
+| 2 | 14–12 | b |
+| 2 | 11 | d |
+| 2 | 10 | `0` |
+| 2 | 9–8 | A |
+| 2 | 7–6 | B |
+| 2 | 5–0 | `010100` |
 
-- S=Size 0=byte else word.
+- Size 0=byte , 1=word.
+- b=data-register.
+- direction d=0: &lt;nea&gt;,b else b,&lt;nea&gt;
+- A=2bit extension for nea (mode&register)
+- B=2bit extension for b
 
 ### Example
 
@@ -65,8 +74,9 @@ dn d1: .. .. .. .. FF FF FF C4
 
 ### Notes
 
-- This is a LineA instruction, set apollo-bit in SR to become active. (ori #$800,sr)
-- Do not use, only available on cores 10280 to 10904
+- direction d=0 is available from core 12860
+- A & B are available from core 12898.
+- Was previous a LineA instruction, only available on cores 10280 to 10904.
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -74,5 +84,4 @@ dn d1: .. .. .. .. FF FF FF C4
 
 ## Do / Don't
 
-- DON'T use MOVS: the manual says it is only available on cores 10280 to 10904.
-- DO set the Apollo bit (SR bit 11, `ori #$800,sr`) before any LineA instruction.
+- DO check the core: direction d=0 from core 12860, the A and B extension bits from core 12898. The LineA encoding (cores 10280 to 10904) is gone.

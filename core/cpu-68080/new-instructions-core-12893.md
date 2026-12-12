@@ -260,8 +260,9 @@ C:Peep080 with tools/wb080/move2flags.py, ApolloClrMeasure) and update it.
   address): the same as two MOVEs in address order, also for loads into an
   address register, but not for `Ra:Rb,-(An)` (two pushes leave the flags
   of Ra).
-- The PRM has MOVS/MOVZ only as LineA instructions with a load form. The
-  Core 12883 sheet encoding works on Core 12893 and has a store form, which
+- The PRM (update dec 2026) documents MOVS/MOVZ in the Core 12883 sheet
+  encoding, with a store form (direction bit d) from core 12860; its LineA
+  form is gone. That encoding works on Core 12893, and the store form
   writes a long.
 - The 68040/060 MOVE16 has only `(Ax)+,(Ay)+` and absolute forms; the AMMX
   MOVE16 at `$0EC0` takes two effective addresses.

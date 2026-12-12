@@ -2,7 +2,7 @@
 title: "FSQRT: Floating point Square Root"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/fpu/fpu-format.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -29,8 +29,8 @@ generated_from: sources/official/AC68080PRM.odt
 | Field | Value |
 |---|---|
 | Operation | `√<vea> → d` |
-| Syntax | `FSQRT.s <vea>,FPb,FPd`<br>`FSQRT FPn,FPb,FPd` |
-| Description | Convert source to float if needed. Calculated square root. Stores result in float register d. Fpb is ignored. Vea size is long , Single or double. |
+| Syntax | `FSQRT.s <vea>,FPd`<br>`FSQRT FPn,FPd` |
+| Description | Convert source to float if needed. Calculated square root. Stores result in float register d. Vea size is long , Single or double. |
 | FP condition codes | see table |
 
 ### FP condition codes
@@ -45,15 +45,15 @@ generated_from: sources/official/AC68080PRM.odt
 |---|---|---|
 | 1 | 15–9 | `1111110` |
 | 1 | 8 | A |
-| 1 | 7 | B |
+| 1 | 7 | `0` |
 | 1 | 6 | D |
 | 1 | 5–3 | Mode |
 | 1 | 2–0 | Register |
-| 2 | 15–12 | - |
+| 2 | 15–12 | `0000` |
 | 2 | 11–8 | d |
 | 2 | 7 | R |
 | 2 | 6–5 | Size |
-| 2 | 4–0 | `01101` |
+| 2 | 4–0 | `01111` |
 
 - R = 0 then vea , R = 1 then Mode&Register = 5bit float register.
 - Size 0=long 1=single 2=double 3=reserved.
