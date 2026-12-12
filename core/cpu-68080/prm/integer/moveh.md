@@ -2,7 +2,7 @@
 title: "MOVEH: Move High-word "
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, moveh]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -28,7 +28,7 @@ generated_from: sources/official/AC68080PRM.odt
 | Field | Value |
 |---|---|
 | Operation | `source → destination` |
-| Syntax | `MOVEH Dn,<ea>` |
+| Syntax | `MOVEH Dn,<nea>`<br>`MOVEH <nea>,Dn` |
 | Short | Move high-word of a register. |
 | Description | Move bits 31 to 16 of a register from or to memory. Size is word. |
 | Condition codes | see table |
@@ -47,13 +47,16 @@ generated_from: sources/official/AC68080PRM.odt
 | 1 | 7–6 | Size |
 | 1 | 5–3 | Mode |
 | 1 | 2–0 | Register |
-| 2 | 15–12 | B |
+| 2 | 15–12 | b |
 | 2 | 11 | d |
-| 2 | 10–0 | `00000010011` |
+| 2 | 10 | `0` |
+| 2 | 9–8 | A |
+| 2 | 7–6 | B |
+| 2 | 5–0 | `010011` |
 
-- Size = word = 1
+- Size 1=word
 - B=data or address-register.
-- direction d=1: data to &lt;ea&gt;
+- direction d=1: data to &lt;nea&gt; else &lt;nea&gt; to data
 
 ### Example
 
@@ -72,10 +75,16 @@ Result:
 12 34 .. .. .. .. .. ..
 ```
 
+### Notes
+
+- direction d=0 is available from core 12860
+- A & B are available from core 12898.
+- Not on V2.
+
 ## Differences from AmigaOS / AROS / 68060
 
 - The 68000–68060 have no MOVEH. It is new on the 68080.
 
 ## Do / Don't
 
-- No rules beyond the details above.
+- DO check the core: direction d=0 from core 12860, the A and B extension bits from core 12898. Not on V2.

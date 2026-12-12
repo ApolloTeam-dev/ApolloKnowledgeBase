@@ -2,7 +2,7 @@
 title: "Apollo 68080 Programmer's Reference Manual"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, prm, instructions, index]
 related:
   - core/cpu-68080/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -29,8 +29,8 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 
 - Title: 68080 Programmer's Reference Manual, "The New Instructions". Concept by Tommo. Based on the original hardcopy PRM from Motorola, but simplified.
 - Original: [`sources/official/AC68080PRM.odt`](../../../sources/official/AC68080PRM.odt). It is leading; these files are generated from it by `tools/intake/prm68080.py`.
-- Tools named in the original: assembler: VASM , vasmm68k\_mot\_os3 & ASM1 beta; debugger: Devpac's "Vamped" MonAm 3.09; docs: Developer Documentation.
-- Update: nov 2026
+- Documentation and tools links: see [specs.md](specs.md).
+- Update: dec 2026
 
 ### How to read an instruction file
 
@@ -50,7 +50,9 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | Floating point unit | [fpu-unit.md](fpu-unit.md) |
 | AMMX unit and vector types | [ammx-unit.md](ammx-unit.md) |
 | B registers | [b-registers.md](b-registers.md) |
-| Apollo bit (SR bit 11), LineA | [apollo-bit.md](apollo-bit.md) |
+| Apollo bit (SR bit 11) | [apollo-bit.md](apollo-bit.md) |
+| Condition codes | [condition-codes.md](condition-codes.md) |
+| Address modes `<ea>`, `<nea>`, `<vea>` | [address-modes.md](address-modes.md) |
 | AMMX instruction format, <vea> modes | [ammx/ammx-format.md](ammx/ammx-format.md) |
 | Apollo FPU 3-operand format | [fpu/fpu-format.md](fpu/fpu-format.md) |
 | Superscalar pipes | [superscalar.md](superscalar.md) |
@@ -60,7 +62,7 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | Instruction timing | [instruction-timing.md](instruction-timing.md) |
 | Optimizing | [optimizing.md](optimizing.md) |
 | Trace | [trace.md](trace.md) |
-| Specifications | [specs.md](specs.md) |
+| Specifications, documentation and tools links | [specs.md](specs.md) |
 
 ### Integer instructions
 
@@ -72,18 +74,23 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | Bcc | Branch Conditional | Conditional jump to label. | [integer/bcc-s-plus.md](integer/bcc-s-plus.md) |
 | BRA | Branch | Program continues at label. | [integer/bra-s-plus.md](integer/bra-s-plus.md) |
 | BSR | Branch to Sub Routine | Push PC to stack & program continues at label. | [integer/bsr-s-plus.md](integer/bsr-s-plus.md) |
-| CLR | Clear | Clears destination. | [integer/clr-q.md](integer/clr-q.md) |
+| CLR8 | Clear | Clears destination. | [integer/clr8.md](integer/clr8.md) |
 | CMP | Compare | Subtract & use only the condition. | [integer/cmp-bn.md](integer/cmp-bn.md) |
 | CMPIW | Compare Immediate Word extended Long | Subtract & use only the condition. | [integer/cmpiw.md](integer/cmpiw.md) |
 | DBcc | Test, Decrement & Branch Conditional | Test failed? then Decrement Dn & conditional jump to label. | [integer/dbcc-l.md](integer/dbcc-l.md) |
+| DIVS | Divide | Integer divide (q) & modulo (r) calculation. | [integer/divs-divu.md](integer/divs-divu.md) |
 | EXTUB | Extend Unsigned Byte/Word | Extend with zeros to long. | [integer/extub-extuw.md](integer/extub-extuw.md) |
 | LEA | Load Effective Address |  | [integer/lea-bn.md](integer/lea-bn.md) |
-| MOV3Q | Move 3-Bit Data Quick |  | [integer/mov3q.md](integer/mov3q.md) |
+| MAC | Multiply Accumulate | Digital signal processing instruction. | [integer/mac.md](integer/mac.md) |
 | MOVE | Move |  | [integer/move-bn.md](integer/move-bn.md) |
 | MOVEA | Move Address |  | [integer/movea-bn.md](integer/movea-bn.md) |
 | MOVE sr | Move from status register ( & Set/clear bit 11 ) |  | [integer/move-sr.md](integer/move-sr.md) |
-| MOVE16 | Move 16-byte block |  | [integer/move16.md](integer/move16.md) |
 | MOVE2 | Move two | Move a pair. | [integer/move2.md](integer/move2.md) |
+| MOVE8 | Move 8/16/32 byte block |  | [integer/move8-16-32.md](integer/move8-16-32.md) |
+| MOVE8BM | Move gfx-masked 8/16/32 byte block into memory |  | [integer/move8bm-wm.md](integer/move8bm-wm.md) |
+| MOVE16 | Move 16-byte block |  | [integer/move16.md](integer/move16.md) |
+| MOV16C | Move 16 count |  | [integer/move16c.md](integer/move16c.md) |
+| MOV16CBM | Move 16 count byte/word mask |  | [integer/move16cbm-wm.md](integer/move16cbm-wm.md) |
 | MOVEC | Move Control register | Control (Special Purpose) register request/set | [integer/movec.md](integer/movec.md) |
 | MOVEH | Move High-word | Move high-word of a register. | [integer/moveh.md](integer/moveh.md) |
 | MOVEX | Move convert source to destination | Endian convert and move. | [integer/movex.md](integer/movex.md) |
@@ -91,6 +98,7 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | MOVS | Move with Sign extend |  | [integer/movs.md](integer/movs.md) |
 | MOVZ | Move with Zero fill |  | [integer/movz.md](integer/movz.md) |
 | MOVZ2 | Move two with Zero fill | Move a pair & Zero extend. | [integer/movz2.md](integer/movz2.md) |
+| MULS | Divide | Integer Multiply calculation. | [integer/muls-mulu.md](integer/muls-mulu.md) |
 | PERM | Permute | Change order and place in destination. | [integer/perm.md](integer/perm.md) |
 | SUBQ | Sub Quick | Subtracts data from destination. | [integer/subq-bn.md](integer/subq-bn.md) |
 | TOUCH | Touch data | Preload data cache. | [integer/touch.md](integer/touch.md) |
@@ -150,15 +158,15 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | FMUL | Floating point Multiply |  | [fpu/fmul-3op.md](fpu/fmul-3op.md) |
 | FSUB | Floating point Subtract |  | [fpu/fsub-3op.md](fpu/fsub-3op.md) |
 | FSQRT | Floating point Square Root |  | [fpu/fsqrt-3op.md](fpu/fsqrt-3op.md) |
+| FNEG | Floating point Negate |  | [fpu/fneg-vea.md](fpu/fneg-vea.md) |
+| FABS | Floating point Absolute |  | [fpu/fabs-vea.md](fpu/fabs-vea.md) |
+| FCMP | Floating point Compare |  | [fpu/fcmp-vea.md](fpu/fcmp-vea.md) |
 
 ### Instruction lists of the original
 
-The original lists the instructions per unit with flags:
+The original lists the instructions per unit. Flag `p`: reading is not privileged on the 68080.
 
-- `la`: LineA instruction, valid only when the Apollo bit (SR bit 11) is set. The legend under the lists adds: "Do not use, only available on cores 10280 to 10904".
-- `p`: reading is not privileged on the 68080.
-
-- Integer Instructions: addiw.l, addq bn, bank, bcc.s+, bra.s+, bsr.s+, clr.q (grayed out) la, cmp bn, cmpiw.l, dbcc.l, extub/w, lea bn, mov3q (grayed out) la, move bn, movea bn, move sr p, move16, move2, movec p, moveh, movex, moviw.l, moviw.l (grayed out) la, movs (grayed out) la, movz (grayed out) la, movz2, perm, subq bn, touch
+- Integer Instructions: addiw.l, addq bn, bank, bcc.s+, bra.s+, bsr.s+, clr, cmp bn, cmpiw.l, dbcc.l, div, extub/w, lea bn, mac, move, movea bn, move sr p, move2, move8/ 16/32, move8/ 16/32 bm/wm, move16, mov16c, move16cwm, movec p, moveh, movex, moviw.l, movs, movz, movz2, mul, perm, subq bn, touch
 - Ammx Instructions: bfly, bsel, c2p, load, loadi, lsdq, minterm, pack3216, packuswb, padd, pand, pandn, pavg, pcmpccb, pcmpccw, peor pnot (grayed out), pmaxb, pmaxw, pminb, pminw, pmul, pmula, por, psub, rex, store, storec, storei, storeilm, storem, storem3, tex, trans, unpack1632, vperm
 - Floating Point Instructions: fdbcc.l, fmove fstorei (grayed out) floadi (grayed out), fmove(u)rz, fmovem, fadd, fdiv, fmul, fsub, fsqrt
 

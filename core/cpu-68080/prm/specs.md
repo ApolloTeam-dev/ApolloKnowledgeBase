@@ -2,7 +2,7 @@
 title: "68080 specifications"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/optimizing.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -22,10 +22,11 @@ generated_from: sources/official/AC68080PRM.odt
 
 ## Summary
 
-64-bit data bus, 32 KB instruction cache, 128 KB 3-ported data cache, 64-byte memory bursts, a 1024-entry branch target cache.
+64-bit data bus, 32 KB instruction cache, 128 KB 3-ported data cache, 64-byte memory bursts, a 1024-entry branch target cache; from core 13000 a 128-bit cache data bus. The page also lists the documentation and tools links.
 
 ## Details
 
+- (needs update)
 - 64bit memory Data-bus.
 - 32kb ICache , 1cycle=32byte to CPU every cycle.
 - 128kb DCache 3ported. (3 access to Dcache per cycle)
@@ -34,6 +35,21 @@ generated_from: sources/official/AC68080PRM.odt
 - 1024 entry BTC branch target cache.
 - The CPU itself detect continuous memory access and will automatically prefetch the memory.
 - 080 has selfmodify detection. This means writing to code that is in instruction-cache or is in the pipeline to be executed.
+- From core 13000
+- 128bit DCache & Icache Data-bus
+- DOCUMENTATION:
+- [Developer Documentation](<http://apollo-core.com/knwledge.php?b=5&note=38530>)
+- 080 tools:
+- Amiga-OS compatible
+- assembler [VASMm68k\_mot\_os3](<http://sun.hasenbraten.de/vasm/index.php?view=bincur>) & [ASM1 beta](<http://apollo-core.com/knwledge.php?b=4&note=41537>) &
+- Devpac’s “Vamped” GenAm
+- debugger [Devpac's "Vamped" MonAm 3.09](<http://apollo-core.com/knwledge.php?b=4&note=38608>)
+- Atari-OS compatible
+- assembler [VASMm68\_mot\_tos.ttp](<http://sun.hasenbraten.de/vasm/index.php?view=bincur>) & Devpac’s “Vamped” Gen.ttp
+- debugger -
+- [ApolloCrossDev](<https://github.com/WDrijver/ApolloCrossDev>)
+- [Devpac Amiga](<https://bedroomcoders.com/projects/devpacng-amiga/>)
+- [Devpac Atari](<https://bedroomcoders.com/projects/devpacng-atari/>)
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -42,3 +58,4 @@ generated_from: sources/official/AC68080PRM.odt
 ## Do / Don't
 
 - DO rely on the automatic prefetch for sequential memory access; use TOUCH for non-sequential access.
+- DON'T take these numbers as final: the original marks the page "needs update".

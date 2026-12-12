@@ -2,7 +2,7 @@
 title: "MOVEX: Move convert source to destination"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, movex]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -28,7 +28,7 @@ generated_from: sources/official/AC68080PRM.odt
 | Field | Value |
 |---|---|
 | Operation | `Re-ordered source → destination` |
-| Syntax | `MOVEX <ea>,b`<br>`MOVEX b,<ea>` |
+| Syntax | `MOVEX <nea>,b`<br>`MOVEX b,<nea>` |
 | Short | Endian convert and move. |
 | Description | Changes byte order from the source and places it in the destination. |
 | Condition codes | see table |
@@ -47,13 +47,18 @@ generated_from: sources/official/AC68080PRM.odt
 | 1 | 7–6 | Size |
 | 1 | 5–3 | Mode |
 | 1 | 2–0 | Register |
-| 2 | 15–12 | B |
+| 2 | 15–12 | b |
 | 2 | 11 | d |
-| 2 | 10–0 | `00000010000` |
+| 2 | 10 | `0` |
+| 2 | 9–8 | A |
+| 2 | 7–6 | B |
+| 2 | 5–0 | `010000` |
 
 - Size 1=word, 2= long
-- B=data or address-register.
-- direction d=0: &lt;ea&gt;,b else b,&lt;ea&gt;
+- b=data or address-register.
+- direction d=0: &lt;nea&gt;,b else b,&lt;nea&gt;
+- A=2bit extension for ea (mode&register)
+- B=2bit extension for b (data-register only)
 
 ### Example
 
@@ -67,10 +72,14 @@ Result:
 b a1: .. .. .. .. 33 22 11 00
 ```
 
+### Notes
+
+- A & B are available from core 12898.
+
 ## Differences from AmigaOS / AROS / 68060
 
 - The 68000–68060 have no MOVEX. It is new on the 68080.
 
 ## Do / Don't
 
-- No rules beyond the details above.
+- DO check the core: the A and B extension bits are available from core 12898.

@@ -2,7 +2,7 @@
 title: "MOVZ2: Move two with Zero fill"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, movz2]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -74,7 +74,7 @@ b d2 & d3: .. .. .. .. 00 00 01 23
 
 - movem extends signed. move2 does not extend.
 - &lt;ea&gt; must refer to memory, else unexpected result.
-- movz2 is not in V2
+- Not on V2.
 
 ## Differences from AmigaOS / AROS / 68060
 

@@ -27,7 +27,7 @@ SOURCE = "sources/official/AC68080PRM.odt"
 OUTDIR = "core/cpu-68080/prm"
 OWNER = "WDrijver"
 SOURCE_NAME = ("Apollo 68080 Programmer's Reference Manual, "
-               "AC68080PRM.odt (update nov 2026)")
+               "AC68080PRM.odt (update dec 2026)")
 
 NS = {
     "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
@@ -40,6 +40,7 @@ NS = {
 }
 O, T, TB, D, S, FO = (f"{{{NS[k]}}}" for k in
                       ("office", "text", "table", "draw", "style", "fo"))
+XLINK = "{http://www.w3.org/1999/xlink}"
 
 # Paragraph styles the converter relies on, by the hash of their
 # properties. LibreOffice renames automatic styles (P47, P59, ...) on every
@@ -150,6 +151,11 @@ class Parser:
                 runs.append(("\n", g))
             elif c.tag == D + "frame":
                 frames.append(self.frame(c))
+            elif c.tag == T + "a" and (c.get(XLINK + "href") or "") \
+                    .startswith("http"):
+                runs.append(("", g, c.get(XLINK + "href"),
+                             clean("".join(c.itertext()))))
+                self.inline(c, g, frames, runs)
             elif c.tag.startswith(D):
                 pass  # shapes without text
             else:
@@ -161,12 +167,15 @@ class Parser:
         box = f.find(D + "text-box")
         obj = f.find(D + "object")
         blocks = self.walk(box) if box is not None else []
-        href = obj.get("{http://www.w3.org/1999/xlink}href") if obj is not None else None
+        href = obj.get(XLINK + "href") if obj is not None else None
         return Frame(f.get(D + "name"), blocks, href)
 
     def para(self, p):
         runs, frames = [], []
         self.inline(p, False, frames, runs)
+        # External links: (link text, URL), kept apart from the text runs.
+        links = [(r[3], r[2]) for r in runs if len(r) == 4]
+        runs = [r for r in runs if len(r) == 2]
         text = "".join(t for t, _ in runs)
         visible = [g for t, g in runs if t.strip()]
         gray = bool(visible) and all(visible)
@@ -174,6 +183,7 @@ class Parser:
         para = Para(self.role.get(style, style), text, gray, frames,
                     any(visible))
         para.runs = runs
+        para.links = links
         return para
 
     def table(self, t):
@@ -500,6 +510,8 @@ FRONT_SECTIONS = {
     "THE 080 AMMX UNIT.": "ammx-unit",
     "B registers.": "b-registers",
     "Apollo bit.": "apollo-bit",
+    "Condition Codes.": "condition-codes",
+    "ADDRESS MODES.": "address-modes",
     "Ammx vector handling by type, source or destination match:": "vector-types",
 }
 
@@ -513,7 +525,15 @@ def segment(blocks):
     cur = front[-1][1]
     for b in blocks:
         if isinstance(b, Para):
-            head = clean(b.text)
+            # A back section title may carry a remark, e.g. "SPECS(needs
+            # update)"; it is kept in the section's text.
+            head = re.sub(r"\s*\(.*\)$", "", clean(b.text))
+            if head in BACK_SECTIONS and head != clean(b.text):
+                remark = Para(b.style, clean(b.text)[len(head):].strip(),
+                              b.gray, [])
+                remark.runs = [(remark.text, b.gray)]
+            else:
+                remark = None
             title = entry_title(b)
             if head in ("INTEGER INSTRUCTIONS", "AMMX INSTRUCTIONS",
                         "FLOATING POINT INSTRUCTIONS"):
@@ -527,7 +547,7 @@ def segment(blocks):
                 cur = front[-1][1]
             elif head.split(" ")[0] in ("SUPERSCALAR",) or head in BACK_SECTIONS:
                 key = BACK_SECTIONS[head.split(" ")[0] if head.startswith("SUPERSCALAR") else head]
-                back.append((key, []))
+                back.append((key, [remark] if remark else []))
                 cur = back[-1][1]
                 unit = None
             elif title and unit and not back:
@@ -569,6 +589,15 @@ def is_label(b, nxt):
     return isinstance(nxt, Table) and len(s) < 40 and not s.endswith(".")
 
 
+def is_name_line(b):
+    """A short line of words without a field label, tab or sentence end."""
+    if not isinstance(b, Para):
+        return False
+    s = b.text.strip()
+    return bool(re.fullmatch(r"[A-Z][A-Za-z0-9 /&-]{2,48}", s)) and \
+        not FIELD_RE.match(s) and not re.match(r"^(Note|Example)\b", s)
+
+
 def parse_page(title_para, blocks):
     page = {"gray_title": title_para.gray, "name": [], "fields": [],
             "cc": None, "cc_text": None, "body": []}
@@ -577,6 +606,12 @@ def parse_page(title_para, blocks):
     while i < len(blocks) and isinstance(blocks[i], Para) and \
             blocks[i].style == "name" and \
             not FIELD_RE.match(blocks[i].text.strip()):
+        page["name"].append(clean(blocks[i].text))
+        i += 1
+    # Pages added later may carry a copy of the name style that LibreOffice
+    # saved as a new automatic style: take a short plain line right after
+    # the heading as the name too.
+    if not page["name"] and i < len(blocks) and is_name_line(blocks[i]):
         page["name"].append(clean(blocks[i].text))
         i += 1
     state = "fields"
@@ -637,6 +672,8 @@ def split_cols(raw):
 
 
 def render_fields(page):
+    if not page["fields"] and page["cc_text"] is None:
+        return []
     out = ["| Field | Value |", "|---|---|"]
     for key, lines in page["fields"]:
         if key in ("Operation", "Syntax"):
@@ -890,18 +927,23 @@ META = {
     "Bcc": ("bcc-s-plus", "Bcc", "the .S+ short form with an odd displacement byte that doubles the short range"),
     "BRA": ("bra-s-plus", "BRA", "the .S+ short form with an odd displacement byte that doubles the short range"),
     "BSR": ("bsr-s-plus", "BSR", "the .S+ short form with an odd displacement byte that doubles the short range"),
-    "CLR": ("clr-q", "CLR", "the quad size CLR.Q (LineA encoding)"),
+    "CLR8": ("clr8", "new", None),
     "CMP": ("cmp-bn", "CMP", "CMP with a B address register as source"),
     "CMPIW": ("cmpiw", "new", None),
     "DBcc": ("dbcc-l", "DBcc", "DBcc.L with a 32-bit loop counter"),
+    "DIVS": ("divs-divu", "DIVS.L/DIVU.L", "the A and Q register extension bits in the extension word"),
     "EXTUB": ("extub-extuw", "new", None),
     "LEA": ("lea-bn", "LEA", "LEA with a B address register as destination, and LEA (Bn),An"),
-    "MOV3Q": ("mov3q", "new", None),
-    "MOVE": ("move-bn", "MOVE", "MOVE with a B address register as source"),
+    "MAC": ("mac", "new", None),
+    "MOVE": ("move-bn", "MOVE", "MOVE <nea>,<nea> with register extension bits, the new sizes triple, move8, move16 and move32, and MOVE with a B address register as source"),
     "MOVEA": ("movea-bn", "MOVEA", "MOVEA with a B address register as destination"),
     "MOVE sr": ("move-sr", "MOVE from SR", "reading SR in user mode, and setting or clearing SR bit 11 in user mode"),
-    "MOVE16": ("move16", "MOVE16", "no 16-byte alignment restriction"),
+    "MOVE16": ("move16", "MOVE16", "the general MOVE16 <nea>,<nea> form (MOVE with size 5), and no 16-byte alignment restriction"),
     "MOVE2": ("move2", "new", None),
+    "MOVE8": ("move8-16-32", "new", None),
+    "MOVE8BM": ("move8bm-wm", "new", None),
+    "MOV16C": ("move16c", "new", None),
+    "MOV16CBM": ("move16cbm-wm", "new", None),
     "MOVEC": ("movec", "MOVEC", "new control registers (event counters, PCR) that user mode may read"),
     "MOVEH": ("moveh", "new", None),
     "MOVEX": ("movex", "new", None),
@@ -909,6 +951,7 @@ META = {
     "MOVS": ("movs", "new", None),
     "MOVZ": ("movz", "new", None),
     "MOVZ2": ("movz2", "new", None),
+    "MULS": ("muls-mulu", "MULS.L/MULU.L", "the A and L register extension bits in the extension word"),
     "PERM": ("perm", "new", None),
     "SUBQ": ("subq-bn", "SUBQ", "SUBQ with a B address register as destination"),
     "TOUCH": ("touch", "new", None),
@@ -960,27 +1003,45 @@ META = {
     "FMUL": ("fmul-3op", "FMUL", "a 3-operand form (Apollo FPU, line-F id 6)"),
     "FSUB": ("fsub-3op", "FSUB", "a 3-operand form (Apollo FPU, line-F id 6)"),
     "FSQRT": ("fsqrt-3op", "FSQRT", "a 3-operand form (Apollo FPU, line-F id 6)"),
+    "FNEG": ("fneg-vea", "FNEG", "a form with a <vea> source (Apollo FPU encoding)"),
+    "FABS": ("fabs-vea", "FABS", "a form with a <vea> source (Apollo FPU encoding)"),
+    "FCMP": ("fcmp-vea", "FCMP", "a form with a <vea> source (Apollo FPU encoding)"),
 }
 
 # Rules the manual states explicitly, as DO / DON'T.
 RULES = {
-    "CLR": ["DON'T use CLR.Q: the manual says it is only available on cores 10280 to 10904.",
-            "DO set the Apollo bit (SR bit 11, `ori #$800,sr`) before any LineA instruction."],
-    "MOV3Q": ["DON'T use MOV3Q: the manual says it is only available on cores 10280 to 10904.",
-              "DO set the Apollo bit (SR bit 11, `ori #$800,sr`) before any LineA instruction."],
-    "MOVS": ["DON'T use MOVS: the manual says it is only available on cores 10280 to 10904.",
-             "DO set the Apollo bit (SR bit 11, `ori #$800,sr`) before any LineA instruction."],
-    "MOVZ": ["DON'T use MOVZ: the manual says it is only available on cores 10280 to 10904.",
-             "DO set the Apollo bit (SR bit 11, `ori #$800,sr`) before any LineA instruction."],
-    "MOVIW": ["DON'T use the LineA encoding of MOVIW.L: the manual says it is only available on cores 10280 to 10904. The other encoding has no such note."],
+    "CLR8": ["DON'T use a data register as destination: the manual says CLR8/16/32 is not validated as working correctly (\"do not use Dn\").",
+             "DO check the core: CLR8/16/32 is available from core 12898, not on V2."],
+    "DIVS": ["DO check the core for the A and Q extension bits: from core 12898, not on V2. With bits 9 to 3 of the second word zero, it is the 68020 instruction."],
+    "MULS": ["DO check the core for the A and L extension bits: from core 12898, not on V2. With bits 9 to 3 of the second word zero, it is the 68020 instruction."],
+    "MAC": ["DO check the core: MAC is available from core 12898, not on V2.",
+            "DO read an accumulator with MOVEC (ACC0 $81C, ACC1 $81D); reading clears it."],
+    "MOVE8": ["DON'T use a data register as source or destination.",
+              "DO check the core: from core 12898, not on V2."],
+    "MOVE8BM": ["DON'T use a data register as source or destination.",
+                "DON'T expect masking when the destination is a register.",
+                "DO check the core: from core 12898, not on V2."],
+    "MOV16C": ["DON'T use Dn, (An)+ or -(An) as source or destination.",
+               "DO check the core: from core 12898, not on V2."],
+    "MOV16CBM": ["DON'T use Dn, (An)+ or -(An) as source or destination.",
+                 "DO check the core: from core 12898, not on V2."],
+    "MOVS": ["DO check the core: direction d=0 from core 12860, the A and B extension bits from core 12898. The LineA encoding (cores 10280 to 10904) is gone."],
+    "MOVZ": ["DO check the core: available from core 12870, the A and B extension bits from core 12898. The LineA encoding (cores 10280 to 10904) is gone."],
+    "MOVIW": ["DO check the core: MOVIW.L is available from core 12870. On an unsupported core it stops the CPU completely."],
+    "MOVEH": ["DO check the core: direction d=0 from core 12860, the A and B extension bits from core 12898. Not on V2."],
+    "MOVEX": ["DO check the core: the A and B extension bits are available from core 12898."],
+    "FNEG": ["DON'T rely on the Apollo FPU encoding yet: the manual says it is not validated and gives a LineF exception."],
+    "FABS": ["DON'T rely on the Apollo FPU encoding yet: the manual says it is not validated and gives a LineF exception."],
+    "FCMP": ["DON'T rely on the Apollo FPU encoding yet: the manual says it is not validated and gives a LineF exception."],
     "ADDIW": ["DON'T look for SUBIW.L: it does not exist. Use ADDIW.L with a negative value."],
     "CMPIW": ["DON'T look for SUBIW.L: it does not exist."],
     "LEA": ["DON'T write LEA (Bn),Bm or MOVEA.L Bn,Bm: B to B is not supported."],
     "MOVEA": ["DON'T write LEA (Bn),Bm or MOVEA.L Bn,Bm: B to B is not supported.",
               "DON'T use An or Bn as the source <ea>."],
-    "MOVE": ["DON'T use An or Bn as the destination <ea>."],
+    "MOVE": ["DON'T use An or Bn as the destination <ea> of MOVE.L Bn,<ea>.",
+             "DON'T rely on MOVE <nea>,<nea> with extension bits yet: the manual says it is not validated as working correctly. From core 12898, not on V2."],
     "MOVE2": ["DO use a memory <ea>: other modes give unexpected results.",
-              "DON'T rely on MOVE2 on V2 cores: the manual says it is not correct there."],
+              "DO check the core: the <nea> format is from core 12898 (not on V2); cores 10000 to 12880 use the older format on the second page."],
     "MOVZ2": ["DO use a memory <ea>: other modes give unexpected results.",
               "DON'T use MOVZ2 on V2 cores: it is not in V2."],
     "TOUCH": ["DO issue TOUCH 12 to 15 cycles before the data is needed.",
@@ -1221,10 +1282,15 @@ def render_entry(unit, mnemonic, pages):
         lines += render_fields(main)
         lines += render_movec(pages)
     else:
-        h = "#### " if len(pages) > 1 else "### "
-        for n, page in enumerate(pages):
+        # A page without fields continues the page before it (the MAC
+        # example page); it is no variant of its own.
+        variants = [p for p in pages if p is main or p["fields"]]
+        multi = len(variants) > 1
+        h = "#### " if multi else "### "
+        for page in pages:
             page["fp"] = unit == "fpu"
-            if len(pages) > 1:
+            n = variants.index(page) if page in variants else None
+            if multi and n is not None:
                 head = " ".join(page["name"])
                 linea = any("*LineA" in "".join(v) for _, v in page["fields"])
                 variant = "LineA encoding" if linea else \
@@ -1271,11 +1337,12 @@ def tidy(lines):
 # Page references in the original, and the file that has that page now.
 PAGE_LINKS = {
     "5": "fpu-unit.md",
-    "42": "ammx/ammx-format.md",
-    "56": "ammx/pcmpccb.md",
-    "83": "fpu/fmovem.md",
-    "92": "instruction-fusing.md",
-    "96": "instruction-timing.md",
+    "50": "ammx/ammx-format.md",
+    "64": "ammx/pcmpccb.md",
+    "91": "fpu/fmovem.md",
+    "92": "fpu/fpu-format.md",
+    "103": "instruction-fusing.md",
+    "107": "instruction-timing.md",
 }
 
 
@@ -1320,7 +1387,12 @@ def prose(blocks, code_styles=("code",)):
         if b.style == "subheading" and s.endswith(":"):
             out.extend(["", f"### {md(s.rstrip(':'))}", ""])
             continue
-        line = link_pages(md(re.sub(r"^[–-]\s+", "", s)))
+        line = link_pages(md(re.sub(r"^(?:[–-]\s+|-(?=\d))", "", s)))
+        for text, url in getattr(b, "links", []):
+            if text and md(text) in line:
+                line = line.replace(md(text), f"[{md(text)}](<{url}>)", 1)
+            else:
+                line += f" (<{url}>)"
         if b.gray:
             line += " *(grayed out in the original)*"
         out.append(f"- {line}")
@@ -1362,6 +1434,14 @@ def render_front(front, parser):
         "part of the user programming model.",
         "",
     ]
+    # The text under the drawing: everything after the E register boxes.
+    pm = sec["programming-model"]
+    after = [k for k, b in enumerate(pm) if isinstance(b, Para)
+             and clean(b.text).startswith("E7 E15 E23")]
+    if after:
+        future = prose(pm[after[0] + 1:])
+        if future:
+            body += ["### Under the drawing", ""] + future + [""]
     files.update([build_section(
         "programming-model", "68080 user programming model",
         ["registers", "programming-model"],
@@ -1452,10 +1532,9 @@ def render_front(front, parser):
         related=[f"{OUTDIR}/integer/lea-bn.md", f"{OUTDIR}/integer/movea-bn.md"])])
 
     files.update([build_section(
-        "apollo-bit", "68080 Apollo bit (SR bit 11)", ["sr", "linea", "multitasking"],
+        "apollo-bit", "68080 Apollo bit (SR bit 11)", ["sr", "multitasking"],
         "SR bit 11, the Apollo bit, keeps E registers intact across task "
-        "switches on a ROM-patched AmigaOS and enables the LineA instructions. "
-        "User mode may set and clear it.",
+        "switches on a ROM-patched AmigaOS. User mode may set and clear it.",
         prose(sec["apollo-bit"]),
         ["- On the 68000–68060, writing SR in user mode causes a privilege "
          "exception. On the 68080, `ori #$800,sr` and `andi #$f7ff,sr` are "
@@ -1464,6 +1543,35 @@ def render_front(front, parser):
          "only affects the program that sets it.",
          "- DON'T expect the Apollo bit set by one program to affect another."],
         related=[f"{OUTDIR}/integer/move-sr.md"])])
+
+    files.update([build_section(
+        "condition-codes", "68080 condition codes", ["condition-codes", "ccr"],
+        "Integer instructions set the integer condition codes, except with "
+        "an address register as destination. The FPU has its own condition "
+        "codes. AMMX instructions set none.",
+        prose(sec["condition-codes"]),
+        ["- As on the 68000–68060, an address register destination leaves "
+         "the condition codes alone. AMMX, new on the 68080, never sets "
+         "them."],
+        ["- DON'T branch on condition codes after an AMMX instruction: use "
+         "PCMPcc with BSEL, PAND/PANDN or STOREILM."],
+        related=[f"{OUTDIR}/ammx-unit.md"])])
+
+    files.update([build_section(
+        "address-modes", "68080 address modes: ea, nea and vea",
+        ["ea", "nea", "vea", "addressing"],
+        "`<ea>` is the 68020 effective address (3-bit mode, 3-bit register). "
+        "`<nea>` adds a 2-bit extension A so Dn covers all 32 data registers. "
+        "`<vea>` (AMMX and Apollo FPU) adds a 1-bit extension for B "
+        "registers as base and all 32 data registers, but has no An or Bn "
+        "direct.",
+        prose(sec["address-modes"]),
+        ["- `<ea>` is the 68020 set. `<nea>` and `<vea>` are new on the "
+         "68080."],
+        ["- DON'T use An or Bn direct as a `<vea>` operand.",
+         "- DO check an instruction's page for whether it takes `<ea>`, "
+         "`<nea>` or `<vea>`."],
+        related=[f"{OUTDIR}/ammx/ammx-format.md", f"{OUTDIR}/fpu/fpu-format.md"])])
     return files
 
 
@@ -1644,12 +1752,16 @@ def render_back(back, parser):
     files.update([build_section(
         "specs", "68080 specifications", ["specs", "cache", "memory"],
         "64-bit data bus, 32 KB instruction cache, 128 KB 3-ported data "
-        "cache, 64-byte memory bursts, a 1024-entry branch target cache.",
+        "cache, 64-byte memory bursts, a 1024-entry branch target cache; "
+        "from core 13000 a 128-bit cache data bus. The page also lists the "
+        "documentation and tools links.",
         prose(sec["specs"]),
         ["- The cache sizes, the 64-bit data bus and the automatic prefetch "
          "are 68080 specific; don't reuse 68060 cache assumptions."],
         ["- DO rely on the automatic prefetch for sequential memory access; "
-         "use TOUCH for non-sequential access."],
+         "use TOUCH for non-sequential access.",
+         "- DON'T take these numbers as final: the original marks the page "
+         "\"needs update\"."],
         related=[f"{OUTDIR}/optimizing.md"])])
     return files
 
@@ -1693,12 +1805,11 @@ def render_index(entries, cover, lists):
     lines = frontmatter("Apollo 68080 Programmer's Reference Manual",
                         ["68080", "prm", "instructions", "index"],
                         ["core/cpu-68080/index.md"])
-    tools, update = [], []
-    for b in cover:
-        if isinstance(b, Para) and b.style == "cover-tools":
-            cols = split_cols(b.text)
-            tools.append(f"{cols[0]}: {cols[1]}")
-            update += cols[2:]
+    texts = [clean(b.text) for b in cover
+             if isinstance(b, Para) and clean(b.text)]
+    update = []
+    if "Update:" in texts:
+        update = texts[texts.index("Update:"):texts.index("Update:") + 2]
     lines += [
         "## Summary", "",
         "The Apollo 68080 Programmer's Reference Manual (PRM), converted for "
@@ -1714,7 +1825,8 @@ def render_index(entries, cover, lists):
         f"- Original: [`{SOURCE}`](../../../{SOURCE}). It is leading; these "
         "files are generated from it by `tools/intake/prm68080.py`.",
     ]
-    lines.append(f"- Tools named in the original: {md('; '.join(tools))}.")
+    lines.append("- Documentation and tools links: see "
+                 "[specs.md](specs.md).")
     if update:
         lines.append(f"- {md(' '.join(update))}")
     lines += [
@@ -1742,7 +1854,9 @@ def render_index(entries, cover, lists):
         "| Floating point unit | [fpu-unit.md](fpu-unit.md) |",
         "| AMMX unit and vector types | [ammx-unit.md](ammx-unit.md) |",
         "| B registers | [b-registers.md](b-registers.md) |",
-        "| Apollo bit (SR bit 11), LineA | [apollo-bit.md](apollo-bit.md) |",
+        "| Apollo bit (SR bit 11) | [apollo-bit.md](apollo-bit.md) |",
+        "| Condition codes | [condition-codes.md](condition-codes.md) |",
+        "| Address modes `<ea>`, `<nea>`, `<vea>` | [address-modes.md](address-modes.md) |",
         "| AMMX instruction format, <vea> modes | [ammx/ammx-format.md](ammx/ammx-format.md) |",
         "| Apollo FPU 3-operand format | [fpu/fpu-format.md](fpu/fpu-format.md) |",
         "| Superscalar pipes | [superscalar.md](superscalar.md) |",
@@ -1752,7 +1866,7 @@ def render_index(entries, cover, lists):
         "| Instruction timing | [instruction-timing.md](instruction-timing.md) |",
         "| Optimizing | [optimizing.md](optimizing.md) |",
         "| Trace | [trace.md](trace.md) |",
-        "| Specifications | [specs.md](specs.md) |", "",
+        "| Specifications, documentation and tools links | [specs.md](specs.md) |", "",
     ]
     by_unit = {"integer": [], "ammx": [], "fpu": []}
     for (unit, m, _), pages in entries:
@@ -1773,11 +1887,8 @@ def render_index(entries, cover, lists):
                          f"[{unit}/{slug}.md]({unit}/{slug}.md) |")
         lines.append("")
     lines += ["### Instruction lists of the original", "",
-              "The original lists the instructions per unit with flags:", "",
-              "- `la`: LineA instruction, valid only when the Apollo bit "
-              "(SR bit 11) is set. The legend under the lists adds: \"Do "
-              "not use, only available on cores 10280 to 10904\".",
-              "- `p`: reading is not privileged on the 68080.", ""]
+              "The original lists the instructions per unit. Flag `p`: "
+              "reading is not privileged on the 68080.", ""]
     for unit, items in lists.items():
         shown = []
         for words in items:

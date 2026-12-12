@@ -2,7 +2,7 @@
 title: "FPU: Apollo FPU"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, fpu, fpu]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -51,6 +51,7 @@ generated_from: sources/official/AC68080PRM.odt
 - b & d are float-registers. fp0..7 / e0..23
 - R = 0 then Mode&Register = 6bit (FPU)vea. Else it is a 5bit float register.
 - Size only lsd. 0=long 1=single 2=double 3=reserved
+- ApolloFPU is NOT validated as correct working. Gives LineF exception.
 
 vea: (almost identical to ammx vea):
 

@@ -2,7 +2,7 @@
 title: "MOVIW: Move Immediate Word extended to Long"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, moviw]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -23,11 +23,7 @@ generated_from: sources/official/AC68080PRM.odt
 
 **MOVIW** (Move Immediate Word extended to Long): Move data to destination.
 
-The original shows the title of one of these pages grayed out; see the variants below.
-
 ## Details
-
-### Variant 1: Move Immediate Word extended to Long
 
 | Field | Value |
 |---|---|
@@ -37,13 +33,13 @@ The original shows the title of one of these pages grayed out; see the variants 
 | Description | Sign extend immediate word data to long and move to destination. |
 | Condition codes | see table |
 
-#### Condition codes
+### Condition codes
 
 | X | N | Z | V | C |
 |---|---|---|---|---|
 | – | * | * | 0 | 0 |
 
-#### Encoding
+### Encoding
 
 | Word | Bits | Content |
 |---|---|---|
@@ -53,7 +49,7 @@ The original shows the title of one of these pages grayed out; see the variants 
 | 1 | 5–0 | `111101` |
 | 2 | 15–0 | 16-bit word data |
 
-#### Example
+### Example
 
 ```asm
     moviw.l    #$8123,d0
@@ -64,46 +60,11 @@ Result:
 ea d0: .. .. .. .. FF FF 81 23
 ```
 
-### Variant 2: Move Immediate Word extended to Long (LineA encoding)
+### Notes
 
-| Field | Value |
-|---|---|
-| Operation | `data → <ea>` (LineA instruction) |
-| Syntax | `MOVIW.L #<data>,<ea>` |
-| Short | Move data to destination. |
-| Description | Sign extend immediate word data to long and move to destination. |
-| Condition codes | see table |
-
-#### Condition codes
-
-| X | N | Z | V | C |
-|---|---|---|---|---|
-| – | * | * | 0 | 0 |
-
-#### Encoding
-
-| Word | Bits | Content |
-|---|---|---|
-| 1 | 15–6 | `1010001000` |
-| 1 | 5–3 | Mode |
-| 1 | 2–0 | Register |
-| 2 | 15–0 | 16-bit word data |
-
-#### Example
-
-```asm
-    moviw.l    #$8123,d0
-```
-
-```text
-Result:
-ea d0: .. .. .. .. FF FF 81 23
-```
-
-#### Notes
-
-- This is a LineA instruction, set apollo-bit in SR to become active. (ori #$800,sr)
-- Do not use, only available on cores 10280 to 10904
+- Available from core 12870.
+- If run on unsupported cores then it stops the cpu completely.
+- Was previous a LineA instruction, only available on cores 10280 to 10904.
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -111,4 +72,4 @@ ea d0: .. .. .. .. FF FF 81 23
 
 ## Do / Don't
 
-- DON'T use the LineA encoding of MOVIW.L: the manual says it is only available on cores 10280 to 10904. The other encoding has no such note.
+- DO check the core: MOVIW.L is available from core 12870. On an unsupported core it stops the CPU completely.

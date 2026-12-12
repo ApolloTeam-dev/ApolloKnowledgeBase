@@ -2,7 +2,7 @@
 title: "68080 floating point unit"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -15,7 +15,7 @@ related:
   - core/cpu-68080/prm/fpu/fpu-format.md
   - core/cpu-68080/prm/instruction-timing.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -33,7 +33,7 @@ The 68080 FPU is a fully pipelined 3-operand unit with 64-bit floats and access 
 - Example: fmul.w e4,fp3,e5 ( bank 1,0,%01.110 & fmul.w d4,fp3 )
 - Convert e4.w to float, multiply with fp3 and put result in float register e5.
 - The FPU is a fully pipelined unit that can accept an instruction every clock cycle. When a result is needed that is not ready yet, it waits until it is ready. (mostly 6 ticks or more) The user does not have to keep track of anything.
-- (picture page 96 of the original ([instruction-timing.md](instruction-timing.md)))
+- (picture page 107 of the original ([instruction-timing.md](instruction-timing.md)))
 - You can make it fast by executing other instructions that are not dependent on the result in the mean while.
 
 ### Hardware float instructions
@@ -57,7 +57,7 @@ facos fasin fatan fatanh fcos(h) fetox fgetexp fgetman flog10 flog2 flogn fmod f
 - Newer V4 cores uses all 64 bits with calculation & fmove.x
 - Older V4 cores use 11 nibbles fraction.
 - V2 core 2.17 use 8 nibbles fraction (more does not fit in the fpga)
-- V2: The extended format has a different layout, see page 83 of the original ([fpu/fmovem.md](fpu/fmovem.md)) fmovem.
+- V2: The extended format has a different layout, see page 91 of the original ([fpu/fmovem.md](fpu/fmovem.md)) fmovem.
 - So the accuracy of the V2 is 1 / 4.000 million.
 
 ## Differences from AmigaOS / AROS / 68060

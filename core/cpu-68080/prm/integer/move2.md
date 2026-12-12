@@ -2,7 +2,7 @@
 title: "MOVE2: Move two"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -13,7 +13,7 @@ tags: [68080, integer, move2]
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -23,23 +23,27 @@ generated_from: sources/official/AC68080PRM.odt
 
 **MOVE2** (Move two): Move a pair.
 
+The original shows the title of one of these pages grayed out; see the variants below.
+
 ## Details
+
+### Variant 1: Move two
 
 | Field | Value |
 |---|---|
 | Operation | `Source pair → destination pair` |
-| Syntax | `MOVE2 <ea>,b:c`<br>`MOVE2 b:c,<ea>` |
+| Syntax | `MOVE2 <nea>,b:c`<br>`MOVE2 b:c,<nea>` |
 | Short | Move a pair. |
 | Description | Moves from or to memory two registers. Size byte, word or long. |
 | Condition codes | are taken from b, the first. |
 
-### Condition codes
+#### Condition codes
 
 | X | N | Z | V | C |
 |---|---|---|---|---|
 | – | * | * | 0 | 0 |
 
-### Encoding
+#### Encoding
 
 | Word | Bits | Content |
 |---|---|---|
@@ -47,17 +51,21 @@ generated_from: sources/official/AC68080PRM.odt
 | 1 | 7–6 | Size |
 | 1 | 5–3 | Mode |
 | 1 | 2–0 | Register |
-| 2 | 15–12 | B |
+| 2 | 15 | `0` |
+| 2 | 14–12 | b |
 | 2 | 11 | d |
-| 2 | 10 | `0` |
-| 2 | 9–6 | C |
-| 2 | 5–0 | `010001` |
+| 2 | 10 | `1` |
+| 2 | 9–8 | A |
+| 2 | 7–6 | B |
+| 2 | 5–4 | C |
+| 2 | 3 | `0` |
+| 2 | 2–0 | c |
 
 - S=Size 0=byte, 1=word, 2= long.
-- B & C: data or address-register.
-- direction d=0: &lt;ea&gt;,b else b,&lt;ea&gt;
+- b & c: data or address-register. B & C are extended bits b &c. A for &lt;nea&gt;
+- direction d=0: &lt;nea&gt;,b else b,&lt;nea&gt;
 
-### Example
+#### Example
 
 ```asm
     move2.w    (a0),d2:d3
@@ -72,11 +80,44 @@ b d2 & d3: .. .. .. .. .. .. 01 23
            .. .. .. .. .. .. 45 67
 ```
 
-### Notes
+#### Notes
 
-- movz2 extends unsigned, movem extends signed.
 - &lt;ea&gt; must refer to memory, else unexpected result.
-- move2 is not correct on V2
+- From core 12898. Not on V2.
+
+### Variant 2: Move two (title grayed out in the original)
+
+| Field | Value |
+|---|---|
+| Operation | `Source pair → destination pair` |
+| Syntax | `MOVE2 <ea>,b:c`<br>`MOVE2 b:c,<ea>` |
+| Short | Move a pair. |
+| Description | Moves from or to memory two registers. Size byte, word or long. |
+| Condition codes | are taken from b, the first. |
+
+#### Condition codes
+
+| X | N | Z | V | C |
+|---|---|---|---|---|
+| – | * | * | 0 | 0 |
+
+#### Encoding
+
+| Word | Bits | Content |
+|---|---|---|
+| 1 | 15–8 | `00001110` |
+| 1 | 7–6 | Size |
+| 1 | 5–3 | Mode |
+| 1 | 2–0 | Register |
+| 2 | 15–12 | B |
+| 2 | 11 | d |
+| 2 | 10 | `0` |
+| 2 | 9–6 | C |
+| 2 | 5–0 | `010001` |
+
+#### Notes
+
+- format used from core 10000 to core 12880.
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -85,4 +126,4 @@ b d2 & d3: .. .. .. .. .. .. 01 23
 ## Do / Don't
 
 - DO use a memory `<ea>`: other modes give unexpected results.
-- DON'T rely on MOVE2 on V2 cores: the manual says it is not correct there.
+- DO check the core: the `<nea>` format is from core 12898 (not on V2); cores 10000 to 12880 use the older format on the second page.

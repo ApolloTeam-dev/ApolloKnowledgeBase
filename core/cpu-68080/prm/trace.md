@@ -2,7 +2,7 @@
 title: "68080 trace support"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/apollo-bit.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update nov 2026)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
 ---
 
@@ -37,7 +37,7 @@ The 68080 supports SR bit 15 (trace on any instruction). A few instructions do n
 - fdbcc taken & not taken, both condition & end loop.
 - fbcc taken & not taken
 - Slow microcode floats. (page 5 of the original ([fpu-unit.md](fpu-unit.md)))
-- Fused Instructions, as they are actually seen by the core as one. (page 92 of the original ([instruction-fusing.md](instruction-fusing.md)))
+- Fused Instructions, as they are actually seen by the core as one. (page 103 of the original ([instruction-fusing.md](instruction-fusing.md)))
 - Note:
 - Some released (test)cores do not have the ability to trace.
 - From 7.4 to 10000 almost all released cores do have trace.
