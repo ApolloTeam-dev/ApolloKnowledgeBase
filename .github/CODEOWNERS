@@ -22,6 +22,7 @@
 /core/best-practices/interleave-dependency-chains.md @TuKo1982
 /core/best-practices/keep-work-variables-in-registers.md @WDrijver
 /core/best-practices/memory-access-patterns.md @TuKo1982
+/core/best-practices/one-stream-per-loop.md @WDrijver
 /core/best-practices/pack3216-for-argb32-to-rgb565.md @WDrijver
 /core/best-practices/pointers-and-indexes-in-address-registers.md @WDrijver
 /core/best-practices/predicated-bcc-over-one-instruction.md @TuKo1982
