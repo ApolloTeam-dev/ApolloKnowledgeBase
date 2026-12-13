@@ -54,5 +54,10 @@ No content yet.
 
 - DO check the project's target OS list (its AGENTS.md) before using an OS
   function, and use only functions available in every target OS.
-- DON'T work around ApolloOS behavior that differs from AmigaOS. Report it as
-  an issue in github.com/ApolloTeam-dev/ApolloOS.R10 instead.
+- DO test a program that fails under ApolloOS under AmigaOS 3.x on a V4 as
+  well. If it works there, the working hypothesis is that ApolloOS (or its
+  ROM) is incompatible: fix ApolloOS, with AmigaOS's behaviour as the
+  specification (AGENTS.md section 2).
+- DON'T work around ApolloOS behavior that differs from AmigaOS, not even
+  with program settings, another program version or a slower CPU setup.
+  Report it as an issue in github.com/ApolloTeam-dev/ApolloOS.R10 instead.

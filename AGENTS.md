@@ -67,6 +67,29 @@ compiler knowledge is where you will make confident mistakes.
   compiler flags. If it is not in the knowledge base or in source code you
   have read, say that you don't know.
 
+### AmigaOS is the reference when something fails on ApolloOS
+
+When a program fails under ApolloOS on a V4, first find out whether it works
+under AmigaOS 3.x on a V4: same program, same version, same settings. Ask the
+user if you can't test it yourself.
+
+If it works under AmigaOS, work from the hypothesis that **ApolloOS (or its
+ROM) is incompatible**, and look for the difference there: exec, the
+libraries and devices, drivers, the ROM, startup scripts. Do NOT:
+
+- change the program's settings, tooltypes or options to make it pass;
+- switch to an older or newer version of the program;
+- slow the CPU or switch off caches as the fix;
+- write a workaround in the program or in this knowledge base.
+
+Such steps may help to narrow the cause down, but they are never the fix.
+The fix goes into ApolloOS, and the AmigaOS behaviour is the specification.
+
+Example: a WHDLoad game runs under AmigaOS with the latest WHDLoad, but
+crashes under ApolloOS with that version and runs with an older one. The
+question is what ApolloOS does differently from AmigaOS that the newer
+WHDLoad relies on, not which WHDLoad version or option to ship.
+
 ---
 
 ## 3. What to read for your task
@@ -165,7 +188,7 @@ has a higher status.
 
 If something works on AmigaOS but fails on ApolloOS, that is an ApolloOS bug.
 Propose an issue for github.com/ApolloTeam-dev/ApolloOS.R10, not a pitfall or
-workaround in the knowledge base.
+workaround in the knowledge base. Section 2 explains how to debug it.
 
 ---
 
