@@ -14,12 +14,14 @@ related:
   - core/cpu-68080/caches-and-memory.md
   - core/pitfalls/touch-misuse.md
   - core/pitfalls/alu-to-ea-bubble.md
+  - core/best-practices/one-stream-per-loop.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 16), 5.2 and 12"
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
   - "Gunnar (core developer), Simply 68080 coding guidelines, version of 2026-11-23"
   - "Gunnar (core developer), answers on the guidelines, 2026-11-24"
+  - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13"
 ---
 
 ## Goal
@@ -34,6 +36,9 @@ random access is very bad (G).
   random access (pointer chasing) is very bad (G).
 - Read one stream at a time where you can: several streams in parallel, such
   as comparing two memory regions, can confuse the prefetcher (G).
+  For copies and clears of several regions, give each region its own loop
+  and run the loops one after the other (G, 2026-12-13; see
+  [one-stream-per-loop.md](one-stream-per-loop.md)).
 - Put data that is used together in the same 64-byte line.
 - Don't use a table for anything you can compute in 16 cycles or less (G,
   2026-11-03). MUL and DIV beat a table; a SIN table makes sense. Keep the

@@ -1,0 +1,33 @@
+Additions to the Simply 68080 coding guidelines, relayed by WDrijver.
+
+Gunnar sends these before they are in the published coding.txt. Each entry
+starts with a line "== YYYY-MM-DD: title" (the date it was relayed and a
+title for the heading); the text below it is Gunnar's, as relayed.
+tools/intake/codingguide.py adds them to core/cpu-68080/coding-guidelines.md.
+Remove an entry once the published coding.txt has it.
+
+== 2026-12-13: Optimise code for streaming
+* coding in streams is good for performance
+
+
+Example:
+
+if you want to clear a single frame in memory use:
+
+loop:
+clr16 (a0)+
+dbra
+
+And if you want to clear 2 frames then use:
+
+loop:
+clr16 (a0)+
+dbra
+
+loop2:
+clr16 (a1)+
+dbra
+
+So: Optimise code for streaming =
+DO two or more streaming loops with single copy/clear instruction one after the other
+DO NOT combine multiple separate copy/clear instructions in one loop
