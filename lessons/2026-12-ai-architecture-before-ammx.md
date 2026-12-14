@@ -12,7 +12,6 @@ applies_to:
   mode: [any]
   board: [any]
 tags: [ammx, architecture, ai-pitfall, rendering, zero-copy, storem, move16]
-related: [lessons/2026-11-f1spirit-ammx-ea.md]
 ---
 
 ## Project
