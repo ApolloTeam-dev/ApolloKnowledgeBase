@@ -15,11 +15,13 @@ tags: [ammx, architecture, ai-pitfall, rendering, zero-copy, storem, move16]
 ---
 
 ## Project
+
 Cross-project review of Apollo V4 game ports (f1spirit, LBA1, west-v4),
 December 2026, triggered by core developer feedback (BigGun) on the
 f1spirit AMMX helper routines and on proposed sprite-masking approaches.
 
 ## What went wrong
+
 1. The f1spirit port contained AMMX-accelerated copy routines
    (`ammx_copy32_perm`, `ammx_scale2x32_perm`) whose sole purpose was
    converting pixel channel order after rendering and upscaling 320x240
@@ -41,6 +43,7 @@ f1spirit AMMX helper routines and on proposed sprite-masking approaches.
    approach for pure copies outright.
 
 ## What the AI got wrong
+
 - Reached for instruction-level acceleration before questioning whether
   the work itself should exist. Optimized the copy instead of eliminating it.
 - Treated pixel-format conversion as an inherent cost instead of a design
@@ -54,6 +57,7 @@ f1spirit AMMX helper routines and on proposed sprite-masking approaches.
   `move16` is wider and cheaper than any AMMX load/store combination.
 
 ## Evidence
+
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | Conversion/upscale copies are avoidable; correct presentation is a pointer flip | (G) BigGun, Dec 2026 | any | core developer feedback on published port |
@@ -62,6 +66,7 @@ f1spirit AMMX helper routines and on proposed sprite-masking approaches.
 | STOREM3 is a purpose-built "fast graphical cookie cut" masked store | (official) 68080 PRM, `core/cpu-68080/prm/ammx/storem3.md` | any | documentation |
 
 ## Candidates for distillation
+
 - pitfalls/ entry: "Accelerating self-inflicted work — check whether a copy
   or conversion should exist at all before optimizing it (applies to AMMX
   especially)."
