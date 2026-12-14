@@ -56,9 +56,48 @@ V4) asked whether the agents had found its telemetry functions. They had not.
 | `list [pattern]` prints one line per registry: name, address, magic, layout, generation, size, blocks; default pattern `#?.telemetry` | (other) DEV, 2026-12-14 | Core 12900 | `list`: one registry, magic `RXAG`, layout 1, size 10704 bytes, 1 block |
 | `read [pattern] [file]` prints that line, the clocks (the daemon's timer, timer.device's E-clock, the board's own where it has one), one line per block (address, serial, size, task, name), then `data <n>` and the raw bytes, which only the program's own decoder understands | (other) DEV, 2026-12-14 | Core 12900 | `read`: 21332 data bytes; the raw output needs a local file or a redirect |
 | `poke <name or address> <offset>=<value>[/b,/w,/l]... yes` (8 at most) writes only past the registry's 74-byte header, into its control area, under the semaphore held exclusively; it is logged and refused when the daemon is read-only | (other) built-in manual, topic "load" | any | not tried (a write) |
-| The daemon never waits for the program: a semaphore held over half a second gives "busy" | (other) built-in manual | any | not tried |
+| The daemon never waits for the program: a semaphore held over half a second gives "busy" | (other) built-in manual; confirmed by the local transport's author, 2026-12-14 | any | not tried |
+| The registry contract below (header offsets, block list, locking rules) | (other) the local transport's author, 2026-12-14 | any | given in writing; not yet tried with a program of ours |
 | A test loop at task priority 0 that never waits (WaitBOVP returning at once) starved the daemon and a telemetry poke timed out; priority -1 fixed it | (other) the transport kit's AMMX tips, 2026-11-29 | Core 12870 | reported by the transport's author |
 | The daemon publishes its own registry, `<daemon>.<port>.telemetry`: per-command counters, the agents connected, manual use; reset by a daemon restart | (other) DEV, 2026-12-14 | Core 12900 | `read`: command names and the agent's name visible in the data |
+
+### The registry contract
+
+Given by the local transport's author on 2026-12-14 (the kit's manual points to
+a file the kit does not include). The daemon knows nothing else about the
+program. A registry is a public, named `struct SignalSemaphore` (named
+`<program>.telemetry`, added with `AddSemaphore()`), directly followed by a
+header. Offsets from the semaphore, big-endian longs:
+
+| Offset | Field | Meaning |
+|---|---|---|
+| +0 | `struct SignalSemaphore` | 46 bytes |
+| +46 | `ULONG magic` | the program's own four-character code, its decoder's key |
+| +50 | `ULONG layout` | the program's own version number of what follows |
+| +54 | `ULONG generation` | changed each time a block is added or removed |
+| +58 | `APTR first block` | NULL when none |
+| +62 | `ULONG regsize` | size of the whole registry, semaphore included |
+| +66 | `ULONG ctlofs` | offset of a control area inside the registry, 0 when none |
+| +70 | `ULONG ctlsize` | its size |
+| +74 | ... | the program's own data, up to regsize |
+
+Blocks are optional: a linked list of at most 256.
+
+| Offset | Field | Meaning |
+|---|---|---|
+| +0 | `APTR next` | NULL ends the list |
+| +4 | `ULONG size` | the whole block, these 16 bytes included |
+| +8 | `ULONG serial` | |
+| +12 | `APTR task` | the task it belongs to, NULL when shared |
+| +16 | ... | the program's own data |
+
+Rules for the program: add, remove and free blocks, and call
+`RemSemaphore()`, only while holding the semaphore exclusively. Counters are
+aligned longs, written whole, without taking the semaphore. The PC side copies
+the registry and all its blocks under the semaphore, with the clocks sampled
+at the same moment; the program's own PC tool decodes the bytes by the magic.
+A poke writes past the 74-byte header, for example a flag that turns a
+measurement on.
 
 ## Candidates for distillation
 
@@ -67,8 +106,8 @@ V4) asked whether the agents had found its telemetry functions. They had not.
   `<name>.telemetry` registry with frame counts, timings and error counters
   and a small control area for tuning, and read it from the PC with the
   local transport while the program runs, instead of printf or serial
-  logging. Needs the registry contract (header layout, field meanings) from
-  the transport's author first.
+  logging, using the registry contract above. A small C header and a PC-side
+  decoder template would make it a one-step addition to any project.
 - A pitfall: run test loops at priority -1 so the local transport stays
   responsive; a busy loop at priority 0 starves it.
 - In the agent guidance: on first contact with a daemon version, read its
