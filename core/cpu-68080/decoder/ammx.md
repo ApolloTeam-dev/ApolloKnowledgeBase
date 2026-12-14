@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12895, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-11"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12895, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-14"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -33,12 +33,15 @@ The AMMX opcodes as decoded by development Core 12895. AMMX instructions issue o
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (66 forms)
+### Opcodes (69 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
 | LOAD (ea),D | `1111 111A 0D EA(6)` | `0000 Reg-Dest(4) 0000 0001` | yes |  |
 | LOADi (ea),D | `1111 111A 0D EA(6)` | `0001 Reg-Dest(4) 0000 0001` | yes |  |
+| SPLATB | `1111 111A 0D EA(6)` | `0100 Reg-Dest(4) 0000 0001` | yes |  |
+| SPLATW | `1111 111A 0D EA(6)` | `1100 Reg-Dest(4) 0000 0001` | yes |  |
+| SPLATL | `1111 111A 0D EA(6)` | `1000 Reg-Dest(4) 0000 0001` | yes |  |
 | TRANS-Hi | `1111 111A BD-- Reg-A(4)` | `0000 Reg-Dest(4) 0000 0010` | yes |  |
 | TRANS-LO | `1111 111A BD-- Reg-A(4)` | `0000 Reg-Dest(4) 0000 0011` | yes |  |
 | TRANSi-LO | `1111 111A BD-- Reg-A(4)` | `0001 Reg-Dest(4) 0000 0011` | yes |  |
@@ -101,7 +104,7 @@ The AMMX opcodes as decoded by development Core 12895. AMMX instructions issue o
 | FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 1100` | yes |  |
 | FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 1101` | yes |  |
 | TEX 8/16/32 | `1111 111A BD EA(6)` | `---- ---- 0011 1110` | yes |  |
-| FREE | `1111 111A BD EA(6)` | `---- ---- 0011 1111` | yes |  |
+| REX | `1111 111A BD EA(6)` | `---- ---- 0011 1111` | yes |  |
 | VPERM (ea),B,D | `1111 111A BD11 1111` | `Reg-B(4) Reg-Dest(4) 0000 Reg-A(4) + 32bit` | yes |  |
 
 ## Differences from AmigaOS / AROS / 68060
