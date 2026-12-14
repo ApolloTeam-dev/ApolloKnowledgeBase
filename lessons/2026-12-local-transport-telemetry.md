@@ -52,13 +52,13 @@ V4) asked whether the agents had found its telemetry functions. They had not.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| A program publishes a registry behind a public semaphore named `<name>.telemetry`; the transport copies the whole registry while holding that semaphore, so the snapshot is consistent and nothing in it can be freed meanwhile | (M) built-in manual, topic "load", 2026-12-14 | Core 12900 | read on DEV |
-| `list [pattern]` prints one line per registry: name, address, magic, layout, generation, size, blocks; default pattern `#?.telemetry` | (M) DEV, 2026-12-14 | Core 12900 | `list`: one registry, magic `RXAG`, layout 1, size 10704 bytes, 1 block |
-| `read [pattern] [file]` prints that line, the clocks (the daemon's timer, timer.device's E-clock, the board's own where it has one), one line per block (address, serial, size, task, name), then `data <n>` and the raw bytes, which only the program's own decoder understands | (M) DEV, 2026-12-14 | Core 12900 | `read`: 21332 data bytes; the raw output needs a local file or a redirect |
+| A program publishes a registry behind a public semaphore named `<name>.telemetry`; the transport copies the whole registry while holding that semaphore, so the snapshot is consistent and nothing in it can be freed meanwhile | (other) built-in manual, topic "load", 2026-12-14 | Core 12900 | read on DEV |
+| `list [pattern]` prints one line per registry: name, address, magic, layout, generation, size, blocks; default pattern `#?.telemetry` | (other) DEV, 2026-12-14 | Core 12900 | `list`: one registry, magic `RXAG`, layout 1, size 10704 bytes, 1 block |
+| `read [pattern] [file]` prints that line, the clocks (the daemon's timer, timer.device's E-clock, the board's own where it has one), one line per block (address, serial, size, task, name), then `data <n>` and the raw bytes, which only the program's own decoder understands | (other) DEV, 2026-12-14 | Core 12900 | `read`: 21332 data bytes; the raw output needs a local file or a redirect |
 | `poke <name or address> <offset>=<value>[/b,/w,/l]... yes` (8 at most) writes only past the registry's 74-byte header, into its control area, under the semaphore held exclusively; it is logged and refused when the daemon is read-only | (other) built-in manual, topic "load" | any | not tried (a write) |
 | The daemon never waits for the program: a semaphore held over half a second gives "busy" | (other) built-in manual | any | not tried |
-| A test loop at task priority 0 that never waits (WaitBOVP returning at once) starved the daemon and a telemetry poke timed out; priority -1 fixed it | (M) the transport kit's AMMX tips, 2026-11-29 | Core 12870 | reported by the transport's author |
-| The daemon publishes its own registry, `<daemon>.<port>.telemetry`: per-command counters, the agents connected, manual use; reset by a daemon restart | (M) DEV, 2026-12-14 | Core 12900 | `read`: command names and the agent's name visible in the data |
+| A test loop at task priority 0 that never waits (WaitBOVP returning at once) starved the daemon and a telemetry poke timed out; priority -1 fixed it | (other) the transport kit's AMMX tips, 2026-11-29 | Core 12870 | reported by the transport's author |
+| The daemon publishes its own registry, `<daemon>.<port>.telemetry`: per-command counters, the agents connected, manual use; reset by a daemon restart | (other) DEV, 2026-12-14 | Core 12900 | `read`: command names and the agent's name visible in the data |
 
 ## Candidates for distillation
 
