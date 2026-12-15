@@ -22,6 +22,7 @@ sources:
 ---
 
 ## Project
+
 ApolloOS-R10-Dev, AROSTCP (the AmiTCP-derived stack shipped with ApolloOS
 R10), together with v4net.device (ApolloTeam-dev/V4Net). One night,
 2026-12-14 to 2026-12-15, on DEV: a V4 UniCorn with Core 12900. The goal
@@ -29,6 +30,7 @@ was to bring AROSTCP's TCP send speed up to lwip-amiga's. AROSTCP sent
 4.3 MB/s; lwip-amiga sent 9.1 MB/s on the same driver family.
 
 ## What went well
+
 - **Cycle counters found the costs.** We read the 68080 clock-cycle
   counter (CCC, `movec` $809, see core/cpu-68080/performance-counters.md)
   at the entry and exit of the hot routines (sosend, tcp_output,
@@ -57,6 +59,7 @@ was to bring AROSTCP's TCP send speed up to lwip-amiga's. AROSTCP sent
     11.5 MB/s. The full nettest suite passed with 0 bad data.
 
 ## What went wrong
+
 - **The AROSTCP build ignores header changes.** Its objects do not
   depend on its headers. We changed `api/amiga_api.h` for an experiment
   and later reverted it. About 16 objects still held the experiment, and
@@ -80,6 +83,7 @@ was to bring AROSTCP's TCP send speed up to lwip-amiga's. AROSTCP sent
   the caller send directly did help.
 
 ## What the AI got wrong
+
 - **It trusted an incremental build after a header change.** It took
   "clean build is slower than the profiling build" as a timing or
   scheduling effect, and spent time on code layout and BSS padding. It
@@ -94,6 +98,7 @@ was to bring AROSTCP's TCP send speed up to lwip-amiga's. AROSTCP sent
   choice, not a scheduler fault.
 
 ## Evidence
+
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | A source-identical AROSTCP built after a reverted header change gave 5.6 MB/s; after deleting the AROSTCP objects, 9.2 MB/s | (M) 2026-12-15 | Core 12900 | 32 MB TCP send, 32 KB writes; binary sizes 182164 vs 176028 bytes from the same sources |
@@ -103,6 +108,7 @@ was to bring AROSTCP's TCP send speed up to lwip-amiga's. AROSTCP sent
 | The library-call boost raises the caller to AROSTCP's priority | (SRC) api/amiga_api.h, ObtainSyscallSemaphore | any | source reading; ready-list dump in the trace build |
 
 ## Candidates for distillation
+
 - `toolchain/pitfalls/` (or the ApolloOS build notes): an incremental
   AROS/ApolloOS build may not track header dependencies. Delete the
   module's object folder after a header change, and suspect stale objects
