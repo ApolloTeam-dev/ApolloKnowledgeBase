@@ -49,16 +49,16 @@ jobs:
     # Enabled by the repository variable KB_COMPILE_ENABLED = "true".
     if: vars.KB_COMPILE_ENABLED == 'true'
     env:
-      ACD_DIR: /home/runner/ApolloCrossDev
+      # PREFIX and runs-on must match toolchain.yml, or the cache doesn't fit.
       PREFIX: /home/runner/ApolloCrossDev/Compilers/GCC-6.50-Dev
       APOLLOLIB: /home/runner/acd-src/Projects/ApolloLib
     steps:
       - uses: actions/checkout@v7
 
-      # The toolchain is built from source and cached. The cache key covers only
-      # what the build uses: the build script and Compilers/_archives (patches,
-      # sources). Commits to Projects/ (ApolloLib, examples) or the README don't
-      # trigger a rebuild, which takes about an hour.
+      # The toolchain is built by the "Build ApolloCrossDev" workflow
+      # (toolchain.yml) and kept in the Actions cache of main. This job only
+      # restores it. When that workflow has not built the newest ApolloCrossDev
+      # yet, the most recent older build is used, with a warning.
       - name: Find ApolloCrossDev commit
         id: acd
         run: echo "sha=$(git ls-remote https://github.com/WDrijver/ApolloCrossDev refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
@@ -82,39 +82,24 @@ jobs:
         with:
           path: ${{ env.PREFIX }}
           key: apollocrossdev-gcc650dev-${{ steps.key.outputs.build }}
-
-      - name: Free disk space
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
-      - name: Build ApolloCrossDev
-        if: steps.cache.outputs.cache-hit != 'true'
-        timeout-minutes: 180
+          restore-keys: apollocrossdev-gcc650dev-
+      - name: Check the toolchain build
         env:
-          TERM: xterm
+          HIT: ${{ steps.cache.outputs.cache-hit }}
+          WANTED: ${{ steps.cache.outputs.cache-primary-key }}
+          FOUND: ${{ steps.cache.outputs.cache-matched-key }}
         run: |
-          git init -q "$ACD_DIR"
-          cd "$ACD_DIR"
-          git fetch -q --depth 1 https://github.com/WDrijver/ApolloCrossDev ${{ steps.acd.outputs.sha }}
-          git checkout -q FETCH_HEAD
-          bash GCC-6.50-Dev-Linux.sh
-      - name: Check toolchain binaries
-        run: |
+          if [ -z "$FOUND" ]; then
+            echo "::error::No ApolloCrossDev build in the cache. Run Actions > Build ApolloCrossDev > Run workflow (on main), then run these checks again."
+            exit 1
+          fi
+          if [ "$HIT" != "true" ]; then
+            echo "::warning::Using the older toolchain $FOUND: $WANTED is not built yet. Run Actions > Build ApolloCrossDev, or wait for its nightly run."
+          fi
           for b in m68k-amigaos-gcc m68k-amigaos-g++ vasmm68k_mot; do
-            test -x "$PREFIX/bin/$b" || { echo "::error::$b missing after build"; exit 1; }
+            test -x "$PREFIX/bin/$b" || { echo "::error::$b missing in the cached toolchain"; exit 1; }
           done
           "$PREFIX/bin/m68k-amigaos-gcc" --version | head -1
-      - name: Upload build logs
-        if: failure() && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: apollocrossdev-logs
-          path: ${{ env.PREFIX }}/_logs
-      - name: Save ApolloCrossDev
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ env.PREFIX }}
-          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Toolchain smoke test
         run: |

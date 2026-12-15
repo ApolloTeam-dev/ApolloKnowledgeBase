@@ -1,0 +1,92 @@
+name: Build ApolloCrossDev
+
+# Builds the ApolloCrossDev toolchain once per toolchain change and keeps it in
+# the Actions cache of main, where every pull request and branch can read it.
+# The compile-examples job of "KB checks" only restores it and never builds it.
+#
+# The cache key covers only what the build uses: the build script and
+# Compilers/_archives (patches, sources). Commits to Projects/ (ApolloLib,
+# examples) or the README don't trigger a rebuild, which takes about 20 to 25
+# minutes. When the key is already cached, a run ends after a few seconds.
+#
+# Runs on every push to main, every night, and by hand (Actions > Build
+# ApolloCrossDev > Run workflow) right after an ApolloCrossDev change.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 1 * * *"      # 01:41 UTC every night
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One build at a time: a second run waits and then finds the cache.
+concurrency:
+  group: apollocrossdev-toolchain
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # ApolloCrossDev supports Ubuntu 24.04 only. Keep this, PREFIX and the key
+    # identical to the compile-examples job in kb-checks.yml.
+    runs-on: ubuntu-24.04
+    env:
+      ACD_DIR: /home/runner/ApolloCrossDev
+      PREFIX: /home/runner/ApolloCrossDev/Compilers/GCC-6.50-Dev
+    steps:
+      - name: Find ApolloCrossDev commit
+        id: acd
+        run: echo "sha=$(git ls-remote https://github.com/WDrijver/ApolloCrossDev refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+      # Fetch the commit without file contents (blob:none): the trees give the key.
+      - name: Find the build key
+        id: key
+        run: |
+          git init -q /home/runner/acd-key
+          cd /home/runner/acd-key
+          git fetch -q --depth 1 --filter=blob:none https://github.com/WDrijver/ApolloCrossDev ${{ steps.acd.outputs.sha }}
+          script=$(git rev-parse --short=12 FETCH_HEAD:GCC-6.50-Dev-Linux.sh)
+          archives=$(git rev-parse --short=12 FETCH_HEAD:Compilers/_archives)
+          echo "build=$script-$archives" >> "$GITHUB_OUTPUT"
+      - name: Look up the cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.PREFIX }}
+          key: apollocrossdev-gcc650dev-${{ steps.key.outputs.build }}
+          lookup-only: true
+
+      - name: Free disk space
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Build ApolloCrossDev
+        if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 180
+        env:
+          TERM: xterm
+        run: |
+          git init -q "$ACD_DIR"
+          cd "$ACD_DIR"
+          git fetch -q --depth 1 https://github.com/WDrijver/ApolloCrossDev ${{ steps.acd.outputs.sha }}
+          git checkout -q FETCH_HEAD
+          bash GCC-6.50-Dev-Linux.sh
+      - name: Check toolchain binaries
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          for b in m68k-amigaos-gcc m68k-amigaos-g++ vasmm68k_mot; do
+            test -x "$PREFIX/bin/$b" || { echo "::error::$b missing after build"; exit 1; }
+          done
+          "$PREFIX/bin/m68k-amigaos-gcc" --version | head -1
+      - name: Upload build logs
+        if: failure() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: apollocrossdev-logs
+          path: ${{ env.PREFIX }}/_logs
+      - name: Save ApolloCrossDev
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.PREFIX }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}

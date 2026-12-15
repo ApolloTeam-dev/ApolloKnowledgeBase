@@ -407,7 +407,11 @@ Every pull request runs (scripts in `tools/`):
   original in `sources/official/` (section 11)
 - Compilation of all `kb:compile` code blocks with ApolloCrossDev
   (GCC-6.50-Dev, flags as in its Makefile template; see
-  `tools/compile-snippets.sh`)
+  `tools/compile-snippets.sh`). The toolchain itself is built by the
+  "Build ApolloCrossDev" workflow (`.github/workflows/toolchain.yml`, on
+  every push to main and every night) and cached; the checks only restore
+  it. After an ApolloCrossDev change, run that workflow by hand to test
+  against the new toolchain at once.
 - `check_emitted_code.py`: the `kb:expect` and `kb:expect-not` checks of
   those blocks (section 6)
 - Assembly of all other `asm` blocks with vasm, except in generated files
