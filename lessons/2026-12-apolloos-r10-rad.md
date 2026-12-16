@@ -20,7 +20,7 @@ sources:
   - "About 250 trial cold boots on DEV (V4 UniCorn, Core 12900), 2026-12-15/16"
 distilled_into:
   - os/pitfalls/amigados-semicolon-starts-a-comment.md
-  - toolchain/pitfalls/gas-symbol-status-already-defined.md
+  - toolchain/pitfalls/gas-register-name-symbols.md
   - os/pitfalls/aros-afs-action-die-replied-twice.md
   - os/best-practices/test-intermittent-boot-hangs.md
   - os/best-practices/test-roms-and-boot-files-with-fallback.md
@@ -76,6 +76,10 @@ used-block count, Format, Relabel and Workbench disk rename fixes.
   faulty ROM looked like a fix. The hangs come in clusters.
 - Sent several Shell commands joined with `;` and checked only the
   return code, not the result.
+- Named a C global `status` and first read the assembler error as a
+  compiler bug. The cause is `-fno-leading-underscore` (used by the
+  ApolloOS/AROS build): C symbols lose their `_`, and GNU as reads names
+  like `status`, `sr` or `d0` as registers.
 - Left a card file (RAD mountlist) that only works with the trial ROM;
   the flash ROM then could not boot without a hand action.
 
@@ -88,15 +92,15 @@ used-block count, Format, Relabel and Workbench disk rename fixes.
 | `;` starts a comment in a Shell line | (M) | any | `makedir X; rename A B` over the local transport: only makedir ran |
 | afs replies ACTION_DIE twice | (SRC) rom/afs/main.c; AROS c2a7456f08 | any | AN_AsyncPkt alert on RemRAD, gone after the fix |
 | Format reads a disk being overwritten | (M) | Core 12900 | Full Format of a 5 MB RAD disk from the window: checksum requester; none with afs 41.11 |
-| A C global named `status` breaks the m68k build | (M) | n/a | ApolloCrossDev GCC 6.5: GNU as "symbol already defined" for `status`; renamed to `statusmsg` |
+| With `-fno-leading-underscore`, a C symbol named like a 68k register fails in GNU as | (M) | any | ApolloCrossDev GCC 6.5, `-O2 -m68080 -fno-leading-underscore`, `static int <name>; g(&<name>);`: fails for status, sr, pc, usp, ccr, d0, a0, sp, fp, vbr, ssp, zpc, fpcr, fpsr, cacr, acr0, macsr, mask, isp, msp, pcr, fp0, mmusr, tc; builds for bpc, e0, e23, b0, b7, and for every name without the flag |
 
 ## Candidates for distillation
 
 - `os/pitfalls/amigados-semicolon-starts-a-comment.md`: one command per
   line (or a script run with Execute) over the local transport; check
   each step's result.
-- `toolchain/pitfalls/gas-symbol-status-already-defined.md`: a C global named
-  `status` breaks GNU as.
+- `toolchain/pitfalls/gas-register-name-symbols.md`: with
+  `-fno-leading-underscore`, never name a C symbol like a 68k register.
 - `os/pitfalls/aros-afs-action-die-replied-twice.md`: dismount = RemDosEntry,
   ACTION_DIE, put the entry back if refused; afs must reply once.
 - `os/best-practices/test-intermittent-boot-hangs.md`: interleave ROMs,
