@@ -13,9 +13,11 @@ applies_to:
   mode: [os-friendly]
 tags: [rom, soft-kick, apollomap, cold-boot, warm-reboot, remote-testing, trial, fallback, startup-sequence, libs]
 related:
+  - os/best-practices/test-intermittent-boot-hangs.md
   - os/apolloos-specific-on-v4.md
   - os/apolloos-and-amigaos-on-v4.md
 sources:
+  - "lessons/2026-12-apolloos-r10-rad.md"
   - "ApolloOS-R10-Dev (private), docs/dev-workflow.md and the dev Startup-Sequence, 2026-12-09 to 2026-12-11"
   - "Measured on the ApolloOS-R10-Dev test V4, Core 12895 and 12899, 2026-12-09 to 2026-12-11: trial ROMs, library trials, power cycles over a switched plug"
 ---
@@ -81,6 +83,24 @@ A dev card written badly gave boot problems that looked like a compiler or
 build fault; the same image written again booted fine. Write card images
 with a tool that verifies the write (for example balenaEtcher), and before
 blaming a build, compare the files on the card with the image.
+
+## Card files that only the trial can handle
+
+A trial often comes with new files on the card (a mountlist, a script). If
+the trial ROM fails, the next cold boot runs the flash ROM with those files,
+and an old module can stop that boot. (M, 2026-12-15) A RAD: mountlist for
+a 10 MB disk stopped the flash ROM (whose ramdrive.device made at most 2 MB)
+at a "Read error" requester that only a hand click could clear. Guard such
+files in the Startup-Sequence by the version of the module they need (for
+example `Version ramdrive.device 41 2`), so an older ROM skips them.
+
+## A second bootable card takes over the boot
+
+A card in a second slot (an SD card, say) that holds a bootable system can
+win the boot over the dev card. The machine then runs that other system,
+which may crash or have no network, and the test looks like a ROM fault.
+(M, 2026-12-16) The sign is two Workbench volumes with the same name.
+Before a remote test series, check which volume the machine booted from.
 
 ## Evidence
 
