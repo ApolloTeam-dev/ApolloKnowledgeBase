@@ -512,8 +512,11 @@ the maintainers, with a report of what changed: rows added, removed or
 changed in the decoder tables, a diff of the guidelines, the hand-written
 files that cite the document or mention a changed instruction, and the KB
 check results. A newer version while that PR is open is added to it as a new
-commit and a comment. A failed download opens an issue, which is closed when
-the downloads work again.
+commit and a comment. Each new or updated PR gets a comment that mentions
+both maintainers (GitHub mails them), and the run shows a warning. While the
+PR is open, the nightly check compares against its branch, so it reports no
+change until the PR is merged. A failed download or a failed run opens an
+issue that mentions the maintainers; it is closed when a run passes again.
 
 The decoder sheet names its core release in a header ("Core 12889"), and the
 converter generates the decoder files for that core. A sheet without the
