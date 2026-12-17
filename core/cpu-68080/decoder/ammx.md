@@ -15,7 +15,7 @@ related:
 sources:
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-15"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
-  - "WDrijver, explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17"
+  - "Gunnar (core developer), explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -33,7 +33,7 @@ The AMMX opcodes as decoded by development Core 12900. AMMX instructions issue o
 - **In this core:** `yes` = implemented in development Core 12900; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
-- **128-bit** (AMMX only; WDrijver, 2026-12-17): `yes` = red in the sheet's "128" column: the new 128-bit form, use these. `coming` = dark green in the "1st p" column: becomes 128-bit (red) in a coming update. `discontinued` = light green in the "1st p" column: will be dropped from the instruction set; don't use it in new code.
+- **128-bit** (AMMX only; Gunnar, 2026-12-17): `yes` = red in the sheet's "128" column: the new 128-bit form, use these. `coming` = dark green in the "1st p" column: becomes 128-bit (red) in a coming update. `discontinued` = light green in the "1st p" column: will be dropped from the instruction set; don't use it in new code.
 
 ### Opcodes (69 forms)
 

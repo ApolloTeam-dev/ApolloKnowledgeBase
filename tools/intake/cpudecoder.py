@@ -20,7 +20,7 @@ to belong to `current_core` in tools/schema.json. Legend (Gunnar, 2026-12-02):
   that core; no grey: implemented;
 - green background in the "2nd pipe" column: the instruction can also run
   in the second pipe (on cores with 3 pipes: second and third).
-AMMX legend (WDrijver, 2026-12-17), for the AMMX sheet's "128" and "1st p"
+AMMX legend (Gunnar, 2026-12-17), for the AMMX sheet's "128" and "1st p"
 columns:
 - red in the "128" column: the new 128-bit form; use these;
 - dark green in the "1st p" column, not red: becomes 128-bit (red) in a
@@ -53,8 +53,8 @@ def retrieved():
 
 LEGEND_SRC = ("Gunnar (core developer), explanation of the decoder sheet's colours, "
               "2026-12-02 (relayed by WDrijver)")
-AMMX_LEGEND_SRC = ("WDrijver, explanation of the AMMX sheet's red and green colours "
-                   "(128-bit, coming, discontinued), 2026-12-17")
+AMMX_LEGEND_SRC = ("Gunnar (core developer), explanation of the AMMX sheet's red and green colours "
+                   "(128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)")
 
 T = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
 X = "urn:oasis:names:tc:opendocument:xmlns:text:1.0"
@@ -341,7 +341,7 @@ READING = [
 ]
 
 AMMX_READING = [
-    "- **128-bit** (AMMX only; WDrijver, 2026-12-17): `yes` = red in the "
+    "- **128-bit** (AMMX only; Gunnar, 2026-12-17): `yes` = red in the "
     "sheet's \"128\" column: the new 128-bit form, use these. `coming` = "
     "dark green in the \"1st p\" column: becomes 128-bit (red) in a coming "
     "update. `discontinued` = light green in the \"1st p\" column: will be "
@@ -454,7 +454,7 @@ def build():
          "implemented in this development core. Otherwise implemented.",
          "- Green background in the \"2nd pipe\" column: can also issue in the "
          "second pipe; on cores with three pipes, in the second and third.",
-         ""] + (["### AMMX legend (WDrijver, 2026-12-17)", "",
+         ""] + (["### AMMX legend (Gunnar, 2026-12-17)", "",
                  "The AMMX sheet has a \"128\" column left of \"1st p\". In the "
                  "AMMX sheet only:", "",
                  "- Red in the \"128\" column: the new 128-bit form; use these.",

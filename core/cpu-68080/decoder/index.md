@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, pipes, index]
 sources:
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-15"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
-  - "WDrijver, explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17"
+  - "Gunnar (core developer), explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -37,7 +37,7 @@ Every opcode form that development Core 12900 decodes, from the core developer's
 - Grey background in the "1st p" column: planned, not yet implemented in this development core. Otherwise implemented.
 - Green background in the "2nd pipe" column: can also issue in the second pipe; on cores with three pipes, in the second and third.
 
-### AMMX legend (WDrijver, 2026-12-17)
+### AMMX legend (Gunnar, 2026-12-17)
 
 The AMMX sheet has a "128" column left of "1st p". In the AMMX sheet only:
 
