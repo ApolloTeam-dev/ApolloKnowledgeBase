@@ -107,7 +107,9 @@ use and esoteric in their use cases. Don't use them. He would remove them
 from the instruction list. Their PRM pages
 ([loadi.md](../cpu-68080/prm/ammx/loadi.md),
 [storei.md](../cpu-68080/prm/ammx/storei.md)) are generated from the PRM
-and still describe them.
+and still describe them. Since 2026-12-17 the decoder sheet marks LOADi and
+STOREi as discontinued: they will be dropped from the instruction set (G;
+[decoder/ammx.md](../cpu-68080/decoder/ammx.md)).
 
 ## Detection
 

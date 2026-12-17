@@ -63,6 +63,10 @@ instruction uses the result of the one before.
 The 11 or 13 cycles per pass vary between runs for every kind alike, not
 with the kind.
 
+TRANSHI / TRANSLO are discontinued: Gunnar (G, 2026-12-17) marks them in the
+decoder sheet as forms that will be dropped from the instruction set
+([decoder/ammx.md](decoder/ammx.md)). Don't use them in new code.
+
 ### What the numbers show
 
 - No AMMX kind measured here is slower than another: a multiply, a
