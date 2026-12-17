@@ -20,6 +20,13 @@ to belong to `current_core` in tools/schema.json. Legend (Gunnar, 2026-12-02):
   that core; no grey: implemented;
 - green background in the "2nd pipe" column: the instruction can also run
   in the second pipe (on cores with 3 pipes: second and third).
+AMMX legend (WDrijver, 2026-12-17), for the AMMX sheet's "128" and "1st p"
+columns:
+- red in the "128" column: the new 128-bit form; use these;
+- dark green in the "1st p" column, not red: becomes 128-bit (red) in a
+  coming update;
+- light green in the "1st p" column: discontinued, will be dropped from
+  the instruction set.
 """
 import json
 import os
@@ -46,12 +53,32 @@ def retrieved():
 
 LEGEND_SRC = ("Gunnar (core developer), explanation of the decoder sheet's colours, "
               "2026-12-02 (relayed by WDrijver)")
+AMMX_LEGEND_SRC = ("WDrijver, explanation of the AMMX sheet's red and green colours "
+                   "(128-bit, coming, discontinued), 2026-12-17")
 
 T = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
 X = "urn:oasis:names:tc:opendocument:xmlns:text:1.0"
 S = "urn:oasis:names:tc:opendocument:xmlns:style:1.0"
 F = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
 GREEN = {"#669900"}
+
+
+def rgb(c):
+    m = re.match(r"#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$", c or "")
+    return tuple(int(x, 16) for x in m.groups()) if m else None
+
+
+def red(c):
+    v = rgb(c)
+    return bool(v) and v[0] >= v[1] + 0x40 and v[0] >= v[2] + 0x40
+
+
+def green(c):
+    """'dark' or 'light' for a green background, else None."""
+    v = rgb(c)
+    if not v or not (v[1] > v[0] + 0x10 and v[1] > v[2] + 0x10):
+        return None
+    return "light" if min(v) >= 0x80 else "dark"
 
 
 def grey(c):
@@ -75,6 +102,12 @@ def sheets():
                 bg[st.get(f"{{{S}}}name")] = c.lower()
     out = {}
     for sh in root.iter(f"{{{T}}}table"):
+        # A cell without a style of its own takes its column's default style
+        # (the AMMX "1st p" column is dark green that way).
+        coldef = []
+        for col in sh.iter(f"{{{T}}}table-column"):
+            n = int(col.get(f"{{{T}}}number-columns-repeated", "1"))
+            coldef += [col.get(f"{{{T}}}default-cell-style-name")] * min(n, 64)
         rows = []
         for r in sh.iter(f"{{{T}}}table-row"):
             cells = []
@@ -87,7 +120,10 @@ def sheets():
                     continue
                 text = " ".join("".join(p.itertext()) for p in c.findall(f"{{{X}}}p")).strip()
                 span = int(c.get(f"{{{T}}}number-columns-spanned", "1"))
-                cells += [(text, bg.get(c.get(f"{{{T}}}style-name")), span)] * n
+                for _ in range(n):
+                    i = len(cells)
+                    style = c.get(f"{{{T}}}style-name") or (coldef[i] if i < len(coldef) else None)
+                    cells.append((text, bg.get(style), span))
             rows.append(cells)
         out[sh.get(f"{{{T}}}name")] = rows
     return out
@@ -192,10 +228,20 @@ def trailing(cells, start):
                     [str(i) for i in range(16)])
 
 
+def wide_column(rows, namecol):
+    """The AMMX sheet's "128" column (left of "1st p"), or None."""
+    for cells in rows[:HEADER_ROWS]:
+        if text(cells, namecol - 3) == "128":
+            return namecol - 3
+    return None
+
+
 def entries(rows, pipe_columns):
-    """Rows of one sheet: name, first word, extension word(s), status, pipe."""
+    """Rows of one sheet: name, first word, extension word(s), status, pipe,
+    and for a sheet with a "128" column the 128-bit state."""
     b0 = first_bit_column(rows)
     namecol = b0 - 1
+    wcol = wide_column(rows, namecol)
     out = []
     for cells in rows:
         name = text(cells, namecol)
@@ -209,8 +255,15 @@ def entries(rows, pipe_columns):
         planned = pipe_columns and grey(colour(cells, namecol - 2))
         pipe2 = pipe_columns and colour(cells, namecol - 1) in GREEN
         marked = bool(colour(cells, namecol))
+        wide = None
+        if wcol is not None and name != "FREE":
+            g = green(colour(cells, namecol - 2))
+            wide = ("yes" if red(colour(cells, wcol)) else
+                    "discontinued" if g == "light" else
+                    "coming" if g == "dark" else "")
         out.append(dict(name=name, w1=w1, ext=ext, more=more, planned=planned,
-                        pipe2=pipe2, marked=marked, line=w1.replace(" ", "")[:4]))
+                        pipe2=pipe2, marked=marked, wide=wide,
+                        line=w1.replace(" ", "")[:4]))
     return out
 
 
@@ -220,7 +273,7 @@ def md(s):
     return s.replace("|", "\\|")
 
 
-def frontmatter(title, tags, related):
+def frontmatter(title, tags, related, wide=False):
     lines = ["---", f'title: "{title}"', "type: reference", f"owner: {OWNER}",
              "status: draft", "origin: official", "basis: [core-developer]",
              "components: [cpu-68080]", "applies_to:", f'  core: "{CORE}"',
@@ -228,7 +281,10 @@ def frontmatter(title, tags, related):
     if related:
         lines.append("related:")
         lines += [f"  - {r}" for r in related]
-    lines += ["sources:", f'  - "{SOURCE_NAME}"', f'  - "{LEGEND_SRC}"',
+    lines += ["sources:", f'  - "{SOURCE_NAME}"', f'  - "{LEGEND_SRC}"']
+    if wide:
+        lines.append(f'  - "{AMMX_LEGEND_SRC}"')
+    lines += [
               f"generated_from: {SOURCE}", "---", "",
               f"<!-- GENERATED by tools/intake/cpudecoder.py from {SOURCE}. Do not edit: "
               "change the original or this script, and regenerate. -->", ""]
@@ -248,8 +304,11 @@ def tidy(lines):
 
 def table(rows, pipe_columns):
     head = ["Instruction", "First word (bits 15..0)", "Extension word(s)"]
+    wide = any(e["wide"] is not None for e in rows)
     if pipe_columns:
         head += ["In this core", "2nd/3rd pipe"]
+    if wide:
+        head += ["128-bit"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for e in rows:
         ext = e["ext"] + (f" + {e['more']}" if e["more"] else "")
@@ -257,6 +316,8 @@ def table(rows, pipe_columns):
         cols = [name, f"`{md(e['w1'])}`", f"`{md(ext)}`" if ext else ""]
         if pipe_columns:
             cols += ["planned" if e["planned"] else "yes", "yes" if e["pipe2"] else ""]
+        if wide:
+            cols += [e["wide"] or ""]
         lines.append("| " + " | ".join(cols) + " |")
     return lines
 
@@ -279,6 +340,14 @@ READING = [
     "meaning the sheet does not state.",
 ]
 
+AMMX_READING = [
+    "- **128-bit** (AMMX only; WDrijver, 2026-12-17): `yes` = red in the "
+    "sheet's \"128\" column: the new 128-bit form, use these. `coming` = "
+    "dark green in the \"1st p\" column: becomes 128-bit (red) in a coming "
+    "update. `discontinued` = light green in the \"1st p\" column: will be "
+    "dropped from the instruction set; don't use it in new code.",
+]
+
 INT_GROUPS = [
     ("int-0.md", "line 0: immediates, bit operations, MOVEP, CAS, the 68080 moves", "0"),
     ("int-1-3.md", "lines 1-3: MOVE and MOVEA", "123"),
@@ -294,9 +363,9 @@ def line_of(e):
     return format(int(b, 2), "x") if re.fullmatch(r"[01]{4}", b) else "?"
 
 
-def doc(name, title, tags, summary, details, related=()):
+def doc(name, title, tags, summary, details, related=(), wide=False, dos=()):
     rel = ([] if name == "index.md" else [f"{OUTDIR}/index.md"]) + list(related)
-    lines = frontmatter(title, tags, rel)
+    lines = frontmatter(title, tags, rel, wide)
     lines += ["## Summary", "", summary, "", "## Details", ""] + details
     lines += ["", "## Differences from AmigaOS / AROS / 68060", "",
               "Every instruction here is decoded by the 68080 core; the forms "
@@ -307,7 +376,7 @@ def doc(name, title, tags, summary, details, related=()):
               "and a form marked `yes` exists only from that core on unless the "
               "PRM lists it.",
               "- DO use the 2nd/3rd pipe column when ordering hot code: two "
-              "pipe-1-only instructions in a row cannot pair.",
+              "pipe-1-only instructions in a row cannot pair.", *dos,
               "- DON'T take encodings from here without the instruction's "
               "description: the sheet gives encodings, not semantics (see "
               "[../prm/index.md](../prm/index.md) and "
@@ -341,12 +410,23 @@ def build():
             ("fpu.md", "FPU (line F, coprocessor 1)", fpu, False,
              "The FPU sheet has no pipe or availability columns; FPU "
              "instructions issue only in the first pipe.")]:
+        wide = any(e["wide"] is not None for e in rows)
         n, t = doc(fname, f"68080 decoder map, {title}",
-                   ["68080", "decoder", "opcodes", fname.split(".")[0]],
+                   ["68080", "decoder", "opcodes", fname.split(".")[0]]
+                   + (["128-bit"] if wide else []),
                    f"The {title} opcodes as decoded by {CORE_RELEASE}. {extra}",
-                   READING + ["", f"### Opcodes ({len(rows)} forms)", ""] + table(rows, pc))
+                   READING + (AMMX_READING if wide else [])
+                   + ["", f"### Opcodes ({len(rows)} forms)", ""] + table(rows, pc),
+                   wide=wide,
+                   dos=(["- DO use the 128-bit forms (`yes` in the 128-bit column) in "
+                         "new AMMX code.",
+                         "- DON'T use `discontinued` forms in new code: they will be "
+                         "dropped from the instruction set."] if wide else []))
         files[n] = t
     planned = [e["name"] for e in ints + ammx + dnow if e["planned"]]
+    wide = {k: [e["name"] for e in ammx if e["wide"] == k]
+            for k in ("yes", "coming", "discontinued")}
+    has_wide = any(e["wide"] is not None for e in ammx)
     pipe2 = [e["name"] for e in ints + ammx + dnow if e["pipe2"]]
     files["index.md"] = doc("index.md", "68080 decoder map (Gunnar's decoder sheet)",
         ["68080", "decoder", "opcodes", "pipes", "index"],
@@ -374,7 +454,15 @@ def build():
          "implemented in this development core. Otherwise implemented.",
          "- Green background in the \"2nd pipe\" column: can also issue in the "
          "second pipe; on cores with three pipes, in the second and third.",
-         "", "### Files", "",
+         ""] + (["### AMMX legend (WDrijver, 2026-12-17)", "",
+                 "The AMMX sheet has a \"128\" column left of \"1st p\". In the "
+                 "AMMX sheet only:", "",
+                 "- Red in the \"128\" column: the new 128-bit form; use these.",
+                 "- Dark green in the \"1st p\" column (and not red): becomes "
+                 "128-bit (red) in a coming update.",
+                 "- Light green in the \"1st p\" column: discontinued; it will be "
+                 "dropped from the instruction set.",
+                 ""] if has_wide else []) + ["### Files", "",
          "| Part | File |", "|---|---|"]
         + [f"| Integer, {title} | [{f}]({f}) |" for f, title, _ in INT_GROUPS]
         + ["| AMMX | [ammx.md](ammx.md) |",
@@ -385,9 +473,16 @@ def build():
            f"FPU: {len(fpu)}.",
            f"- Planned, not yet implemented ({len(planned)}): "
            + (", ".join(md(p) for p in planned) or "none") + ".",
+           *([f"- AMMX 128-bit ({len(wide['yes'])}): "
+              + (", ".join(md(p) for p in wide["yes"]) or "none") + ".",
+              f"- AMMX becoming 128-bit: {len(wide['coming'])} forms; see "
+              "[ammx.md](ammx.md).",
+              f"- AMMX discontinued ({len(wide['discontinued'])}): "
+              + (", ".join(md(p) for p in wide["discontinued"]) or "none") + "."]
+             if has_wide else []),
            f"- Forms that can issue in the second (and third) pipe: {len(pipe2)}, "
            "all integer; see the integer files. AMMX and FPU instructions issue "
-           "only in the first pipe."])[1]
+           "only in the first pipe."], wide=has_wide)[1]
     return files
 
 
