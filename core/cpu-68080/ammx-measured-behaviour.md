@@ -58,7 +58,7 @@ built from the PRM page. The encodings are vasm 2.0g's.
 | `PAVGB 8(A0),b,d` | (a + b + 1) >> 1 per byte, memory operand ([pavgb.md](prm/ammx/pavgb.md)) | as the model |
 | `VPERM #$08192A3B,a,b,d` | byte i = byte (nibble i) of a:b, nibble 0-7 from a, 8-F from b, byte 0 the most significant ([vperm.md](prm/ammx/vperm.md)) | as the model, D and E registers |
 | `C2P ea,d` | result byte k gets bit 7-k of each source byte; source byte 0 goes to bit 7 ([c2p.md](prm/ammx/c2p.md)) | as the model |
-| `MINTERM a0-a3,d` | function = the low byte of the fourth register; result bit = function bit (a<<2 \| b<<1 \| c) ([minterm.md](prm/ammx/minterm.md)) | as the model |
+| `MINTERM a0-a3,d` | function = the low byte of the fourth register; result bit = function bit (a<<2 \| b<<1 \| c) ([minterm.md](prm/ammx/minterm.md)); discontinued (G, 2026-12-17), don't use in new code | as the model |
 | `STOREM b,d,(A1)` | byte i written when bit 7-i of d's low byte is set ([storem.md](prm/ammx/storem.md)) | as the model, all 512 masks; bits above 7 ignored |
 | `LOAD.W #$1234,d` | the word repeated to a quad ([load.md](prm/ammx/load.md)) | `1234123412341234` |
 | condition codes | not affected | CCR $1F and $00 unchanged by PADDUSB |

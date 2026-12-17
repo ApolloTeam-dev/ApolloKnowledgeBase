@@ -1960,6 +1960,23 @@ DEPRECATED_WHY = (
     "ammx-separate-load-and-store.md). The page below is the PRM text.")
 
 
+# AMMX forms the core developer marks as discontinued in the decoder sheet:
+# light green in the AMMX sheet (Gunnar, 2026-12-17, relayed by WDrijver;
+# core/cpu-68080/decoder/ammx.md). The page keeps its status; one line at the
+# top of the body says so.
+DISCONTINUED = {"ammx/loadi.md", "ammx/storei.md", "ammx/trans.md", "ammx/minterm.md"}
+DISCONTINUED_WHY = (
+    "**Discontinued:** Gunnar (core developer, 2026-12-17) marks this "
+    "instruction as discontinued in the decoder sheet: it will be dropped "
+    "from the instruction set. Don't use it in new code; see "
+    "[the AMMX decoder map](../../decoder/ammx.md).")
+
+
+def discontinue(text):
+    marker = "Do not edit: change the original and regenerate. -->\n"
+    return text.replace(marker, marker + "\n" + DISCONTINUED_WHY + "\n", 1)
+
+
 def deprecate(text, superseded_by):
     """Mark a generated page as deprecated: status, superseded_by and a
     reason line after the GENERATED comment."""
@@ -1995,7 +2012,9 @@ def main():
         if rel in DEPRECATED:
             text = deprecate(text, DEPRECATED[rel])
         else:
-            text = keep_status(old, text)
+            text = keep_status(old and old.replace("\n" + DISCONTINUED_WHY + "\n", "", 1), text)
+        if rel in DISCONTINUED:
+            text = discontinue(text)
         files[rel] = text
         if old != text:
             stale.append(rel)

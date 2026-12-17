@@ -95,7 +95,8 @@ pages.
 - Same encoding, new name: STOREILM → **STOREM2**, PACK3216 → **PACKPIX**,
   UNPACK1632 → **UNPACKPIX** (PACKPIX/UNPACKPIX may also have changed
   meaning: not documented), TRANS → TRANS-Hi / TRANS-LO / TRANSi-LO,
-  LSdQ → LSR.Q / LSL.Q.
+  LSdQ → LSR.Q / LSL.Q. TRANS-Hi, TRANS-LO and TRANSi-LO are since marked
+  discontinued (G, 2026-12-17; [decoder/ammx.md](decoder/ammx.md)).
 - The PRM's `abs`/`min`/`max`/`andn` (`$0E81`) are not in the sheet,
   consistent with [isa-notes-measured.md](isa-notes-measured.md).
 
