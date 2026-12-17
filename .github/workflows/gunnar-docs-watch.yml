@@ -3,9 +3,10 @@ name: Watch the core developer's documents
 # Every night: check Gunnar's published documents (sources/official/watch.json)
 # for a new version. On a change, open or update one pull request with the new
 # original, the regenerated knowledge base files and a report for the
-# maintainers. On a failed download, open or update one issue; it is closed
-# again when the downloads work. See tools/watch/gunnar_docs.py and
-# CONTRIBUTING.md section 11.
+# maintainers, mention them in a PR comment (GitHub mails them) and mark the
+# run with a warning. On a failed download or a failed run, open or update one
+# issue that mentions them; it is closed again when a run passes. See
+# tools/watch/gunnar_docs.py and CONTRIBUTING.md section 11.
 #
 # Needs: Settings > Actions > General > "Allow GitHub Actions to create and
 # approve pull requests". The PR is opened with GITHUB_TOKEN, so its author is
@@ -96,26 +97,40 @@ jobs:
           fi
           git add -A sources/official core tools/schema.json
           git commit -q -m "Intake: new version of $NAMES" -m "Found by the nightly check (tools/watch/gunnar_docs.py)."
+          mention=$(echo "$REVIEWERS" | sed 's/^/@/; s/,/ @/g')
           if [ -n "$pr" ]; then
             # Never force-push an open update: maintainers may have added commits.
             git push origin "$BRANCH"
             gh pr comment "$pr" --body-file "$RUNNER_TEMP/report.md"
-            echo "Added a newer version to PR #$pr" >> "$GITHUB_STEP_SUMMARY"
+            what="Added a newer version of $NAMES to PR #$pr"
           else
             # No open update: a leftover branch from a closed PR is replaced.
             git push -f origin "$BRANCH"
-            gh pr create --base main --head "$BRANCH" \
+            url=$(gh pr create --base main --head "$BRANCH" \
               --title "Intake: new version of $NAMES" \
-              --body-file "$RUNNER_TEMP/report.md" --reviewer "$REVIEWERS"
-            echo "Opened a PR for: $NAMES" >> "$GITHUB_STEP_SUMMARY"
+              --body-file "$RUNNER_TEMP/report.md")
+            pr="${url##*/}"
+            what="Opened PR #$pr for a new version of $NAMES"
+            # A refused reviewer request must not fail the run: the mention
+            # below reaches the maintainers either way.
+            reviewers=$(echo "$REVIEWERS" | tr ',' '\n' | jq -R . | jq -cs '{reviewers: .}')
+            echo "$reviewers" | gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$pr/requested_reviewers" --input - >/dev/null || \
+              echo "::warning title=Reviewers not requested::GitHub refused the reviewer request for PR #$pr"
           fi
+          # Notify the maintainers (a mention mails them) and flag the run.
+          gh pr comment "$pr" --body "$mention: a new version of $NAMES was downloaded. Please review and merge this PR. Until then the nightly check compares against this branch, so it reports nothing new."
+          echo "::warning title=New version of the core developer's documents::$what"
+          echo "$what" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report a failed download
         if: steps.watch.outputs.failed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          body="$(sed -n '/^### Not checked/,/^### /p' "$RUNNER_TEMP/report.md" | sed '$d')
+          mention=$(echo "$REVIEWERS" | sed 's/^/@/; s/,/ @/g')
+          body="$mention: a download failed.
+
+          $(sed -n '/^### Not checked/,/^### /p' "$RUNNER_TEMP/report.md" | sed '$d')
 
           Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           issue=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number')
@@ -126,14 +141,31 @@ jobs:
               gh issue create --title "$ISSUE_TITLE" --body "$body"
           fi
 
-      - name: Close the failure issue when the downloads work again
+      - name: Close the failure issue when the check works again
         if: steps.watch.outputs.failed == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           issue=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number')
           if [ -n "$issue" ]; then
-            gh issue close "$issue" --comment "The downloads work again."
+            gh issue close "$issue" --comment "The nightly check works again."
+          fi
+
+      - name: Report a failed run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mention=$(echo "$REVIEWERS" | sed 's/^/@/; s/,/ @/g')
+          run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body="$mention: the nightly check failed. See the run log: $run"
+          echo "::error title=Nightly check failed::See $run"
+          issue=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body "$body" --assignee "$REVIEWERS" || \
+              gh issue create --title "$ISSUE_TITLE" --body "$body"
           fi
 
       - name: Summary
