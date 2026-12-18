@@ -4,11 +4,10 @@ type: best-practice
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [measured, official]
-measured_on: "Core 12895"
+basis: [official]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12895"
+  core: "any"
   os: [any]
 tags: [ammx, pack3216, rgb565, argb32, pixel-conversion, pip]
 related:
@@ -19,7 +18,6 @@ related:
   - core/saga-registers/pip.md
 sources:
   - "Apollo 68080 Programmer's Reference Manual: PACK3216 (core/cpu-68080/prm/ammx/pack3216.md)"
-  - "ApolloOS-Port test/tools/Pack3216Check.c (WDrijver, 2026-12-08), run on a V4 with Core 12895"
   - "ApolloOS-Port os/rom/intuition/dragpip.c: the 16-bit picture of a window shown as SAGA PIP 2 while it is dragged (ApolloOS R10)"
 ---
 
@@ -61,11 +59,10 @@ inline assembler with the encodings vasm gives: `load (a0)+,d2` =
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| C, the shifts above (GCC 6.5, -O2 -m68080) | 7.6 ms for 100,003 pixels | Core 12895 | Pack3216Check, fast RAM to fast RAM |
-| PACK3216 loop above (C for the last 3 pixels) | 0.93 ms for 100,003 pixels (8.2x); every one of the 100,003 results equal to the C result | Core 12895 | Pack3216Check, pseudo-random ARGB pixels |
-| Inside a program: a 400x300 window read from a 32-bit screen and converted for a SAGA PIP | the drag start of ApolloOS R10's PIP window drag 20 ms -> 6 ms (with one other change) | Core 12895 | DragBench, input.device events |
+The behaviour of PACK3216 is the PRM's
+([pack3216.md](../cpu-68080/prm/ammx/pack3216.md)). The speed measurements
+on Core 12895 were removed (WDrijver, 2026-12-18): measure the loop against
+the plain shifts on the current core before relying on a speed-up.
 
 ## When not to use
 

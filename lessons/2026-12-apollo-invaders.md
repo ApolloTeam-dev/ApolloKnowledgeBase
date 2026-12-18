@@ -20,7 +20,6 @@ related:
   - core/cpu-68080/decoder/int-0.md
   - core/cpu-68080/coding-guidelines.md
   - core/cpu-68080/new-instructions-core-12893.md
-  - core/cpu-68080/memory-bandwidth.md
   - toolchain/vasm-assembler.md
 sources:
   - "github.com/WDrijver/ApolloInvaders (private), main 81d8bd0, 2026-12-14: tools/tests/m16mask.s, make bench (src/ApolloInvaders.s, BENCH build), tools/ammx_mnemonics.py, tools/mkkey16.py"

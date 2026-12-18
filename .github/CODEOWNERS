@@ -29,8 +29,6 @@
 /core/best-practices/prefer-library-calls-for-saga-chips.md @WDrijver
 /core/best-practices/simple-1-cycle-instructions-first.md @WDrijver
 /core/best-practices/use-fusable-pairs.md @TuKo1982
-/core/cpu-68080/ammx-measured-behaviour.md @WDrijver
-/core/cpu-68080/ammx-throughput.md @WDrijver
 /core/cpu-68080/bank-prefix.md @TuKo1982
 /core/cpu-68080/branches-and-prediction.md @TuKo1982
 /core/cpu-68080/caches-and-memory.md @TuKo1982
@@ -41,7 +39,6 @@
 /core/cpu-68080/fpu-performance-model.md @TuKo1982
 /core/cpu-68080/index.md @WDrijver
 /core/cpu-68080/isa-notes-measured.md @TuKo1982
-/core/cpu-68080/memory-bandwidth.md @WDrijver
 /core/cpu-68080/new-instructions-core-12883.md @WDrijver
 /core/cpu-68080/new-instructions-core-12893.md @WDrijver
 /core/cpu-68080/performance-counters.md @TuKo1982
@@ -160,18 +157,14 @@
 /core/pitfalls/alu-to-ea-bubble.md @TuKo1982
 /core/pitfalls/ammx-separate-load-and-store.md @WDrijver
 /core/pitfalls/bank-prefix-pitfalls.md @TuKo1982
-/core/pitfalls/beam-position-long-read-tears.md @WDrijver
 /core/pitfalls/bitfield-clobbers-upper-half-of-dn.md @WDrijver
 /core/pitfalls/double-memory-indirect.md @WDrijver
 /core/pitfalls/fpu-47-bit-context-save.md @TuKo1982
 /core/pitfalls/fpu-precision-and-rounding.md @TuKo1982
 /core/pitfalls/fused-copy-overlap.md @TuKo1982
-/core/pitfalls/icache-code-placement.md @WDrijver
 /core/pitfalls/maggie-span-usage.md @TuKo1982
 /core/pitfalls/no-trace-mode-on-regular-cores.md @WDrijver
 /core/pitfalls/pc-relative-destination.md @TuKo1982
-/core/pitfalls/pip-registers-do-not-read-back.md @WDrijver
-/core/pitfalls/pip-width-multiple-of-32.md @WDrijver
 /core/pitfalls/touch-misuse.md @TuKo1982
 /core/saga-3d-maggie/index.md @WDrijver
 /core/saga-3d-maggie/registers.md @TuKo1982
@@ -191,7 +184,6 @@
 /core/saga-registers/sprite-collision.md @WDrijver
 /core/saga-registers/system.md @WDrijver
 /core/saga-video-isabelle/index.md @WDrijver
-/core/saga-video-isabelle/refresh-rates.md @WDrijver
 /examples/saga-pip-overlay-and-chroma-key.md @WDrijver
 /examples/saga-pointer-sprite.md @WDrijver
 /guides/testing-on-v4-hardware.md @WDrijver

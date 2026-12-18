@@ -153,7 +153,8 @@ Every file starts with YAML frontmatter (full spec in `CONTRIBUTING.md`).
   Apollo documentation such as the 68080 PRM, **(SRC)** source code.
 - **Measurements** carry their core (`measured_on`, or `(M, Core NNNNN)`).
   Measured on `current_core` (`tools/schema.json`): an official finding.
-  Measured on an older core: provisional. When your answer relies on a
+  CPU and SAGA measurements (`core/`) exist only for `current_core`; an
+  older one elsewhere is provisional. When your answer relies on a
   provisional measurement, warn that it was measured on that older core and
   is not an official AKB finding, and offer to measure it again on
   `current_core`.

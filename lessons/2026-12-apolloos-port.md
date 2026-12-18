@@ -14,9 +14,7 @@ applies_to:
 tags: [apolloos, r10, port, aros, rom, hunk, i-cache, code-placement, fpu, ammx, interrupts, cache-clear, remote-testing, benchmarks, workbench, jpeg, core-12893]
 related:
   - core/cpu-68080/new-instructions-core-12893.md
-  - core/pitfalls/icache-code-placement.md
   - core/pitfalls/bitfield-clobbers-upper-half-of-dn.md
-  - core/cpu-68080/ammx-throughput.md
   - core/cpu-68080/prm/integer-unit.md
   - core/cpu-68080/coding-guidelines.md
   - core/cpu-68080/performance-counters.md
@@ -160,7 +158,7 @@ AmigaOS 3.2 (R15: conformance suite 318 PASS, 0 FAIL).
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | JPEG wallpaper 1920x1080: 2,021-2,040 ms with the library before the work, 1,022-1,037 ms after, same pixels | (M) ApolloOS-Port docs/perf/plan-picture-dt.md | Core 12893 | C:DTBlit SUM, the two libraries loaded alternately in one boot, 3 runs each, twice |
-| 2 copies of a 4 KB routine 32 KB apart: 5.7x the cycles per call; 16 KB apart: none | (M) [icache-code-placement.md](../core/pitfalls/icache-code-placement.md) | Core 12893 | C:ICacheProbe, interrupts off, minimum of 21, two runs |
+| 2 copies of a 4 KB routine 32 KB apart: 5.7x the cycles per call; 16 KB apart: none | (M) `icache-code-placement.md` (removed 2026-12-18) | Core 12893 | C:ICacheProbe, interrupts off, minimum of 21, two runs |
 | 394 workbench.library rewrites equal to the code they replace | (M) ApolloOS-Port tools/wb080/README.md | Core 12893 | C:Peep080, 32 random states each, registers, CCR, 128 KB memory |
 | CLR16 to a 16-byte aligned address ~1.1 cycles per 16 bytes; STORE, MOVE.L pairs, CLR8 2 | (M) [new-instructions-core-12893.md](../core/cpu-68080/new-instructions-core-12893.md) | Core 12893 | ApolloClrMeasure 1.0, minimum of 31, interrupts off, result checked |
 | MOVE16 (AMMX): nEA source, EA-B destination; the unsupported `d16(An)` destination writes at An and runs the displacement as code | (M) [new-instructions-core-12893.md](../core/cpu-68080/new-instructions-core-12893.md); (G) supported modes 2026-12-06 | Core 12893 | C:Isa12889 tests 77-101 |
@@ -176,9 +174,9 @@ Done with this milestone:
 - [new-instructions-core-12893.md](../core/cpu-68080/new-instructions-core-12893.md):
   Core 12893 measurements, MOVE16 (AMMX) with its supported modes, CLR32,
   clearing speed.
-- [icache-code-placement.md](../core/pitfalls/icache-code-placement.md):
+- `icache-code-placement.md` (removed 2026-12-18):
   code 32 KB apart evicts itself.
-- [ammx-throughput.md](../core/cpu-68080/ammx-throughput.md): every AMMX
+- `ammx-throughput.md` (removed 2026-12-18): every AMMX
   kind at the same rate.
 - [bitfield-clobbers-upper-half-of-dn.md](../core/pitfalls/bitfield-clobbers-upper-half-of-dn.md):
   interrupt code and the upper halves of D0-D7.
