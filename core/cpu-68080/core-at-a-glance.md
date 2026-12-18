@@ -11,6 +11,7 @@ applies_to:
   os: [any]
 tags: [68080, pipes, caches, clock, attnflags, overview]
 related:
+  - core/cpu-68080/design-master.md
   - core/cpu-68080/pipeline-15-stages.md
   - core/cpu-68080/superscalar-issue.md
   - core/cpu-68080/caches-and-memory.md

@@ -44,6 +44,7 @@ converted in [prm/](prm/index.md).
 
 | Topic | File |
 |---|---|
+| The leading design principles of the 68080 (Gunnar's Design Master) and where today's cores stand | [design-master.md](design-master.md) |
 | Key numbers: clock, pipes, caches, AttnFlags | [core-at-a-glance.md](core-at-a-glance.md) |
 | The real 15-stage pipeline | [pipeline-15-stages.md](pipeline-15-stages.md) |
 | Execution units (branch path, EA units, ALUs), 16-byte instruction groups | [execution-units.md](execution-units.md) |
