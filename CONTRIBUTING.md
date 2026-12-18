@@ -249,8 +249,17 @@ text ("on Core 12841") and in `applies_to.core`.
 ### Measurements
 
 Only a measurement on the latest development core release counts as an
-official AKB finding. An older measurement may stay as long as no newer one of
-the same thing exists, but it is provisional.
+official AKB finding.
+
+- **Core-dependent measurements (CPU and SAGA, the files under `core/`)**
+  are kept only for `current_core` (WDrijver, 2026-12-18). When
+  `current_core` is raised, measure them again on the new core or remove
+  them; a claim of the core developer (G) or of official documentation
+  stays.
+- **Other measurements** (toolchain, OS, libraries) do not depend on the
+  core. An older one may stay as long as no newer one of the same thing
+  exists, but it is provisional.
+- Lessons are dated records and keep their measurements.
 
 - `current_core` in `tools/schema.json` names the latest development core.
 - **One measurement per fact.** A file keeps at most one measurement of each
@@ -273,7 +282,7 @@ the same thing exists, but it is provisional.
   without failing.
 - When a new development core is released, a maintainer raises
   `current_core`. Every measurement on the previous core becomes
-  provisional; nothing has to be removed.
+  provisional; under `core/` it is then measured again or removed (above).
 - An (M) tag in a file without `measured` in `basis` is an error.
 
 ---
@@ -524,7 +533,7 @@ header is taken to belong to `current_core` in `tools/schema.json`. When the
 sheet names a newer core than `current_core`, the PR raises `current_core`
 to it: the measurements on the previous core become provisional, and CI
 lists their files as warnings until they are measured again on the new core
-(section 4, "Measurements").
+or, under `core/`, removed (section 4, "Measurements").
 
 A `current_core` raised by hand (not by the intake PR) changes the decoder
 pages too: the sheet has no core header, so its generated pages carry

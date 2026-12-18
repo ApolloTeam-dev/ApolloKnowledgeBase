@@ -31,8 +31,6 @@ converted in [prm/](prm/index.md).
 | Registers (D, A, B, E, FP) | [prm/programming-model.md](prm/programming-model.md) |
 | Integer unit, BANK prefix, 3 operands | [prm/integer-unit.md](prm/integer-unit.md) |
 | AMMX SIMD unit and its instruction format | [prm/ammx-unit.md](prm/ammx-unit.md), [prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) |
-| AMMX instruction throughput measured on Core 12893: every kind at the same rate, dependent chains included | [ammx-throughput.md](ammx-throughput.md) |
-| AMMX behaviour measured on Core 12893: STOREC above 8, VPERM with E registers, Dn upper halves, E registers across task switches | [ammx-measured-behaviour.md](ammx-measured-behaviour.md) |
 | Floating point unit | [prm/fpu-unit.md](prm/fpu-unit.md) |
 | Apollo bit (SR bit 11) | [prm/apollo-bit.md](prm/apollo-bit.md) |
 | Condition codes; address modes `<ea>`, `<nea>`, `<vea>` | [prm/condition-codes.md](prm/condition-codes.md), [prm/address-modes.md](prm/address-modes.md) |
@@ -52,13 +50,12 @@ converted in [prm/](prm/index.md).
 | Branch costs, prediction, predication | [branches-and-prediction.md](branches-and-prediction.md) |
 | FPU performance model | [fpu-performance-model.md](fpu-performance-model.md) |
 | Cache lines, streaming, misses, alignment | [caches-and-memory.md](caches-and-memory.md) |
-| Memory bandwidth measured on Core 12893: copy (MOVE16, AMMX, MOVE.L), fill, hot and cold, misaligned access | [memory-bandwidth.md](memory-bandwidth.md) |
 | BANK prefix, E and B registers | [bank-prefix.md](bank-prefix.md) |
 | ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
 | CCC and IEP counters | [performance-counters.md](performance-counters.md) |
 | Decoder map of Core 12883+: every opcode form, implemented or planned, 2nd/3rd pipe | [decoder/index.md](decoder/index.md) (generated from `sources/official/cpu-decoder/`) |
 | New and changed instructions in Core 12883+ | [new-instructions-core-12883.md](new-instructions-core-12883.md) |
-| The new instructions measured on Core 12893: CLR8/CLR16/CLR32, MOVS/MOVZ, MOVE2, MOVEX, MOVIW, Bcc.S+, MOVE16 (AMMX); CCR effects; clearing speed; the `d16(An)` faults | [new-instructions-core-12893.md](new-instructions-core-12893.md) |
+| The core developer's notes on the new instructions of Cores 12889-12899: field meanings, MOVE16/MOVE8 (AMMX) modes and V registers, acknowledged faults | [new-instructions-core-12893.md](new-instructions-core-12893.md) |
 
 Best practices and pitfalls for the 68080 are in `core/best-practices/` and
 `core/pitfalls/`.

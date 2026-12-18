@@ -75,7 +75,7 @@ every released core yet:
 |---|---|---|
 | 3 pipes, 6 instructions per cycle | 3 decoders. Most cores run 2 pipes; the third is planned. 6 per cycle is the peak of 3 pipes with fused pairs (G, 2026-11-03) | [execution-units.md](execution-units.md), [prm/instruction-fusing.md](prm/instruction-fusing.md) |
 | DSP/MAC for MP3 and audio | `MAC` with accumulators ACC0/ACC1, from Core 12898 | [prm/integer/mac.md](prm/integer/mac.md) |
-| 128-bit AMMX | A beta unit: Core 12893 has no 128-bit forms. Use 128-bit AMMX where possible; 64-bit AMMX will be obsolete (G) | [pipeline-15-stages.md](pipeline-15-stages.md), [ammx-throughput.md](ammx-throughput.md), [decoder/index.md](decoder/index.md) |
+| 128-bit AMMX | A beta unit, not in every released core. Use 128-bit AMMX where possible; 64-bit AMMX will be obsolete (G) | [pipeline-15-stages.md](pipeline-15-stages.md), [decoder/index.md](decoder/index.md) |
 | Address calculation units | Two EA units, which own the 16 address registers | [execution-units.md](execution-units.md) |
 | 3 full integer ALUs | ALUs A, B and C in stage 11 | [pipeline-15-stages.md](pipeline-15-stages.md) |
 | 64-bit FPU | 64-bit (double) floats, fully pipelined; no 80-bit extended format as on the 6888x | [prm/fpu-unit.md](prm/fpu-unit.md), [fpu-performance-model.md](fpu-performance-model.md) |
