@@ -16,7 +16,7 @@ related:
   - core/cpu-68080/new-instructions-core-12883.md
   - core/best-practices/one-stream-per-loop.md
 sources:
-  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-04"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-19"
   - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13 (sources/official/coding-guidelines/additions.txt)"
 generated_from: sources/official/coding-guidelines/coding.txt
 ---
@@ -31,7 +31,7 @@ The core developer's own coding guidelines for the 68080, "Simply 68080 coding g
 
 ### About the original
 
-- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-04. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
+- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-19. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
 - Gunnar's wording is kept as it is, including typing errors. The headings are added for navigation; each part's text is in a text block.
 - The text names no core. Instructions it recommends may not exist in every core: check [decoder/index.md](decoder/index.md) (implemented or planned) and [new-instructions-core-12883.md](new-instructions-core-12883.md).
 - Gunnar's additions that are not in the published text yet are in `sources/official/coding-guidelines/additions.txt`, relayed by WDrijver. They follow the original, under "Additions relayed by WDrijver".
@@ -41,12 +41,13 @@ The core developer's own coding guidelines for the 68080, "Simply 68080 coding g
 ```text
 Depending on Core version the CPU has either 2 decoder or 3 decoder enabled.
 And can do up to 2 or 3 operations per cycle.
-Sometimes 2 instructions can be "fused" to one operation.
+Some pairs of 2 instructions can also be "fused" to be one operation.
 This means with fusing the CPU can do peak up to 6 instructions per cycle.
 
 Instructions are executed as "groups" of 1 to 6 instructions that are executed together.
 An instruction group is max 16 byte long.
-Instruction in the group have to be either fully independant or if depending they need to be a valid fusing bundles.
+Instruction in the group have to be either fully independant
+or if depending they need to be a valid fusing bundles.
 
 There are different instructions types and different units executing them
 ```
@@ -59,16 +60,15 @@ There are different instructions types and different units executing them
    BRA.W   pc-relative jump  with 16bit PC distance
    BRA.L   pc-relative jump  with 32bit PC distance
 
-   BRA="BRANCH" instructions is very fast. And never mispredicted.
-   They typically take 1 cycle. And can be executed as last in an instruction group.
-   This means they can be executed together with other instructions in same cycle.
+   BRA="BRANCH" instructions are very fast. They need 1 cycle and are never mispredicted.
+   BRANCH can be executed with other instructions in same cycle as the last instruction in an instruction group.
 ```
 
 #### 2) BSR.S pc-relative subroutine call, with 8bit PC distance
 
 ```text
    BSR.W  pc-relative subroutine call, with 16bit PC distance
-   BSR.W  pc-relative subroutine call, with 32bit PC distance
+   BSR.L  pc-relative subroutine call, with 32bit PC distance
 
    BSR will put return address on stack.
    BSR "Branch Subroutine" call is very fast. Typically 1 cycle.
@@ -96,7 +96,9 @@ There are different instructions types and different units executing them
 
    DBRA is very fast.
    Its single cycle and can be executed as last in a instruction group.
-   This means together with other instructions in its cycle.
+   This means together with other instructions in the same cycle.
+
+   A simple workloop like doing for example Memoryclr can excute with 1 cycle per loop iteration.
 
 ---------------------------------------------
    good general purpose loop construct, with 32bit counter in D7
@@ -116,6 +118,16 @@ There are different instructions types and different units executing them
 .start:
    dbra.W D7,.loop
 --------------------------------------------
+Fast memclr loop, clearing 16 byte per clock cycle
+At 100 Mhz you reach about 1500 MB/sec clear speed.
+
+   bra.s .start
+.loop:
+   clr16 (A0)+
+.start:
+   dbra.L D7,.loop
+
+---------------------------------------------
 
 Fast memcopy loop:
    bra.s .start
@@ -126,7 +138,7 @@ Fast memcopy loop:
 
 ---------------------------------------------
 
-Aldso fast are:
+Also very fast are:
 
    JSR $absolute
    JSR d16(pc)
@@ -136,24 +148,32 @@ Aldso fast are:
 
    They are all processed by the Icache directly and the Branch target cache very early in the pipeline
    They take typically only 1 CYCLE
-```
 
-### SLOW INSTRUCTIONS
-
-```text
-   calculated branches like
+But these INSTRUCTIONS here are slow:
    JMP (A0)
    JMP 16(A1)
-   JSR 16(A2,D0n)
-   -- these instructionsare computed by the EA unit and take much longer over 4 cycle
+   JSR 16(A2,D0)
+   -- these instructions are computed by the EA unit and they need much longer, over 4 cycle
+
+The CPU pipeline has about 10 stages, simplified it looks like this
 ```
 
-#### 2) EA instructions
+#### 1) Icache = instruction fetch / BTC = Branch target cahce with Branch prediction
+
+#### 2) Decoder = decoding the instruction
+
+#### 3) EA units to compute Address for memory access
+
+#### 4) Data Cache providing 1 read per cycle (up to 16 byte)
+
+#### 5) ALU units to compute
+
+#### 6) Write back /write to Register/Dcache/Memory
+
+#### 3) The Ea units execute instructions like
 
 ```text
-  The two EA units own the 16 Address register.
-
-  The Ea units execute instructions like
+  The EA unit "owns" the Address register
   LEA (ea),An
   ADDA.W #imm,An
   SUBA.L  An/DN,An
@@ -170,7 +190,7 @@ Aldso fast are:
   (an)+ , -(An) Ea modes modes make compact code (short encoding)
 ```
 
-#### 2) most instructions are ALU instructions
+#### 5) most instructions are ALU instructions
 
 ```text
    The ALU units own the DATA register.
@@ -180,15 +200,25 @@ Aldso fast are:
 
 ### CODING RULES
 
-#### 1) try to do it with less instructions. Even if the instruction might be long
+#### 1) try to do it with less instructions
 
 ```text
-  add.l #9,D0 is better than (addq.l #8,D0; addq.l #1,D0)
+  Even if the instruction might be long.
+  one long instruction like "add.l #9,D0"
+  is better than 1 small ones "addq.l #8,D0; addq.l #1,D0"
 ```
 
-#### 2) use shorter encoding if available
+#### 2) 68080 has often several instructions available to create the result
 
 ```text
+   You often have specialized instrucrtions for certain purpose or for certain ranges of data.
+   Try to select always the instruction with the shortest length for doing the job.
+
+   Example
+   move.l #0,(a0)+       = length 6 byte
+   clr.l  (a0)+          = length 2 byte
+   Both instructions do the same
+
    MOVE.L    #im,Dn  = 6 Byte  covers all 32bit immediate / works on all destination EA
    MOVIW.L   #im,Dn  = 4 Byte  covers range of sign extebded 16bit / works on all destination EA
    MOVEQ     #im,Dn  = 2 Byte  covers range of sign extended 8bit  / can only work on Data Regs
@@ -201,20 +231,25 @@ Aldso fast are:
    CMPIW.l  #im,Dn  = 4 byte  covers only sign extended 16bit range / works on all destination EA
 
    use short EA options
-   (An)+ might be better than d16(an)
+   (An)+ is short and advances the pointer for free. Try to use it a lot in your code.
+   if you want to trigger memory streaming. e.g. in a memory copy
+   then you should always use the (an)+ EA mode for reading the data you want the CPU to prefetch
+
+   d16(AN) EA mode makes code bigger, verify if you can use  (An)+ instead using d16(an)
 
    Do not use double memory indirect MODE != ($1234[An],$1234)
    Double memory indirect mode is slow and blocks the core!
 
-   Only exception where using double indirect mode is OK, is a JMP or JSR using it
+   Only exception where using double indirect mode is OK,
+   is a JMP or JSR using it
    jmp (xxx[An])
 ```
 
-#### 3) try to make independant groups of instructionis if possible
+#### 3) try to make independant groups of instructions if possible
 
 ```text
    Exception are FUSING pairs.
-   If a fusing pair is supported than placing this together is best option.
+   If a fusing pair is supported than placing this together is the best option.
 
   Good code example:
    add.l D0,D1       -- 3 instructions using different destination = can go in parallel = good
@@ -243,13 +278,20 @@ Aldso fast are:
 
 ```text
    Most integer instructions are single cycle.
-   There is no code latency that can be solved with unrolling.
+   And DBRA loops are often free.
+   This means there is no code latency that can be solved with unrolling.
+   DO NOT UNROLL!
+
    Try to keep the code short.
    Loops can sometimes/often be free, or very low cost
    (use DBRA.w for loop with 16bit counter and
     DBRA.L for loop with 32bit counter)
 
-   Often NOT unrolling is best.
+   On old slow CPUs people sometimes unrolled to save on the clock the loop needs
+   As 68080 does DBRA nearly for free, this is not useful on 68080
+   and considered BAD coding practise.
+
+   Most often not unrolling is best choice.
    Or very controlled and limited unrolling.
 
    if you want to copy bigger chunks of memory, then unroll maybe
@@ -270,7 +312,7 @@ Aldso fast are:
 #### 5) Code and data placement
 
 ```text
-   Our cachelines are 64byte long,both instruction and data cache.
+   Our cachelines are 64byte long, both instruction and data cache.
 
    Try to keep code and data seperated.
    If you have code and readonly constants, they can share the same 4K page,
@@ -316,20 +358,32 @@ Aldso fast are:
 
    general rule - use Address register for pointers
    use Data register for ALU operations, use Data register for LoopCounters
+```
 
+#### 7) Data alignemnt
+
+```text
+   The 68080 CPU can read and write operants from memory at any alignemnt, for free
+   There is no need to align pointers.
+   Any instruction can operate on any alignment. Also MOVE16 can copy data in any alignment.
+```
+
+#### 8) LOOPS
+
+```text
    good general purpose loop construct
 
    bra.s .start
-.loop
+.loop:
    loopbody
-.start
+.start:
    dbra.l Dn,.loop
 
 very good Loop:
-  bra.s .go
-.loop
-    clr.l (A0)+      -- Ea does update the Pointer! independant from ALU
-.go dbra.l D0,.loop  -- ALU does loop
+    bra.s .go
+.loop:
+     clr.l (A0)+      -- Ea does update the Pointer! independant from ALU
+.go: dbra.l D0,.loop  -- ALU does loop
 ```
 
 #### 8) FPU runs in parallel, FPU instructions have long latency
@@ -346,6 +400,10 @@ very good Loop:
    Datacache reads are free
    You can do 1 data cache read for free per cycle. (assuming cache hit)
    Memory read align does not matter you can read also from 2 cache lines in parallel.
+
+   No 68080 instruction has any aligment restructions.
+   All instruction can read/write from any memory address (also misaligned)
+   Also MOVE16 can read /write also freely to any alignment.
 
    Data Cache will monitor memory access and can prefetch
    sequential reads with increased addr (an)+ are best predicted.
@@ -408,8 +466,8 @@ MOVE2
 
   bra.s go
 Loop:
-   {loopcode}
-   dbra.l D0,Loop
+    {loopcode}
+go:  dbra.l D0,Loop
 ---
 ```
 
@@ -428,9 +486,10 @@ Loop:
 
 #### 6) use CLR8 and CLR16 instructions for memory clears
 
-#### 7) avoid 64Bit AMMX and use 128b AMMX when possible
+#### 7) avoid old 64Bit AMMX
 
 ```text
+    use 128b AMMX when possible.
 64bit AMMX will be obsolete soon.
 ```
 

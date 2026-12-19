@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, ammx, 128-bit]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-15"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-19"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
   - "Gunnar (core developer), explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
@@ -56,25 +56,25 @@ The AMMX opcodes as decoded by development Core 12900. AMMX instructions issue o
 | POR (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1001` | yes |  | yes |
 | PEOR (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1010` | yes |  | yes |
 | PANDN (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1011` | yes |  | yes |
-| PAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1100` | yes |  | coming |
+| PAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1100` | yes |  | yes |
 | FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1101` | yes |  |  |
 | PABS.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1110` | yes |  | coming |
 | PABS.W (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1111` | yes |  | coming |
-| PADD.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0000` | yes |  | coming |
-| PADD.W (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0001` | yes |  | coming |
-| PSUB.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0010` | yes |  | coming |
-| PSUB.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0011` | yes |  | coming |
-| PADDus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0100` | yes |  | coming |
-| PADDss.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0101` | yes |  | coming |
-| PSUBus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0110` | yes |  | coming |
-| PSUBss.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0111` | yes |  | coming |
-| PMUL88 (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1000` | yes |  | coming |
+| PADD.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0000` | yes |  | yes |
+| PADD.W (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0001` | yes |  | yes |
+| PSUB.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0010` | yes |  | yes |
+| PSUB.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0011` | yes |  | yes |
+| PADDus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0100` | yes |  | yes |
+| PADDss.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0101` | yes |  | yes |
+| PSUBus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0110` | yes |  | yes |
+| PSUBss.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0111` | yes |  | yes |
+| PMUL88 (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1000` | yes |  | yes |
 | MULA (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1001` | yes |  | yes |
 | MULHW (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1010` | yes |  | coming |
 | MULLW (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1011` | yes |  | coming |
 | BFLY.B (ea),B,D:D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1100` | yes |  | coming |
 | BFLYw (ea),B,D:D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1101` | yes |  | coming |
-| UNPACKPIX | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1110` | yes |  | coming |
+| UNPACKPIX | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1110` | yes |  | yes |
 | FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1111` | yes |  |  |
 | PCMPeq.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0000` | yes |  | coming |
 | PCMPeq.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0001` | yes |  | coming |
