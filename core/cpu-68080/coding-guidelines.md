@@ -500,9 +500,8 @@ go:  dbra.l D0,Loop
 ```text
 Tips for doing games with Super-AGA
 
-For video display
-
---
+---------------------------------------------------------------
+Video
 
 set the video mode you desire with write to $DFF1F4
 
@@ -516,9 +515,10 @@ You can write there anytime. No need to wait for VBL.
 Go to next frame and render it.
 Rotate all 3 buffers in that way.
 
---
+DO NOT USE OS function WriteChunkyPixel to show/flip a screen!
 
-For Audio playback
+---------------------------------------------------------
+Audio:
 
 Super AGA has 16 DMA audio channel.
 Each channel can play music on its own.
@@ -531,6 +531,9 @@ or use the the CPU for mixing.
 
 You have enough real Hardware channel for the HW to play all you need.
 You should never need to mix with CPU.
+Do not use SDLmixer!
+Do not use AHI!
+Always play audio with SAGA DMA instead!
 
 Supported sample format
 8bit mono
@@ -546,7 +549,36 @@ DMA can play sample in two modes
 The DMA enable bit can be read back.
 By looking at the enable bits, you can check which audio channel is free.
 
---
+----------------------------------------------------------------
+Mousepointer:
+
+SAGA offers a hardware sprite of
+size 32 x 32 pixel
+with 256 own color registers
+with extra 256 50% transparent colors
+
+Make use of this HW Sprite in your games as mouse pointer!
+Do NOT paint a mouse pointer as softpointer with the CPU!
+
+-----------------------------------------------------------------
+
+CPU texturing
+
+We have a special instruction named "TEX"
+This instruction is perfect for doing texturemapping
+as the game Wolfenstein, DOOM ,Duke Nuke do it - or all Amiga 3D textured demos do it.
+If you do texture mapmping with CPU, with 8bit color format then
+use the TEX in your ASM code
+
+------------------------------------------------------------------
+
+MP3 decoding
+
+We have AUDIO DSP MAC instructions.
+The instructions are perfect for MP3 decoding.
+Use these instructions, or use DSP enabled mpega.library from us
+
+------------------------------------------------------------------
 ```
 
 ### Additions relayed by WDrijver
