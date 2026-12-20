@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, 3dnow]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-19"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-20"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -37,8 +37,8 @@ The 3DNOW (FPU operations in the AMMX encoding) opcodes as decoded by developmen
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
-| Fload | `1111 110A BD EA(6)` | `Reg-Dest(4) 0000 RFF0 0001` | planned |  |
-| Fstore | `1111 110A BD EA(6)` | `Reg-B(4) 0000 RFF0 0010` | planned |  |
+| Fload | `1111 110A BD EA(6)` | `Reg-Dest(4) 0000 RFF0 0001` | yes |  |
+| Fstore | `1111 110A BD EA(6)` | `Reg-B(4) 0000 RFF0 0010` | yes |  |
 | FloadM | `1111 110A BD EA(6)` | `Reg-Dest(4) Endreg/count(4) RFF0 0101` | planned |  |
 | FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Endreg/count(4) RFF0 0110` | planned |  |
 | FADD (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1000` | yes |  |

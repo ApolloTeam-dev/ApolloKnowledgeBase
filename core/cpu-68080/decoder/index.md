@@ -11,9 +11,8 @@ applies_to:
   os: [any]
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-19"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-20"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
-  - "Gunnar (core developer), explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -37,14 +36,6 @@ Every opcode form that development Core 12900 decodes, from the core developer's
 - Grey background in the "1st p" column: planned, not yet implemented in this development core. Otherwise implemented.
 - Green background in the "2nd pipe" column: can also issue in the second pipe; on cores with three pipes, in the second and third.
 
-### AMMX legend (Gunnar, 2026-12-17)
-
-The AMMX sheet has a "128" column left of "1st p". In the AMMX sheet only:
-
-- Red in the "128" column: the new 128-bit form; use these.
-- Dark green in the "1st p" column (and not red): becomes 128-bit (red) in a coming update.
-- Light green in the "1st p" column: discontinued; it will be dropped from the instruction set.
-
 ### Files
 
 | Part | File |
@@ -62,10 +53,7 @@ The AMMX sheet has a "128" column left of "1st p". In the AMMX sheet only:
 ### Counts
 
 - Integer forms: 305; AMMX: 69; 3DNOW: 14; FPU: 72.
-- Planned, not yet implemented (24): CLR32, MOVZ2.B, MOVZ2.W, MOVE8.bm (AMMX), MOVE8.wm (AMMX), MOVE32.bm (AMMX), MOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, MOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), Fload, Fstore, FloadM, FstoreM, FSUBR (ea),FB,FD, FNEG (ea),FD, FABS (ea),FD, FCMP (ea),FB, FRECI (ea),FD.
-- AMMX 128-bit (23): SPLATB, SPLATW, SPLATL, PACKPIX, PAND (ea),B,D, POR (ea),B,D, PEOR (ea),B,D, PANDN (ea),B,D, PAVG.B (ea),B,D, PADD.B (ea),B,D, PADD.W (ea),B,D, PSUB.B (ea),B,D, PSUB.w (ea),B,D, PADDus.B (ea),B,D, PADDss.w (ea),B,D, PSUBus.B (ea),B,D, PSUBss.w (ea),B,D, PMUL88 (ea),B,D, MULA (ea),B,D, UNPACKPIX, C2P, BSEL, LSR.Q.
-- AMMX becoming 128-bit: 33 forms; see [ammx.md](ammx.md).
-- AMMX discontinued (6): LOADi (ea),D, TRANS-Hi, TRANS-LO, TRANSi-LO, STOREi B,(ea), MINTERM.
+- Planned, not yet implemented (22): CLR32, MOVZ2.B, MOVZ2.W, MOVE8.bm (AMMX), MOVE8.wm (AMMX), MOVE32.bm (AMMX), MOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, MOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), FloadM, FstoreM, FSUBR (ea),FB,FD, FNEG (ea),FD, FABS (ea),FD, FCMP (ea),FB, FRECI (ea),FD.
 - Forms that can issue in the second (and third) pipe: 130, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
 
 ## Differences from AmigaOS / AROS / 68060
