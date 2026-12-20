@@ -440,6 +440,62 @@ go:  dbra.l D0,Loop
 64bit AMMX will be obsolete soon.
 
 
+--
+CODING SAGA /SUPERAGA
+
+Tips for doing games with Super-AGA
+
+For video display
+
+--
+
+set the video mode you desire with write to $DFF1F4
+
+allocate 3 screenbuffer
+align each to 64byte minimum
+
+render to the frame
+when done then poke the frame addree to screenpointer register $DFF1EC
+You can write there anytime. No need to wait for VBL.
+
+Go to next frame and render it.
+Rotate all 3 buffers in that way.
+
+--
+
+For Audio playback
+
+Super AGA has 16 DMA audio channel.
+Each channel can play music on its own.
+Point the DMA to the audio sample and let it play it.
+There is no limit on the length the DMA can play.
+This means you can play one complete music with DMA by itself.
+
+There is no need to use the CPU for copy samples to buffers
+or use the the CPU for mixing.
+
+You have enough real Hardware channel for the HW to play all you need.
+You should never need to mix with CPU.
+
+
+Supported sample format
+8bit mono
+16bit mono
+16bit stereo
+
+DMA can play sample in two modes
+- looping this is good for music
+- 1shot mode, sample is played once, and DMA for the channel
+  is automatically turned off at end of sample.
+  This is very useful for Sound FX effect, played once
+
+
+The DMA enable bit can be read back.
+By looking at the enable bits, you can check which audio channel is free.
+
+
+
+--
 
 
 

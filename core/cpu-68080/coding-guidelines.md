@@ -16,7 +16,7 @@ related:
   - core/cpu-68080/new-instructions-core-12883.md
   - core/best-practices/one-stream-per-loop.md
 sources:
-  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-19"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-20"
   - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13 (sources/official/coding-guidelines/additions.txt)"
 generated_from: sources/official/coding-guidelines/coding.txt
 ---
@@ -31,7 +31,7 @@ The core developer's own coding guidelines for the 68080, "Simply 68080 coding g
 
 ### About the original
 
-- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-19. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
+- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-20. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
 - Gunnar's wording is kept as it is, including typing errors. The headings are added for navigation; each part's text is in a text block.
 - The text names no core. Instructions it recommends may not exist in every core: check [decoder/index.md](decoder/index.md) (implemented or planned) and [new-instructions-core-12883.md](new-instructions-core-12883.md).
 - Gunnar's additions that are not in the published text yet are in `sources/official/coding-guidelines/additions.txt`, relayed by WDrijver. They follow the original, under "Additions relayed by WDrijver".
@@ -491,6 +491,62 @@ go:  dbra.l D0,Loop
 ```text
     use 128b AMMX when possible.
 64bit AMMX will be obsolete soon.
+
+--
+```
+
+### CODING SAGA /SUPERAGA
+
+```text
+Tips for doing games with Super-AGA
+
+For video display
+
+--
+
+set the video mode you desire with write to $DFF1F4
+
+allocate 3 screenbuffer
+align each to 64byte minimum
+
+render to the frame
+when done then poke the frame addree to screenpointer register $DFF1EC
+You can write there anytime. No need to wait for VBL.
+
+Go to next frame and render it.
+Rotate all 3 buffers in that way.
+
+--
+
+For Audio playback
+
+Super AGA has 16 DMA audio channel.
+Each channel can play music on its own.
+Point the DMA to the audio sample and let it play it.
+There is no limit on the length the DMA can play.
+This means you can play one complete music with DMA by itself.
+
+There is no need to use the CPU for copy samples to buffers
+or use the the CPU for mixing.
+
+You have enough real Hardware channel for the HW to play all you need.
+You should never need to mix with CPU.
+
+Supported sample format
+8bit mono
+16bit mono
+16bit stereo
+
+DMA can play sample in two modes
+- looping this is good for music
+- 1shot mode, sample is played once, and DMA for the channel
+  is automatically turned off at end of sample.
+  This is very useful for Sound FX effect, played once
+
+The DMA enable bit can be read back.
+By looking at the enable bits, you can check which audio channel is free.
+
+--
 ```
 
 ### Additions relayed by WDrijver

@@ -8,7 +8,7 @@
       "kind": "text",
       "converter": "tools/intake/codingguide.py",
       "generated": "core/cpu-68080/coding-guidelines.md",
-      "retrieved": "2026-12-19"
+      "retrieved": "2026-12-20"
     },
     {
       "name": "68080 decoder sheet",
