@@ -15,11 +15,18 @@ related:
   - os/libraries/maggie-library-functions.md
   - core/saga-3d-maggie/registers.md
 sources:
+  - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 15.1 and 15.3-15.8"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17), MaggieLibrary_API.md"
 ---
 
 ## Summary
+
+maggie.library is **the only way a program uses Maggie**, in every
+execution mode, `os-takeover` included (WDrijver, 2026-12-21): it covers
+every function a program needs, it is fast and efficient, and the Maggie
+registers can change in any future core, which only the library follows.
+Never write code that programs the Maggie registers.
 
 Morten's maggie.library drives the V4's Maggie span unit: it does transform,
 lighting, clipping and triangle/polygon setup on the CPU and FPU, and gives
@@ -114,7 +121,8 @@ in `MaggieLibrary_API.md`, and every function with its registers is in
   `tex` {u, v, w}, then `colour` ULONG: 40 bytes. One texture unit; UV 0..1 =
   one tile.
 - The span calls (`magDrawSpan`, `magDrawLinearSpan`) are disabled and do
-  nothing.
+  nothing. Draw with triangles, polygons or sprites; don't program the span
+  unit yourself instead.
 
 ### Draw modes (`magSetDrawMode`, OR the flags)
 
@@ -163,10 +171,12 @@ per draw (`magSetRGB`), multiplied with the texture and the light.
 - Maggie is V4 hardware, so classic AmigaOS has no library for it.
   maggie.library is V4 specific.
 - It relies on BANK-prefixed FPU instructions, which the Apollo team will not
-  support in future cores; see the side-effects pitfall.
+  support in future cores; see the side-effects pitfall. Porting that is the
+  library's job; it is no reason to program Maggie directly.
 
 ## Do / Don't
 
+- DO use maggie.library for all 3D, in every execution mode.
 - DO read [maggie-library-side-effects.md](../pitfalls/maggie-library-side-effects.md)
   first.
 - DO use uploaded buffers and quads/polygons for speed, and
@@ -174,3 +184,6 @@ per draw (`magSetRGB`), multiplied with the texture and the light.
 - DON'T use vertex index `$FFFF`, or expect alpha blending or coloured
   lighting.
 - DON'T call `magDrawSpan`/`magDrawLinearSpan`: they do nothing.
+- DON'T program the Maggie registers (`$DFF250`–`$DFF28F`) yourself, not
+  even for speed or for a missing feature: they can change in any future
+  core. Say what the library lacks instead.

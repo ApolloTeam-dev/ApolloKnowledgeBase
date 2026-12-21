@@ -33,8 +33,8 @@ relative to the knowledge base root.
     the developer's discretion and responsibility.
   - `os-takeover`: `Forbid()` multitasking, use only basic OS calls
     (`AllocMem()`/`FreeMem()`, `Open()`/`Close()`), program the 68080 and
-    SAGA directly, and restore multitasking and the Workbench screen on exit.
-    Typical for games and demos.
+    SAGA directly (except Maggie, see section 2), and restore multitasking
+    and the Workbench screen on exit. Typical for games and demos.
 - **ApolloCrossDev**: the one and only toolchain
   (github.com/WDrijver/ApolloCrossDev).
 
@@ -58,6 +58,11 @@ compiler knowledge is where you will make confident mistakes.
   operating systems. Check `os/apolloos-and-amigaos-on-v4.md`.
 - DON'T access SAGA registers directly in an `os-friendly` project unless the
   developer asks for it. When you do, say so.
+- DON'T program the Maggie (3D) registers in any project or execution mode,
+  `os-takeover` included: use maggie.library (`os/libraries/maggie-library.md`).
+  The registers can change in any future core; only the library follows
+  them. If the developer asks for direct Maggie access, explain this rule
+  and use maggie.library instead.
 - DON'T call OS functions beyond the basic set in an `os-takeover` project,
   and DON'T leave the machine without restoring multitasking and the
   Workbench screen. Check `os/os-takeover.md`.
@@ -112,7 +117,7 @@ you read.
 | Sound | `core/saga-audio-arne/`, `core/saga-registers/` |
 | Memory transfers, DMA | `core/saga-dma-anni/` |
 | SAGA input, board ID, other SAGA registers | `core/saga-registers/` |
-| 3D | `core/saga-3d-maggie/`, `core/saga-registers/` |
+| 3D | `os/libraries/maggie-library.md` (programs use maggie.library only), `core/saga-3d-maggie/` |
 | Board connectors, headers, memory, model differences | `hardware/v4-generic/`, the model's folder in `hardware/` |
 | Using or changing an ApolloOS library | `os/libraries/` |
 | Device drivers | `os/devs/`, plus the `core/` or `hardware/` folder of the hardware involved |

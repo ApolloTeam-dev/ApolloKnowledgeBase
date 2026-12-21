@@ -9,12 +9,17 @@ applies_to:
   core: "any"
   os: [any]
 sources:
-  - "Not yet collected"
+  - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
 ---
 
 ## Summary
 
-Maggie, the SAGA 3D chip.
+Maggie, the SAGA 3D chip. **Programs use Maggie only through
+[maggie.library](../../os/libraries/maggie-library.md)**, in every execution
+mode, `os-takeover` included (WDrijver, 2026-12-21). The library covers every
+function a program needs and is fast; the Maggie registers can change in any
+future core, and only the library follows them. The register pages below are
+for work on maggie.library itself.
 
 **This folder is only partly covered.** It has the official register names
 ([core/saga-registers/maggie-3d.md](../saga-registers/maggie-3d.md)), the
@@ -43,8 +48,11 @@ No content yet.
 
 ## Do / Don't
 
-- DO prefer the library calls (maggie.library) to direct register access: a best
-  practice, not a forced rule (see
+- DO use maggie.library for all 3D: see
+  [os/libraries/maggie-library.md](../../os/libraries/maggie-library.md).
+- DON'T write, suggest or sketch code that programs the Maggie registers
+  (`$DFF250`–`$DFF28F`), in any execution mode: they can change in any
+  future core (see
   [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
 - DON'T invent register addresses, bit meanings or instruction behavior for
   the SAGA 3D (Maggie). Say that the knowledge base does not cover it.

@@ -43,6 +43,7 @@ EX_POINTER = ("Example ApolloPointer.c, github.com/WDrijver/ApolloCrossDev "
 APOLLOOS = ("ApolloOS source, github.com/ApolloTeam-dev/ApolloOS.R10 "
             "arch/m68k-amiga/hidd/sagagfx/sagagfx_hw.h, commit ca5ef46 (2025-06-10)")
 MAGGIE = "maggie.library samples, see os/libraries/maggie-library.md"
+MAGGIE_RULE = "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
 MAGGIE_SRC = "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17)"
 
 ACCESS = {"R": "read", "W": "write", "S": "strobe (a write of any value "
@@ -302,6 +303,21 @@ def library_rule(name, components):
         libs = ["ApolloLib"]
     if not libs:
         return []
+    if libs == ["maggie.library"]:
+        return ["DON'T program these registers in a program, in any execution mode "
+                "(`os-takeover` included): use maggie.library. Its layout can change "
+                "in any future core, and maggie.library follows it (WDrijver, "
+                "2026-12-21). The registers are listed here for work on "
+                "maggie.library itself (see "
+                "[prefer-library-calls-for-saga-chips.md]"
+                "(../best-practices/prefer-library-calls-for-saga-chips.md))."]
+    if "maggie.library" in libs:
+        return ["DO use maggie.library for Maggie: direct access to the Maggie "
+                "registers is not allowed in programs, in any execution mode. For "
+                "Arne and Isabelle, prefer ApolloLib to direct access: a best "
+                "practice, not a forced rule (see "
+                "[prefer-library-calls-for-saga-chips.md]"
+                "(../best-practices/prefer-library-calls-for-saga-chips.md))."]
     return [f"DO prefer the library calls ({' and '.join(libs)}) to direct access "
             "to these registers: a best practice, not a forced rule (see "
             "[prefer-library-calls-for-saga-chips.md]"
@@ -755,13 +771,17 @@ def maggie(rows):
                "Maggie, the SAGA texture-mapping unit, is programmed through registers at "
                "`$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. "
                "This file gives the official names; the behaviour "
-               "is in core/saga-3d-maggie/registers.md.",
+               "is in core/saga-3d-maggie/registers.md. **Programs use "
+               "maggie.library, never these registers** (WDrijver, 2026-12-21): "
+               "the layout can change in any future core. They are listed here "
+               "for work on maggie.library itself.",
                details,
                ["- Classic Amiga chipsets have no texture-mapping unit."],
-               ["DO write TEXSTRT (`$DFF25E`) last: it starts the span.",
+               ["DO write TEXSTRT (`$DFF25E`) last: it starts the span (library "
+                "work only).",
                 "DO check core/saga-3d-maggie/registers.md and its pitfalls for the "
                 "behaviour."],
-               sources=[MAGGIE_SRC], basis=["official", "source-code"],
+               sources=[MAGGIE_SRC, MAGGIE_RULE], basis=["official", "source-code"],
                related=["core/saga-3d-maggie/registers.md",
                         "core/pitfalls/maggie-span-usage.md"])
 
@@ -963,8 +983,10 @@ def index(rows, keep, applied):
                "official SAGA register documentation: video (chunky plane, colour "
                "ports, PIP, pointer), Arne audio, Maggie 3D, input and system "
                "registers. Classic OCS/ECS/AGA registers are not repeated here. "
-               "For Arne, Isabelle and Maggie, prefer the library calls (ApolloLib, "
-               "maggie.library) to direct register access: a best practice, not a "
+               "Maggie is programmed only through maggie.library: its registers "
+               "are listed for work on the library itself and may change in any "
+               "future core. For Arne and Isabelle, prefer the library calls "
+               "(ApolloLib) to direct register access: a best practice, not a "
                "forced rule.",
                details,
                ["- SAGA contains the classic chipset at its classic addresses. The "

@@ -74,7 +74,9 @@ SetFPCR(fpcr);                   /* restore your rounding mode */
 - Wrap each frame in `magBeginScene`/`magEndScene`. Under a full takeover you
   may skip them, but then FPCR is not set to RZ for you.
 - Check the library on every new core: the BANK-prefixed FPU code will need
-  a port when the new FPU encoding arrives.
+  a port when the new FPU encoding arrives. That port is the library's job:
+  keep using maggie.library, and never work around these side effects by
+  programming the Maggie registers yourself (WDrijver, 2026-12-21).
 
 ## Detection
 

@@ -38,7 +38,8 @@ No content yet.
 
 ### Using SAGA features through the OS
 
-- Maggie 3D: [libraries/maggie-library.md](libraries/maggie-library.md),
+- Maggie 3D: always through [libraries/maggie-library.md](libraries/maggie-library.md),
+  never through the Maggie registers (they can change in any future core),
   and read [pitfalls/maggie-library-side-effects.md](pitfalls/maggie-library-side-effects.md)
   first.
 
