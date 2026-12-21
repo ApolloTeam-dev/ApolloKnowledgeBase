@@ -15,6 +15,7 @@ related:
 sources:
   - "WDrijver, definition of the os-takeover execution mode, 2026-11-02"
   - "exec.library autodocs: Forbid(), Permit()"
+  - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
 ---
 
 ## Summary
@@ -31,7 +32,9 @@ restores multitasking and the Workbench screen. Typical for games and demos.
 - Use only basic OS calls: `AllocMem()`/`FreeMem()` for memory and
   `Open()`/`Close()` for files.
 - Focus on direct hardware access, using the 68080 and SAGA chipset
-  features.
+  features. **Except Maggie (3D):** use maggie.library, never the Maggie
+  registers, also in takeover mode (WDrijver, 2026-12-21; see
+  [prefer-library-calls-for-saga-chips.md](../core/best-practices/prefer-library-calls-for-saga-chips.md)).
 - On exit: restore multitasking with `Permit()` and restore the Workbench
   screen.
 
