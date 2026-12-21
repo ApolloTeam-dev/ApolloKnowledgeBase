@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, 3dnow]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-20"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-21"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -33,24 +33,26 @@ The 3DNOW (FPU operations in the AMMX encoding) opcodes as decoded by developmen
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (14 forms)
+### Opcodes (16 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
 | Fload | `1111 110A BD EA(6)` | `Reg-Dest(4) 0000 RFF0 0001` | yes |  |
 | Fstore | `1111 110A BD EA(6)` | `Reg-B(4) 0000 RFF0 0010` | yes |  |
-| FloadM | `1111 110A BD EA(6)` | `Reg-Dest(4) Endreg/count(4) RFF0 0101` | planned |  |
-| FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Endreg/count(4) RFF0 0110` | planned |  |
+| FloadM | `1111 110A BD EA(6)` | `Reg-Dest(4) Endreg/count(4) RFF0 0101` | yes |  |
+| FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Endreg/count(4) RFF0 0110` | yes |  |
 | FADD (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1000` | yes |  |
 | FSUB (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1001` | yes |  |
 | FSUBR (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1010` | planned |  |
 | FMUL (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1011` | yes |  |
 | FDIV (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1100` | yes |  |
 | FSQRT (ea),FD | `1111 110A BD EA(6)` | `0000 Reg-Dest(4) RFF0 1101` | yes |  |
-| FNEG (ea),FD | `1111 110A BD EA(6)` | `0001 Reg-Dest(4) RFF0 1101` | planned |  |
-| FABS (ea),FD | `1111 110A BD EA(6)` | `0010 Reg-Dest(4) RFF0 1101` | planned |  |
-| FCMP (ea),FB | `1111 110A BD EA(6)` | `0011 Reg-B(4) RFF0 1101` | planned |  |
-| FRECI (ea),FD | `1111 110A BD EA(6)` | `0100 Reg-Dest(4) RFF0 1101` | planned |  |
+| FNEG (ea),FD | `1111 110A BD EA(6)` | `0001 Reg-Dest(4) RFF0 1101` | yes |  |
+| FABS (ea),FD | `1111 110A BD EA(6)` | `0010 Reg-Dest(4) RFF0 1101` | yes |  |
+| FCMP (ea),FB | `1111 110A BD EA(6)` | `0011 Reg-B(4) RFF0 1101` | yes |  |
+| FTST (ea) | `1111 110A BD EA(6)` | `0100 0000 RFF0 1101` | yes |  |
+| FINT (ea),FB | `1111 110A BD EA(6)` | `0101 Reg-Dest(4) RFF0 1101` | yes |  |
+| FINTRZ (ea),FB | `1111 110A BD EA(6)` | `0110 Reg-Dest(4) RFF0 1101` | yes |  |
 
 ## Differences from AmigaOS / AROS / 68060
 

@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, fpu]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-20"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-21"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -51,8 +51,8 @@ The FPU (line F, coprocessor 1) opcodes as decoded by development Core 12900. Th
 | FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1011` |
 | FASIN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1100` |
 | FATABH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1101` |
-| FSIN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1101` |
-| FTAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1110` |
+| FSIN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1110` |
+| FTAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1111` |
 | FETOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0000` |
 | FTWOTOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0001` |
 | FTENTOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0010` |

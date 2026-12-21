@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-20"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-21"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -103,8 +103,8 @@ The integer opcodes of line 4: miscellaneous, as decoded by development Core 129
 | RTR | `0100 1110 0111 0111` |  | yes |  |
 | RPC | `0100 1110 0111 1000` |  | yes |  |
 | free | `0100 1110 0111 1001` |  | yes |  |
-| MOVEC to CR | `0100 1110 0111 1010` | `16bit mask(16)` | yes |  |
-| MOVEC from CR | `0100 1110 0111 1011` | `16bit mask(16)` | yes |  |
+| MOVEC to CR | `0100 1110 0111 1010` | `Reg-B(4) Z-LL YYYY XXXX` | yes |  |
+| MOVEC from CR | `0100 1110 0111 1011` | `Reg-B(4) Z-LL ---- ----` | yes |  |
 | JSR | `0100 1110 10 EA(6)` |  | yes |  |
 | JMP | `0100 1110 11 EA(6)` |  | yes | yes |
 | CHK.L | `0100 REG(3) 1 00 EA(6)` |  | yes |  |
