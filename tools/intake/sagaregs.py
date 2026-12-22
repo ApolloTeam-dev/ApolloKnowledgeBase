@@ -826,8 +826,13 @@ def inputs(rows):
                 "USB, wheel or more than 3 buttons."],
                ["DO test bit 0 (connected) before you trust a joypad register.",
                 "DO treat the wheel counter as signed and use the difference between "
-                "two reads."],
-               sources=[APOLLOLIB], basis=["official", "source-code"])
+                "two reads.",
+                "DON'T use `$DFF20A`/`$DFF20C` to tell DB9 devices from USB devices: "
+                "they stayed 0 in a test on Core 12900 (see "
+                "[usb-and-db9-input-share-registers.md]"
+                "(../pitfalls/usb-and-db9-input-share-registers.md))."],
+               sources=[APOLLOLIB], basis=["official", "source-code"],
+               related=["core/pitfalls/usb-and-db9-input-share-registers.md"])
 
 
 BOARDS = [("$01", "V2-V600 (legacy)", "ApolloOS"), ("$02", "V2-V500 (legacy)", "ApolloOS"),

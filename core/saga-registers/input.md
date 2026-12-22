@@ -12,6 +12,7 @@ applies_to:
 tags: [saga, input, joypad, usb, mouse, registers]
 related:
   - core/saga-registers/index.md
+  - core/pitfalls/usb-and-db9-input-share-registers.md
   - core/best-practices/prefer-library-calls-for-saga-chips.md
 sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
@@ -97,3 +98,4 @@ The "vanilla" DB9 ports, with the layout of JOY0DAT/JOY1DAT. The original's inde
 - DO prefer the library calls (ApolloLib) to direct access to these registers: a best practice, not a forced rule (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
 - DO test bit 0 (connected) before you trust a joypad register.
 - DO treat the wheel counter as signed and use the difference between two reads.
+- DON'T use `$DFF20A`/`$DFF20C` to tell DB9 devices from USB devices: they stayed 0 in a test on Core 12900 (see [usb-and-db9-input-share-registers.md](../pitfalls/usb-and-db9-input-share-registers.md)).
