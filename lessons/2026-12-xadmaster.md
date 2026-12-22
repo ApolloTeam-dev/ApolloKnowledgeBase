@@ -42,7 +42,7 @@ compiler problems below came up.
 GCC puts the exception tables (`.eh_frame`) of each object file in the text
 section, behind `.align 2`: any even address. A table that uses a personality
 routine (a function with a destructor to run, or a `catch`) has a pointer to
-that routine, written as `DW_EH_PE_aligned` ($50): the reader first skips to a
+that routine, written as `DW_EH_PE_aligned` (`$50`): the reader first skips to a
 multiple of 4. The size of this field in the table (the augmentation length)
 is fixed when compiling, and is only right when the table starts at a multiple
 of 4. At the other even addresses it can be 2 too small. The unwinder then
@@ -150,7 +150,7 @@ that is linked before libnix.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| `eh0` (table at offset $1F8) catches the exception; `eh2` (table at $1FA, 2 bytes more code, otherwise the same) ends with return code 127 and "Program aborted" | (M) 2026-12-22 | Core 12900 | the test program above, one run each, V4 UniCorn, ApolloOS R10 |
+| `eh0` (table at offset `$1F8`) catches the exception; `eh2` (table at `$1FA`, 2 bytes more code, otherwise the same) ends with return code 127 and "Program aborted" | (M) 2026-12-22 | Core 12900 | the test program above, one run each, V4 UniCorn, ApolloOS R10 |
 | The length in the table is 8 in both files, but the field takes 10 bytes in `eh2` | (SRC) the linked files | any | the bytes of the table, read on the PC |
 | `wmemcpy()` of 4 characters over "????" gives "AB??", with `sizeof(wchar_t)` 4 | (M) 2026-12-22 | Core 12900 | the test program above, V4 UniCorn, ApolloOS R10 |
 | In the RAR client 13 of the 37 exception tables had a wrong length, some of them from `libstdc++`; with `fix_eh()` all 37 are read right | (SRC) xadmaster `client.c` | any | a script that walks the tables in the linked file on the PC |
