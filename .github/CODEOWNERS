@@ -166,6 +166,7 @@
 /core/pitfalls/no-trace-mode-on-regular-cores.md @WDrijver
 /core/pitfalls/pc-relative-destination.md @TuKo1982
 /core/pitfalls/touch-misuse.md @TuKo1982
+/core/pitfalls/usb-and-db9-input-share-registers.md @WDrijver
 /core/saga-3d-maggie/index.md @WDrijver
 /core/saga-3d-maggie/registers.md @TuKo1982
 /core/saga-audio-arne/index.md @WDrijver
