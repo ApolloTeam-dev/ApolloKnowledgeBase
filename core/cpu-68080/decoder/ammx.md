@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-21"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-22"
   - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -73,7 +73,7 @@ The AMMX opcodes as decoded by development Core 12900. AMMX instructions issue o
 | BFLY.B (ea),B,D:D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1100` | yes |  |
 | BFLYw (ea),B,D:D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1101` | yes |  |
 | UNPACKPIX | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1110` | yes |  |
-| FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1111` | yes |  |
+| UNPACKBUSW | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1111` | yes |  |
 | PCMPeq.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0000` | yes |  |
 | PCMPeq.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0001` | yes |  |
 | PCMPhi.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0010` | yes |  |
