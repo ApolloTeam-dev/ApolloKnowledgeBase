@@ -358,7 +358,8 @@ very good Loop:
    Also MOVE16 can read /write also freely to any alignment.
  
    Data Cache will monitor memory access and can prefetch
-   sequential reads with increased addr (an)+ are best predicted.
+   sequential reads with increased addr (an)+ 
+   will trigger prefetching in case of streamign access.
    a normal memcopy predict reliable and memory latency is completely removed with core doing prefetches.
 
    Doing trough memory with increases addresses like (an)+ is fast
@@ -621,3 +622,36 @@ The instructions are perfect for MP3 decoding.
 Use these instructions, or use DSP enabled mpega.library from us
 
 ------------------------------------------------------------------
+PIP:
+ Never code pip directly - Always use Library
+
+------------------------------------------------------------------
+Maggie 3D
+ Never code Maggie 3D directly- Always use library
+
+------------------------------------------------------------------
+
+3D Texture mapping 
+
+Lowende Mapping
+
+For simple direct pixel 256 color texture mapping
+as done in many rotozoomer demos or old games like Doom.
+Use the TEX instruction
+Its ideal for this.
+
+
+Maggie 3D is great for all kind of texture mapping.
+Maggie 3D supports:
+ - compressed truecolor textures
+ - screenmode with 16bit and 32bit
+ - bilinear filtering
+ - Zbuffer check
+ - Alpha blending
+
+For texture mapping use Maggie when possible
+Always usemaggie library for access Maggie 3D hardware.
+Never code direct HW access on Maggie register!
+
+
+

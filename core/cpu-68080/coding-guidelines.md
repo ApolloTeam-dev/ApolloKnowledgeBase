@@ -16,7 +16,7 @@ related:
   - core/cpu-68080/new-instructions-core-12883.md
   - core/best-practices/one-stream-per-loop.md
 sources:
-  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-22"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-23"
   - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13 (sources/official/coding-guidelines/additions.txt)"
 generated_from: sources/official/coding-guidelines/coding.txt
 ---
@@ -31,7 +31,7 @@ The core developer's own coding guidelines for the 68080, "Simply 68080 coding g
 
 ### About the original
 
-- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-22. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
+- Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-23. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
 - Gunnar's wording is kept as it is, including typing errors. The headings are added for navigation; each part's text is in a text block.
 - The text names no core. Instructions it recommends may not exist in every core: check [decoder/index.md](decoder/index.md) (implemented or planned) and [new-instructions-core-12883.md](new-instructions-core-12883.md).
 - Gunnar's additions that are not in the published text yet are in `sources/official/coding-guidelines/additions.txt`, relayed by WDrijver. They follow the original, under "Additions relayed by WDrijver".
@@ -406,7 +406,8 @@ very good Loop:
    Also MOVE16 can read /write also freely to any alignment.
 
    Data Cache will monitor memory access and can prefetch
-   sequential reads with increased addr (an)+ are best predicted.
+   sequential reads with increased addr (an)+
+   will trigger prefetching in case of streamign access.
    a normal memcopy predict reliable and memory latency is completely removed with core doing prefetches.
 
    Doing trough memory with increases addresses like (an)+ is fast
@@ -666,6 +667,35 @@ The instructions are perfect for MP3 decoding.
 Use these instructions, or use DSP enabled mpega.library from us
 
 ------------------------------------------------------------------
+PIP:
+ Never code pip directly - Always use Library
+
+------------------------------------------------------------------
+Maggie 3D
+ Never code Maggie 3D directly- Always use library
+
+------------------------------------------------------------------
+
+3D Texture mapping
+
+Lowende Mapping
+
+For simple direct pixel 256 color texture mapping
+as done in many rotozoomer demos or old games like Doom.
+Use the TEX instruction
+Its ideal for this.
+
+Maggie 3D is great for all kind of texture mapping.
+Maggie 3D supports:
+ - compressed truecolor textures
+ - screenmode with 16bit and 32bit
+ - bilinear filtering
+ - Zbuffer check
+ - Alpha blending
+
+For texture mapping use Maggie when possible
+Always usemaggie library for access Maggie 3D hardware.
+Never code direct HW access on Maggie register!
 ```
 
 ### Additions relayed by WDrijver
