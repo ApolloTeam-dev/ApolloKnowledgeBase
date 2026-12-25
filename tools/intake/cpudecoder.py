@@ -325,6 +325,11 @@ def table(rows, pipe_columns):
 READING = [
     "### Reading the tables",
     "",
+    "- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) "
+    "holds the core developer's rules that the sheet does not show (for example: "
+    "128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th "
+    "register bit by field position), the current colour legend and the known "
+    "errors in the sheet.",
     "- Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` "
     "and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer "
     "name is a field of the given width: `EA(6)` is the 6-bit effective "
@@ -436,6 +441,9 @@ def build():
         "implemented in that core or only planned, and whether it can issue in the "
         "second (and third) pipe.",
         ["### About the original", "",
+         "- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md): "
+         "the rules that go with the sheet, the current colour legend and the "
+         "known errors. Check it with every new sheet release.",
          f"- Original: `{SOURCE}`, Gunnar's decoder sheet. It is leading; these "
          "files are generated from it by `tools/intake/cpudecoder.py`.",
          f"- Each release of the sheet belongs to one development core release; "
