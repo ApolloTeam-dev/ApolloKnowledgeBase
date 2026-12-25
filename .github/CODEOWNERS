@@ -34,6 +34,7 @@
 /core/cpu-68080/caches-and-memory.md @TuKo1982
 /core/cpu-68080/coding-guidelines.md @WDrijver
 /core/cpu-68080/core-at-a-glance.md @TuKo1982
+/core/cpu-68080/decoder-reading-rules.md @WDrijver
 /core/cpu-68080/design-master.md @WDrijver
 /core/cpu-68080/execution-units.md @WDrijver
 /core/cpu-68080/fpu-performance-model.md @TuKo1982
@@ -197,6 +198,7 @@
 /lessons/2026-11-akb-verification.md @WDrijver
 /lessons/2026-11-apolloexplorer.md @WDrijver
 /lessons/2026-11-lide-device.md @WDrijver
+/lessons/2026-12-68080-redesign-decoder-sheet.md @WDrijver
 /lessons/2026-12-ai-architecture-before-ammx.md @paulthetall
 /lessons/2026-12-apollo-invaders.md @WDrijver
 /lessons/2026-12-apolloos-port.md @WDrijver
