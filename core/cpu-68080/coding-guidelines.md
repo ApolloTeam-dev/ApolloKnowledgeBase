@@ -15,9 +15,11 @@ related:
   - core/cpu-68080/decoder/index.md
   - core/cpu-68080/new-instructions-core-12883.md
   - core/best-practices/one-stream-per-loop.md
+  - core/best-practices/use-all-32-registers.md
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-23"
   - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13 (sources/official/coding-guidelines/additions.txt)"
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style: 32 data registers, BANK, new FPU encoding, 128-bit AMMX, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
 generated_from: sources/official/coding-guidelines/coding.txt
 ---
 
@@ -700,7 +702,7 @@ Never code direct HW access on Maggie register!
 
 ### Additions relayed by WDrijver
 
-Gunnar's additions to the guidelines, relayed by WDrijver before they are in the published text, newest last. The worked example, checked against these guidelines, is in [one-stream-per-loop.md](../best-practices/one-stream-per-loop.md).
+Gunnar's additions to the guidelines, relayed by WDrijver before they are in the published text, newest last. Worked out, and checked against these guidelines: streaming in [one-stream-per-loop.md](../best-practices/one-stream-per-loop.md), the coding style with 32 registers in [use-all-32-registers.md](../best-practices/use-all-32-registers.md).
 
 #### Optimise code for streaming (relayed 2026-12-13)
 
@@ -728,6 +730,86 @@ dbra
 So: Optimise code for streaming =
 DO two or more streaming loops with single copy/clear instruction one after the other
 DO NOT combine multiple separate copy/clear instructions in one loop
+```
+
+#### Coding style: 32 data registers, BANK, new FPU encoding, 128-bit AMMX (relayed 2026-12-26)
+
+```text
+Coding Style (update 26-12-2026 by Gunnar)
+==================================
+
+All integer instruction can do 32 data regs
+Some can do this by themselves, for the others use BANK prefix
+This means for integer code you have today 8 address reg and 32 data reg
+
+This should make coding nice and easy
+
+For FPU code, always use the NEW FPU encoding and not use the old FPU instructions
+You have 32 FPU regs available
+use FstoreM and FloadM to save/restore FPU regs
+Never use FMOVEM again
+
+For saving and restoring the 32 dataregs use:
+"DATASTM" = data store multiple and "DATALDM" = data load multiple
+
+For the AMMX
+All AMMX regs are 128bit
+You have 32 Ammx regs v0....v31
+Use VLOADM and VSTOREM to save them
+You can save all 32 regs in 1 instruction
+
+There are some "crossing" instructions that combine vector and data
+for example:
+SPLAT can put bytes/words/long from data to vector
+storewithbitmask uses a bitmask from Data
+Vmove16Count uses a count coming in Data
+
+The general idea is that you use Vector for heavy data pushing
+and that you use Dataregs for control flow, for counting ...
+
+you not bank on ammx or FPU
+ammx and fpu do not need it
+
+For integer you can use bank on ALU instructions
+some can access 32 regs by themselves, for example the new:
+MOVS, MOVZ, MOVE2, MOVEH, MOVEX, or the DIV.L, MUL.L -> They all not need bank
+But the "other" old instructions need bank
+
+Questions: Is there a flag in the excel that tells which need banking? I mean for updating assembler and debugger?
+Answer: If you look at the instructions, you can see it. They have fields like "AA" "BB" which are the extra bits for the operants
+
+Question: AA BB CC not need banking?
+Answer: Yes, they do not need banking. Banking is giving these fields to old instructions, but if an instruction already has them then banking is not used on them
+
+Question: To clearify, We need banking for accessing D8-D31, right?
+Answer: Yes for most old instruction, if you want to use ALL 32 data regs - then BANK enables this
+Some instructions not need bank
+You as programmer , can wisely put your most used variables in the lower 8 regs
+This keeps the instructions as short as possible
+Bank is free from speed
+But will lightly increase program size
+Speedwise using BANK +instruction is same as using just instruction
+
+Some more guidelines about using banking:
+68K encoding is compact
+68K encoding starts with 16bit for an instruction
+in 16bit you can NOT have 32 regs , or 3 opp
+We can not remove banking without breaking 68K compatibility
+this means that motoroles 68k encodingh is size tuned for 2 opp , with 8 regs
+BANK allows any instruction to access 32 regs
+and BANK also gives you 3opp (not all tested for this release) -ignore this now
+You can use the short encoding ... to same space ... if it makes sense
+and if you want the power of 3 opp or 32 regs
+then bank gives you this
+this is perfect
+this gives you easy coding, and full power, with the option for smallest code
+it can not be better
+the 68080 is designed for 3 ALU
+reading 6 regs each cycle and writing 3 regs
+that is a lot of power = this is 9 regs used each clock
+if you only have 8 regs total ... this is a mismatch
+you want more registers .. to be able to use this power fully
+BANK gives you the registers
 ```
 
 ## Differences from AmigaOS / AROS / 68060

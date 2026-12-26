@@ -49,7 +49,7 @@ Ask these four in one go, and suggest the defaults in brackets:
 2. **What it is**, in one sentence, and its **kind**: game, demo, tool,
    application, library, device or datatype.
 3. **Execution mode**: `os-takeover` (games and demos: multitasking off,
-   direct 68080 and SAGA access, OS restored on exit) or `os-friendly`
+   direct 68080 and SAGA access except Maggie, OS restored on exit) or `os-friendly`
    (applications and tools: OS calls). Explain the difference if asked; it
    is in `KB AGENTS.md` section 1 and `KB os/os-takeover.md`.
 4. **Which language(s)**: C, C++ and/or assembler [C].
@@ -63,6 +63,7 @@ can change them later in `AGENTS.md`:
 | Target core | the latest core release. When code uses something that a knowledge base file limits to a minimum core (its `applies_to.core`), tell the developer. |
 | V4 model | any V4 model |
 | ApolloLib | yes, for SAGA sound, pictures, PIP, pointer and input (`KB core/best-practices/prefer-library-calls-for-saga-chips.md`) |
+| maggie.library | required for all 3D, in both modes: never program the Maggie registers (`KB os/libraries/maggie-library.md`) |
 
 ## 2. Create the repository with AKB
 

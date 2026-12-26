@@ -14,9 +14,11 @@ related:
   - core/cpu-68080/execution-units.md
   - core/cpu-68080/superscalar-issue.md
   - core/cpu-68080/bank-prefix.md
+  - core/best-practices/use-all-32-registers.md
   - core/best-practices/pointers-and-indexes-in-address-registers.md
   - core/best-practices/memory-access-patterns.md
 sources:
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver), answer 2"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), rule 9"
 ---
@@ -55,9 +57,10 @@ read and write it.
   it once after the loop.
 - Counters, sums, flags and temporaries of a loop belong in registers, not
   in a variable in memory or on the stack.
-- The 68080 has D0–D31 for ALU work (D8–D31 through the BANK prefix, see
-  [bank-prefix.md](../cpu-68080/bank-prefix.md)): use them before spilling
-  to memory.
+- The 68080 has D0–D31 for ALU work (old
+  instructions reach D8–D31 through the BANK prefix, which costs no speed,
+  see [use-all-32-registers.md](use-all-32-registers.md)): use them before
+  spilling to memory.
 - For C code, check that GCC keeps hot variables in registers (no
   `volatile`, no address taken of a loop variable).
 

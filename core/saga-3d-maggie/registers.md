@@ -15,11 +15,17 @@ related:
   - core/pitfalls/maggie-span-usage.md
   - core/saga-registers/maggie-3d.md
 sources:
+  - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 15.7"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17)"
 ---
 
 ## Summary
+
+**For work on maggie.library only.** Programs use
+[maggie.library](../../os/libraries/maggie-library.md), never these
+registers, in any execution mode (WDrijver, 2026-12-21): the layout can
+change in any future core, and only the library follows it.
 
 Maggie is the V4's texture-mapping span unit: the CPU sets up one span per
 scanline in registers at `$DFF250`, and writing the length starts it. There
@@ -52,7 +58,9 @@ Read-only and free-running in the library's description (SRC): `+0` texture
 fetches, `+4` depth fetches, `+8` destination fetches, `+12` pixels started
 (including pixels later killed by the depth test or alpha).
 
-### Usage
+### How maggie.library drives the span unit
+
+This describes the library's own code, not a recipe for programs.
 
 - Per span: convert with `fmove.l` (RZ) straight into the U/V registers, set
   destination, U, V and light, then `move.w len,14(a0)`.
@@ -67,6 +75,8 @@ and not covered by the classic hardware reference.
 
 ## Do / Don't
 
-- DO write the start + length register last: it starts the span.
-- DO zero the second-order dU/dV registers once.
+- DON'T program these registers in a program: use maggie.library (see
+  [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
+- In maggie.library itself: write the start + length register last (it
+  starts the span), and zero the second-order dU/dV registers once.
 - See the span usage pitfall.

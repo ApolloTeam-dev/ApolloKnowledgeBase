@@ -4,8 +4,9 @@ name: Watch the core developer's documents
 # for a new version. On a change, open or update one pull request with the new
 # original, the regenerated knowledge base files and a report for the
 # maintainers, mention them in a PR comment (GitHub mails them) and mark the
-# run with a warning. On a failed download or a failed run, open or update one
-# issue that mentions them; it is closed again when a run passes. See
+# run with a warning. On a failed download, a version the check refuses or a
+# failed run, open or update one issue that mentions them and fail the run; the
+# issue is closed again when a run passes. See
 # tools/watch/gunnar_docs.py and CONTRIBUTING.md section 11.
 #
 # Needs: Settings > Actions > General > "Allow GitHub Actions to create and
@@ -57,8 +58,13 @@ jobs:
           pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
           if [ -n "$pr" ]; then
+            main=$(git rev-parse HEAD)
             git fetch -q origin "$BRANCH"
             git switch -c "$BRANCH" FETCH_HEAD
+            # Run main's check and converters, not the branch's older copies.
+            # They stay out of the commit, which adds only sources/official,
+            # core and tools/schema.json.
+            git restore --source="$main" --worktree tools/watch tools/intake
           fi
 
       - name: Check the documents
@@ -122,13 +128,14 @@ jobs:
           echo "::warning title=New version of the core developer's documents::$what"
           echo "$what" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Report a failed download
+      - name: Report a failed download or a refused version
         if: steps.watch.outputs.failed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          REFUSED: ${{ steps.watch.outputs.refused }}
         run: |
           mention=$(echo "$REVIEWERS" | sed 's/^/@/; s/,/ @/g')
-          body="$mention: a download failed.
+          body="$mention: this run could not check: $REFUSED. The knowledge base keeps the version it has.
 
           $(sed -n '/^### Not checked/,/^### /p' "$RUNNER_TEMP/report.md" | sed '$d')
 
@@ -172,4 +179,13 @@ jobs:
         if: always()
         run: |
           echo "Changed: ${{ steps.watch.outputs.names || 'none' }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "Download failures: ${{ steps.watch.outputs.failed }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Not checked (failed or refused): ${{ steps.watch.outputs.refused || 'none' }}" >> "$GITHUB_STEP_SUMMARY"
+
+      # Last, so that "Report a failed run" does not report it a second time.
+      - name: Fail the run when a document was not checked
+        if: steps.watch.outputs.failed == 'true'
+        env:
+          REFUSED: ${{ steps.watch.outputs.refused }}
+        run: |
+          echo "::error title=Document not checked::$REFUSED: download failed or new version refused, see the log of the check and the open issue"
+          exit 1

@@ -18,6 +18,7 @@ related:
 sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17)"
+  - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -25,7 +26,7 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. This file gives the official names; the behaviour is in core/saga-3d-maggie/registers.md.
+Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. This file gives the official names; the behaviour is in core/saga-3d-maggie/registers.md. **Programs use maggie.library, never these registers** (WDrijver, 2026-12-21): the layout can change in any future core. They are listed here for work on maggie.library itself.
 
 ## Details
 
@@ -94,6 +95,6 @@ The library describes them as free-running.
 
 ## Do / Don't
 
-- DO prefer the library calls (maggie.library) to direct access to these registers: a best practice, not a forced rule (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
-- DO write TEXSTRT (`$DFF25E`) last: it starts the span.
+- DON'T program these registers in a program, in any execution mode (`os-takeover` included): use maggie.library. Its layout can change in any future core, and maggie.library follows it (WDrijver, 2026-12-21). The registers are listed here for work on maggie.library itself (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
+- DO write TEXSTRT (`$DFF25E`) last: it starts the span (library work only).
 - DO check core/saga-3d-maggie/registers.md and its pitfalls for the behaviour.

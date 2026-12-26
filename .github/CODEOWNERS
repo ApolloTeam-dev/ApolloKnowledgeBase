@@ -28,12 +28,14 @@
 /core/best-practices/predicated-bcc-over-one-instruction.md @TuKo1982
 /core/best-practices/prefer-library-calls-for-saga-chips.md @WDrijver
 /core/best-practices/simple-1-cycle-instructions-first.md @WDrijver
+/core/best-practices/use-all-32-registers.md @WDrijver
 /core/best-practices/use-fusable-pairs.md @TuKo1982
 /core/cpu-68080/bank-prefix.md @TuKo1982
 /core/cpu-68080/branches-and-prediction.md @TuKo1982
 /core/cpu-68080/caches-and-memory.md @TuKo1982
 /core/cpu-68080/coding-guidelines.md @WDrijver
 /core/cpu-68080/core-at-a-glance.md @TuKo1982
+/core/cpu-68080/decoder-reading-rules.md @WDrijver
 /core/cpu-68080/design-master.md @WDrijver
 /core/cpu-68080/execution-units.md @WDrijver
 /core/cpu-68080/fpu-performance-model.md @TuKo1982
@@ -166,6 +168,7 @@
 /core/pitfalls/no-trace-mode-on-regular-cores.md @WDrijver
 /core/pitfalls/pc-relative-destination.md @TuKo1982
 /core/pitfalls/touch-misuse.md @TuKo1982
+/core/pitfalls/usb-and-db9-input-share-registers.md @WDrijver
 /core/saga-3d-maggie/index.md @WDrijver
 /core/saga-3d-maggie/registers.md @TuKo1982
 /core/saga-audio-arne/index.md @WDrijver
@@ -188,6 +191,7 @@
 /examples/saga-pointer-sprite.md @WDrijver
 /guides/testing-on-v4-hardware.md @WDrijver
 /hardware/index.md @WDrijver
+/hardware/v4-generic/flash-and-rom-layout.md @WDrijver
 /hardware/v4-generic/i2c-header.md @WDrijver
 /hardware/v4-generic/i2c-register.md @WDrijver
 /hardware/v4-generic/memory.md @TuKo1982
@@ -196,6 +200,7 @@
 /lessons/2026-11-akb-verification.md @WDrijver
 /lessons/2026-11-apolloexplorer.md @WDrijver
 /lessons/2026-11-lide-device.md @WDrijver
+/lessons/2026-12-68080-redesign-decoder-sheet.md @WDrijver
 /lessons/2026-12-ai-architecture-before-ammx.md @paulthetall
 /lessons/2026-12-apollo-invaders.md @WDrijver
 /lessons/2026-12-apolloos-port.md @WDrijver
@@ -204,6 +209,7 @@
 /lessons/2026-12-apolloupdate.md @WDrijver
 /lessons/2026-12-arostcp-speed.md @WDrijver
 /lessons/2026-12-local-transport-telemetry.md @WDrijver
+/lessons/2026-12-xadmaster.md @WDrijver
 /os/apolloos-and-amigaos-on-v4.md @WDrijver
 /os/apolloos-specific-on-v4.md @WDrijver
 /os/os-takeover.md @WDrijver

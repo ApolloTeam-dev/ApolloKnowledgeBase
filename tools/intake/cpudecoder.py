@@ -10,8 +10,9 @@ The sheet is leading (CONTRIBUTING.md section 11). Never edit the generated
 files: change the original, or this script, and regenerate. Uses only the
 Python standard library.
 
-The original is a spreadsheet with four sheets (INT, 3DNOW, AMMX, FPU), one
-row per instruction form: the bits of the first opcode word and of the
+The original is a spreadsheet with four sheets (INT, NEWFPU, AMMX, old FPU;
+before 2026-12-25 NEWFPU was called 3DNOW, before 2026-12-26 "old FPU" was
+FPU: see TABS), one row per instruction form: the bits of the first opcode word and of the
 extension word, plus two colour columns. Each release of the sheet belongs
 to one development core release. Newer sheets name it in a header ("Core
 12889"); the script reads it from there. A sheet without that header is taken
@@ -27,6 +28,10 @@ columns:
   coming update;
 - light green in the "1st p" column: discontinued, will be dropped from
   the instruction set.
+Since 2026-12-20 the AMMX sheet has no "128" column and the colours mean
+something else; see STATUS_LEGEND. The layout of the AMMX sheet decides which
+legend applies (NEW_LEGEND). The pipe columns are found by their header, as
+the sheet of 2026-12-26 has one more ("3rd pipe") than the ones before it.
 """
 import json
 import os
@@ -55,6 +60,18 @@ LEGEND_SRC = ("Gunnar (core developer), explanation of the decoder sheet's colou
               "2026-12-02 (relayed by WDrijver)")
 AMMX_LEGEND_SRC = ("Gunnar (core developer), explanation of the AMMX sheet's red and green colours "
                    "(128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)")
+
+STATUS_LEGEND_SRC = ("Gunnar (core developer), colour legend of the decoder sheet, "
+                     "2026-12-20 (relayed by WDrijver)")
+
+# The names each sheet has had, newest first. tools/watch/gunnar_docs.py uses
+# this too, to refuse a file that misses one of them.
+TABS = {
+    "INT": ("INT",),
+    "NEWFPU": ("NEWFPU", "3DNOW"),
+    "AMMX": ("AMMX",),
+    "FPU": ("old FPU", "FPU"),
+}
 
 T = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
 X = "urn:oasis:names:tc:opendocument:xmlns:text:1.0"
@@ -154,7 +171,17 @@ def schema_core():
     return m.group(1)
 
 
+def tab(sh, key):
+    """The name that the sheet TABS calls key has in this original."""
+    for name in TABS[key]:
+        if name in sh:
+            return name
+    raise SystemExit(f"sheet {' or '.join(TABS[key])} missing; the original has "
+                     + ", ".join(sh))
+
+
 SHEETS = sheets()
+DNOW = tab(SHEETS, "NEWFPU")
 CORE_NUMBER = sheet_core(SHEETS)
 CORE_FROM = "sheet header" if CORE_NUMBER else "current_core in tools/schema.json"
 CORE_NUMBER = CORE_NUMBER or schema_core()
@@ -236,12 +263,48 @@ def wide_column(rows, namecol):
     return None
 
 
+PIPE1 = re.compile(r"1st( ?p(ipe)?)?$")
+PIPE2 = re.compile(r"2nd( ?p(ipe)?)?$")
+BIT128 = re.compile(r"128 ?bit$")
+
+
+def header_column(rows, namecol, pattern):
+    """The column left of the names whose header matches pattern, or None."""
+    for cells in rows[:HEADER_ROWS]:
+        for i in range(namecol):
+            if pattern.match(text(cells, i)):
+                return i
+    return None
+
+
+def status_2026_12_20(*colours):
+    """What the first colour that is set says about an instruction, by the
+    legend of 2026-12-20."""
+    c = next((c for c in colours if c and c != "#ffffff"), None)
+    if c is None:
+        return "not stated"
+    if grey(c):
+        return "planned"
+    if green(c):
+        return "drawbacks" if green(c) == "light" else "yes"
+    r, g, b = rgb(c)
+    if b > r and b > g:
+        return "yes"            # blue: new 128-bit form
+    if red(c):
+        return "never use" if max(g, b) < 0x40 else "64-bit"
+    return f"not stated ({c})"
+
+
 def entries(rows, pipe_columns):
     """Rows of one sheet: name, first word, extension word(s), status, pipe,
     and for a sheet with a "128" column the 128-bit state."""
     b0 = first_bit_column(rows)
     namecol = b0 - 1
     wcol = wide_column(rows, namecol)
+    pipe1, pipe2col = (header_column(rows, namecol, p) for p in (PIPE1, PIPE2))
+    if pipe_columns and (pipe1 is None or pipe2col is None):
+        raise SystemExit("no '1st p' or '2nd pipe' header in a sheet that needs them")
+    col128 = header_column(rows, namecol, BIT128)
     out = []
     for cells in rows:
         name = text(cells, namecol)
@@ -251,20 +314,34 @@ def entries(rows, pipe_columns):
             continue
         w1 = word(cells, b0)
         ext = word(cells, b0 + 17) if has_content(cells, b0 + 17) else ""
-        more = trailing(cells, b0 + 33)
-        planned = pipe_columns and grey(colour(cells, namecol - 2))
-        pipe2 = pipe_columns and colour(cells, namecol - 1) in GREEN
-        marked = bool(colour(cells, namecol))
+        more, note = trailing(cells, b0 + 33), ""
+        if NEW_LEGEND and " " in more:      # a remark, not an extension word
+            more, note = "", more
+        planned = pipe_columns and grey(colour(cells, pipe1))
+        status = "planned" if planned else "yes"
+        if pipe_columns and NEW_LEGEND:
+            status = status_2026_12_20(colour(cells, col128) if col128 is not None else None,
+                                       colour(cells, pipe1))
+            planned = status == "planned"
+        pipe2 = pipe_columns and colour(cells, pipe2col) in GREEN
+        marked = colour(cells, namecol) not in (None, "#ffffff")
         wide = None
         if wcol is not None and name != "FREE":
-            g = green(colour(cells, namecol - 2))
+            g = green(colour(cells, pipe1))
             wide = ("yes" if red(colour(cells, wcol)) else
                     "discontinued" if g == "light" else
                     "coming" if g == "dark" else "")
         out.append(dict(name=name, w1=w1, ext=ext, more=more, planned=planned,
                         pipe2=pipe2, marked=marked, wide=wide,
+                        status=status, note=note,
                         line=w1.replace(" ", "")[:4]))
     return out
+
+
+# The legend of 2026-12-20 applies to every sheet whose AMMX sheet has no
+# "128" column of its own (the legend of 2026-12-17).
+_ammx = SHEETS[tab(SHEETS, "AMMX")]
+NEW_LEGEND = wide_column(_ammx, first_bit_column(_ammx) - 1) is None
 
 
 # ------------------------------------------------------------ output
@@ -281,7 +358,7 @@ def frontmatter(title, tags, related, wide=False):
     if related:
         lines.append("related:")
         lines += [f"  - {r}" for r in related]
-    lines += ["sources:", f'  - "{SOURCE_NAME}"', f'  - "{LEGEND_SRC}"']
+    lines += ["sources:", f'  - "{SOURCE_NAME}"', f'  - "{STATUS_LEGEND_SRC if NEW_LEGEND else LEGEND_SRC}"']
     if wide:
         lines.append(f'  - "{AMMX_LEGEND_SRC}"')
     lines += [
@@ -309,15 +386,20 @@ def table(rows, pipe_columns):
         head += ["In this core", "2nd/3rd pipe"]
     if wide:
         head += ["128-bit"]
+    notes = any(e["note"] for e in rows)
+    if notes:
+        head += ["Remark in the sheet"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for e in rows:
         ext = e["ext"] + (f" + {e['more']}" if e["more"] else "")
         name = md(e["name"]) + (" (marked)" if e["marked"] else "")
         cols = [name, f"`{md(e['w1'])}`", f"`{md(ext)}`" if ext else ""]
         if pipe_columns:
-            cols += ["planned" if e["planned"] else "yes", "yes" if e["pipe2"] else ""]
+            cols += [e["status"], "yes" if e["pipe2"] else ""]
         if wide:
             cols += [e["wide"] or ""]
+        if notes:
+            cols += [md(e["note"])]
         lines.append("| " + " | ".join(cols) + " |")
     return lines
 
@@ -325,6 +407,11 @@ def table(rows, pipe_columns):
 READING = [
     "### Reading the tables",
     "",
+    "- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) "
+    "holds the core developer's rules that the sheet does not show (for example: "
+    "128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th "
+    "register bit by field position), the current colour legend and the known "
+    "errors in the sheet.",
     "- Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` "
     "and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer "
     "name is a field of the given width: `EA(6)` is the 6-bit effective "
@@ -339,6 +426,19 @@ READING = [
     "- `(marked)`: the name cell has a background colour in the sheet whose "
     "meaning the sheet does not state.",
 ]
+
+STATUS_LEGEND = [
+    ("yes", "green (supported), or blue: a new 128-bit form, use it, it needs more testing"),
+    ("drawbacks", "light green: available, with drawbacks"),
+    ("planned", "grey: not active in this core, maybe planned"),
+    ("64-bit", "rose: 64-bit AMMX, don't use it, it will be removed"),
+    ("never use", "red: never use it"),
+    ("not stated", "no colour, or one the legend does not have: ask before you use it"),
+]
+if NEW_LEGEND:
+    i = next(i for i, ln in enumerate(READING) if ln.startswith("- **In this core:**"))
+    READING[i] = (f"- **In this core** ({CORE_RELEASE}), from the sheet's colours (Gunnar, "
+                  "2026-12-20): " + "; ".join(f"`{k}` = {v}" for k, v in STATUS_LEGEND) + ".")
 
 AMMX_READING = [
     "- **128-bit** (AMMX only; Gunnar, 2026-12-17): `yes` = red in the "
@@ -386,10 +486,12 @@ def doc(name, title, tags, summary, details, related=(), wide=False, dos=()):
 
 def build():
     sh = SHEETS
-    ints = entries(sh["INT"], True)
-    ammx = entries(sh["AMMX"], True)
-    dnow = entries(sh["3DNOW"], True)
-    fpu = entries(sh["FPU"], False)
+    ints = entries(sh[tab(sh, "INT")], True)
+    ammx = entries(sh[tab(sh, "AMMX")], True)
+    dnow = entries(sh[DNOW], True)
+    fpu_rows = sh[tab(sh, "FPU")]
+    fpu_columns = header_column(fpu_rows, first_bit_column(fpu_rows) - 1, PIPE1) is not None
+    fpu = entries(fpu_rows, fpu_columns)
     files = {}
     for fname, title, lines in INT_GROUPS:
         rows = [e for e in ints if line_of(e) in lines]
@@ -403,11 +505,13 @@ def build():
     for fname, title, rows, pc, extra in [
             ("ammx.md", "AMMX", ammx, True,
              "AMMX instructions issue only in the first pipe."),
-            ("3dnow.md", "3DNOW (FPU operations in the AMMX encoding)", dnow, True,
-             "The sheet names these \"3DNOW\": FPU operations with three operands "
+            ("3dnow.md", f"{DNOW} (FPU operations in the AMMX encoding)", dnow, True,
+             f"The sheet names these \"{DNOW}\": FPU operations with three operands "
              "(source, B, destination) in the AMMX encoding space; the sheet "
              "gives no semantics (packed or scalar)."),
-            ("fpu.md", "FPU (line F, coprocessor 1)", fpu, False,
+            ("fpu.md", "FPU (line F, coprocessor 1)", fpu, fpu_columns,
+             "The old FPU instructions; new code uses the forms in "
+             "[3dnow.md](3dnow.md) (Gunnar, 2026-12-26)." if fpu_columns else
              "The FPU sheet has no pipe or availability columns; FPU "
              "instructions issue only in the first pipe.")]:
         wide = any(e["wide"] is not None for e in rows)
@@ -432,10 +536,13 @@ def build():
         ["68080", "decoder", "opcodes", "pipes", "index"],
         f"Every opcode form that {CORE_RELEASE} decodes, from the core developer's "
         "decoder sheet: integer, AMMX, the FPU operations in the AMMX space "
-        "(\"3DNOW\") and the FPU. For each form: the encoding, whether it is "
+        f"(\"{DNOW}\") and the FPU. For each form: the encoding, whether it is "
         "implemented in that core or only planned, and whether it can issue in the "
         "second (and third) pipe.",
         ["### About the original", "",
+         "- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md): "
+         "the rules that go with the sheet, the current colour legend and the "
+         "known errors. Check it with every new sheet release.",
          f"- Original: `{SOURCE}`, Gunnar's decoder sheet. It is leading; these "
          "files are generated from it by `tools/intake/cpudecoder.py`.",
          f"- Each release of the sheet belongs to one development core release; "
@@ -447,11 +554,15 @@ def build():
          "or cycle counts. What the new instructions do: "
          "[../new-instructions-core-12883.md](../new-instructions-core-12883.md) "
          "and the PRM ([../prm/index.md](../prm/index.md)).",
+         *([] if fpu_columns else [
          "- The FPU sheet has one green cell, at FMOVECR, outside any column with "
-         "a stated meaning; it is not used here.",
-         "", "### Legend (Gunnar, 2026-12-02)", "",
+         "a stated meaning; it is not used here."]),
+         *(["", "### Legend (Gunnar, 2026-12-20)", "",
+            "The colour of the \"1st p\" column, and what the files say for it:", "",
+            *(f"- `{k}`: {v}." for k, v in STATUS_LEGEND)] if NEW_LEGEND else
+           ["", "### Legend (Gunnar, 2026-12-02)", "",
          "- Grey background in the \"1st p\" column: planned, not yet "
-         "implemented in this development core. Otherwise implemented.",
+         "implemented in this development core. Otherwise implemented."]),
          "- Green background in the \"2nd pipe\" column: can also issue in the "
          "second pipe; on cores with three pipes, in the second and third.",
          ""] + (["### AMMX legend (Gunnar, 2026-12-17)", "",
@@ -466,10 +577,10 @@ def build():
          "| Part | File |", "|---|---|"]
         + [f"| Integer, {title} | [{f}]({f}) |" for f, title, _ in INT_GROUPS]
         + ["| AMMX | [ammx.md](ammx.md) |",
-           "| FPU operations in the AMMX space (3DNOW) | [3dnow.md](3dnow.md) |",
+           f"| FPU operations in the AMMX space ({DNOW}) | [3dnow.md](3dnow.md) |",
            "| FPU | [fpu.md](fpu.md) |",
            "", "### Counts", "",
-           f"- Integer forms: {len(ints)}; AMMX: {len(ammx)}; 3DNOW: {len(dnow)}; "
+           f"- Integer forms: {len(ints)}; AMMX: {len(ammx)}; {DNOW}: {len(dnow)}; "
            f"FPU: {len(fpu)}.",
            f"- Planned, not yet implemented ({len(planned)}): "
            + (", ".join(md(p) for p in planned) or "none") + ".",

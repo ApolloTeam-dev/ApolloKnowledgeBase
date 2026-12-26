@@ -2,7 +2,7 @@
 title: "FMOVEM: Move muliple float registers from/to memory"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [cpu-68080]
@@ -77,3 +77,4 @@ Double format:
 ## Do / Don't
 
 - DON'T depend on the Motorola extended layout in memory: the 68080 layout differs. Use FMOVE.D to get all bits of a value.
+- DON'T use FMOVEM in new code: the core developer's rule is FstoreM and FloadM (G, 2026-12-26). Check the core first, see [use-all-32-registers.md](../../../best-practices/use-all-32-registers.md).
