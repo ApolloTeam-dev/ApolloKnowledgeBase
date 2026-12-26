@@ -1072,7 +1072,8 @@ RULES = {
     "MOVEC": ["DON'T write control registers in user mode: MOVEC Rn,Rc is supervisor only. Reading is allowed."],
     "FMOVERZ": ["DON'T use FMOVERZ/FMOVEURZ on V2 cores."],
     "FMOVE": ["DO use FLOADI (D to FP) and FSTOREI (FP to D) when an E register is both operands, so the direction is unambiguous."],
-    "FMOVEM": ["DON'T depend on the Motorola extended layout in memory: the 68080 layout differs. Use FMOVE.D to get all bits of a value."],
+    "FMOVEM": ["DON'T depend on the Motorola extended layout in memory: the 68080 layout differs. Use FMOVE.D to get all bits of a value.",
+               "DON'T use FMOVEM in new code: the core developer's rule is FstoreM and FloadM (G, 2026-12-26). Check the core first, see [use-all-32-registers.md](../../../best-practices/use-all-32-registers.md)."],
     "BANK": ["DON'T use banked address modes (AA/BB = 10 or 11 for the ea): the manual marks them not implemented yet."],
     "PERM": ["DON'T bank address registers in PERM: they show up as En."],
 }
