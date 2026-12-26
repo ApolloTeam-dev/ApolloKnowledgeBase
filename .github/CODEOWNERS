@@ -191,6 +191,7 @@
 /examples/saga-pointer-sprite.md @WDrijver
 /guides/testing-on-v4-hardware.md @WDrijver
 /hardware/index.md @WDrijver
+/hardware/v4-generic/flash-and-rom-layout.md @WDrijver
 /hardware/v4-generic/i2c-header.md @WDrijver
 /hardware/v4-generic/i2c-register.md @WDrijver
 /hardware/v4-generic/memory.md @TuKo1982
