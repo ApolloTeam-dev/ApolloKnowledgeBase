@@ -2,7 +2,7 @@
 title: "SAGA registers (SAGA-specific)"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [core-developer, official, source-code]
 components: [saga-video-isabelle, saga-audio-arne, saga-3d-maggie, general]
@@ -155,7 +155,7 @@ Only `$DFF0xx` and `$DFF1xx` have these read-back shadows (WDrijver, 2026-11-04)
 | `$DFF3FA` | SPI read | R | [system.md](system.md) |
 | `$DFF3FC` | VAMPIRE VERSION | R | [system.md](system.md) |
 
-Not in the original, added from ApolloLib (SRC): PIP 2 at `$DFF3B0`–`$DFF3C2` and its colour port `$DFF37C` ([pip.md](pip.md)); the pointer sprite at `$DFD000`, `$DFF3A8` and `$DFF3AA` ([pointer.md](pointer.md)).
+Not in the original, added from ApolloLib (SRC): PIP 2 at `$DFF3B0`–`$DFF3C2` and its colour port `$DFF37C` ([pip.md](pip.md)); the pointer sprite at `$DFD000` (from Core 12969 `$DFF390` and `$DFF394`), `$DFF3A8` and `$DFF3AA` ([pointer.md](pointer.md)).
 
 ### Corrections to the original
 

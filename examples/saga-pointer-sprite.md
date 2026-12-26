@@ -77,6 +77,10 @@ void MovePointer(WORD x, WORD y)
 }
 ```
 
+**Core 12969 and later** load the image through other registers (see
+[pointer.md](../core/saga-registers/pointer.md)): the example then needs an
+ApolloLib that uses them, and a rebuild.
+
 ## Expected result
 
 - `SetPointerFromBMP("ApolloPointer_Gold_32x32x8.bmp")` returns
