@@ -20,6 +20,7 @@ sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-23"
   - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style: 32 data registers, BANK, new FPU encoding, 128-bit AMMX, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
+  - "Gunnar (core developer), addition to the coding guidelines: Second addition: minimal instructions, no tables, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
 generated_from: sources/official/coding-guidelines/coding.txt
 ---
 
@@ -810,6 +811,33 @@ that is a lot of power = this is 9 regs used each clock
 if you only have 8 regs total ... this is a mismatch
 you want more registers .. to be able to use this power fully
 BANK gives you the registers
+```
+
+#### Second addition: minimal instructions, no tables (relayed 2026-12-26)
+
+```text
+Second Addition (26-12-2026) With the new 128-bit Core design these principles must be obeyed for optimal coding:
+
+using 128bit AMMX should make code smaller and faster and should NOT use new tables
+
+1. Code using a little instructions as possible:
+ iterate your optimisations to get minimal and elegant code
+
+2. Never use tables:
+A. DONT DO:
+we do not want to use "table in memory"
+for example C64 coders
+did do MUL or DIV
+with tables in memory
+instead with clean DIV instruction
+this is something we never want
+falling back to "tables" in memory is a RED FLAG
+
+B. DO:
+we want to do our computing with instructions only, so no tables
+If this somehow fails to seem possible
+and you think you need tables in your coding or if some algorithm got longer in instructions or if one algorithm needed to use a table in memory
+Then we need to trigger the RED FLAG "alarm" notice
 ```
 
 ## Differences from AmigaOS / AROS / 68060

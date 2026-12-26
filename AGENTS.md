@@ -215,6 +215,12 @@ workaround in the knowledge base. Section 2 explains how to debug it.
   address registers, work variables in data registers and never in memory
   (`core/best-practices/pointers-and-indexes-in-address-registers.md`,
   `core/best-practices/keep-work-variables-in-registers.md`).
+- No tables in memory for a computation, and as few instructions as
+  possible (the core developer's rule of 2026-12-26,
+  `core/best-practices/compute-without-tables.md`). When code seems to need
+  such a table, or comes out longer than the code it replaces, raise a
+  **RED FLAG**: tell the user which routine, which table and why, instead
+  of adding the table quietly.
 - Check the code against them before you run it on a V4 or share it, not
   after someone asks. If a rule cannot be followed (the point of a
   reproducer is a plain 68000 form, say), state it in the code and when
