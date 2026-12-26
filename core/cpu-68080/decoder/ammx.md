@@ -7,15 +7,14 @@ origin: official
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12900+"
+  core: "Core 12969+"
   os: [any]
-tags: [68080, decoder, opcodes, ammx, 128-bit]
+tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-19"
-  - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
-  - "Gunnar (core developer), explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -23,7 +22,7 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The AMMX opcodes as decoded by development Core 12900. AMMX instructions issue only in the first pipe.
+The AMMX opcodes as decoded by development Core 12969. AMMX instructions issue only in the first pipe.
 
 ## Details
 
@@ -31,84 +30,54 @@ The AMMX opcodes as decoded by development Core 12900. AMMX instructions issue o
 
 - **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) holds the core developer's rules that the sheet does not show (for example: 128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th register bit by field position), the current colour legend and the known errors in the sheet.
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core:** `yes` = implemented in development Core 12900; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
+- **In this core** (development Core 12969), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
-- **128-bit** (AMMX only; Gunnar, 2026-12-17): `yes` = red in the sheet's "128" column: the new 128-bit form, use these. `coming` = dark green in the "1st p" column: becomes 128-bit (red) in a coming update. `discontinued` = light green in the "1st p" column: will be dropped from the instruction set; don't use it in new code.
 
-### Opcodes (69 forms)
+### Opcodes (40 forms)
 
-| Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe | 128-bit |
+| Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe | Remark in the sheet |
 |---|---|---|---|---|---|
-| LOAD (ea),D | `1111 111A 0D EA(6)` | `0000 Reg-Dest(4) 0000 0001` | yes |  | coming |
-| LOADi (ea),D | `1111 111A 0D EA(6)` | `0001 Reg-Dest(4) 0000 0001` | yes |  | discontinued |
-| SPLATB | `1111 111A 0D EA(6)` | `0100 Reg-Dest(4) 0000 0001` | yes |  | yes |
-| SPLATW | `1111 111A 0D EA(6)` | `1100 Reg-Dest(4) 0000 0001` | yes |  | yes |
-| SPLATL | `1111 111A 0D EA(6)` | `1000 Reg-Dest(4) 0000 0001` | yes |  | yes |
-| TRANS-Hi | `1111 111A BD-- Reg-A(4)` | `0000 Reg-Dest(4) 0000 0010` | yes |  | discontinued |
-| TRANS-LO | `1111 111A BD-- Reg-A(4)` | `0000 Reg-Dest(4) 0000 0011` | yes |  | discontinued |
-| TRANSi-LO | `1111 111A BD-- Reg-A(4)` | `0001 Reg-Dest(4) 0000 0011` | yes |  | discontinued |
-| STORE B,(ea) | `1111 111A B0 EA(6)` | `Reg-B(4) 0000 0000 0100` | yes |  | coming |
-| STOREi B,(ea) | `1111 111A B0 EA(6)` | `Reg-B(4) 0001 0000 0100` | yes |  | discontinued |
-| STOREM B,M,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0000 0101` | yes |  | coming |
-| PACKUSWB B,D,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0110` | yes |  | coming |
-| PACKPIX | `1111 111A BD EA(6)` | `---- ---- 0000 0111` | yes |  | yes |
-| PAND (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1000` | yes |  | yes |
-| POR (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1001` | yes |  | yes |
-| PEOR (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1010` | yes |  | yes |
-| PANDN (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1011` | yes |  | yes |
-| PAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1100` | yes |  | yes |
-| FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1101` | yes |  |  |
-| PABS.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1110` | yes |  | coming |
-| PABS.W (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1111` | yes |  | coming |
-| PADD.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0000` | yes |  | yes |
-| PADD.W (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0001` | yes |  | yes |
-| PSUB.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0010` | yes |  | yes |
-| PSUB.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0011` | yes |  | yes |
-| PADDus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0100` | yes |  | yes |
-| PADDss.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0101` | yes |  | yes |
-| PSUBus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0110` | yes |  | yes |
-| PSUBss.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0111` | yes |  | yes |
-| PMUL88 (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1000` | yes |  | yes |
-| MULA (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1001` | yes |  | yes |
-| MULHW (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1010` | yes |  | coming |
-| MULLW (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1011` | yes |  | coming |
-| BFLY.B (ea),B,D:D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1100` | yes |  | coming |
-| BFLYw (ea),B,D:D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1101` | yes |  | coming |
-| UNPACKPIX | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1110` | yes |  | yes |
-| FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1111` | yes |  |  |
-| PCMPeq.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0000` | yes |  | coming |
-| PCMPeq.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0001` | yes |  | coming |
-| PCMPhi.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0010` | yes |  | coming |
-| PCMPhi.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0011` | yes |  | coming |
-| STOREC B,count,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) CountReg(4) 0010 0100` | yes |  | coming |
-| STOREM2 B,M,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0010 0101` | yes |  | coming |
-| STOREM3.W B,M,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0010 0110` | yes |  | coming |
-| C2P | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1000` | yes |  | yes |
-| BSEL | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1001` | yes |  | yes |
-| MINTERM | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1010` | yes |  | discontinued |
-| FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1011` | yes |  |  |
-| PCMPge.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1100` | yes |  | coming |
-| PCMPge.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1101` | yes |  | coming |
-| PCMPgt.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1110` | yes |  | coming |
-| PCMPgt.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1111` | yes |  | coming |
-| PMINs.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0000` | yes |  | coming |
-| PMINs.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0001` | yes |  | coming |
-| PMINu.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0010` | yes |  | coming |
-| PMINu.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0011` | yes |  | coming |
-| PMAXs.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0100` | yes |  | coming |
-| PMAXs.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0101` | yes |  | coming |
-| PMAXu.b | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0110` | yes |  | coming |
-| PMAXu.w | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 0111` | yes |  | coming |
-| LSR.Q | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 1000` | yes |  | yes |
-| LSL.Q | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 1001` | yes |  | coming |
-| FREE | `1111 111A BD EA(6)` | `---- ---- 0011 1010` | yes |  |  |
-| FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 1011` | yes |  |  |
-| FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 1100` | yes |  |  |
-| FREE | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0011 1101` | yes |  |  |
-| TEX 8/16/32 | `1111 111A BD EA(6)` | `---- ---- 0011 1110` | yes |  | coming |
-| REX | `1111 111A BD EA(6)` | `---- ---- 0011 1111` | yes |  | coming |
-| VPERM (ea),B,D | `1111 111A BD11 1111` | `Reg-B(4) Reg-Dest(4) 0000 Reg-A(4) + 32bit` | yes |  | coming |
+| DATASTM | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0000` | yes |  | works on dataregs!! |
+| SPLATB | `1111 111A 0D EA(6)` | `0100 Reg-Dest(4) 0000 0001` | yes |  | reads Dn.mem.#im |
+| SPLATW | `1111 111A 0D EA(6)` | `1100 Reg-Dest(4) 0000 0001` | yes |  |  |
+| SPLATL | `1111 111A 0D EA(6)` | `1000 Reg-Dest(4) 0000 0001` | yes |  |  |
+| DATALDM | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0010` | yes |  | works on dataregs!! |
+| VLOADM | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0011` | yes |  | Count =0 => 1 reg , count!= means more regs |
+| STOREBitMask B,mask,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0000 0100` | yes |  | mask reg is datareg |
+| VSTOREM B-D,(Ea) | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0101` | yes |  | these instructions are all write to memory |
+| PACKUSWB B,D,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0110` | yes |  |  |
+| PACKPIX B.D(EA) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0111` | yes |  |  |
+| VAND (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1000` | yes |  |  |
+| VOR (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1001` | yes |  |  |
+| VEOR (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1010` | yes |  |  |
+| VANDN (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1011` | yes |  |  |
+| VNOR (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1100` | yes |  |  |
+| BSEL | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1101` | yes |  |  |
+| C2P | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1110` | yes |  |  |
+| P2C | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1111` | yes |  |  |
+| VADD.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0000` | yes |  |  |
+| VADD.W (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0001` | yes |  |  |
+| VSUB.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0010` | yes |  |  |
+| VSUB.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0011` | yes |  |  |
+| VADDus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0100` | yes |  |  |
+| VADDus.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0101` | yes |  |  |
+| VSUBus.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0110` | yes |  |  |
+| VSUBus.w (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 0111` | yes |  |  |
+| VMUL88 (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1000` | yes |  |  |
+| VMULA (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1001` | yes |  |  |
+| VMULHW (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1010` | yes |  |  |
+| VMULLW (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0001 1011` | yes |  |  |
+| UNPACKPIX | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0000` | yes |  | 2 source, and dest pair |
+| UNPACKBUSW | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0001` | yes |  | these instructions all write 2 regs at same time! |
+| MERGEB | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0010` | yes |  | these instructions all write 2 regs at same time! |
+| MERGEW | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0011` | yes |  | these instructions all write 2 regs at same time! |
+| MERGEL | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 0100` | yes |  | these instructions all write 2 regs at same time! |
+| VAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1000` | yes |  |  |
+| VLSR1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0000` | yes |  | Does a shift by 1 bit |
+| VLSL1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0001` | yes |  | Does a shift by 1 bit |
+| TEX | `1111 111A BD EA(6)` | `---- ---- 0011 1110` | yes |  | Texture instructions for BYTE texture they use Address and datat regs |
+| REX | `1111 111A BD EA(6)` | `---- ---- 0011 1111` | yes |  |  |
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -116,8 +85,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in development Core 12900, and a form marked `yes` exists only from that core on unless the PRM lists it.
+- DO check the core: `planned` forms do not exist in development Core 12969, and a form marked `yes` exists only from that core on unless the PRM lists it.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
-- DO use the 128-bit forms (`yes` in the 128-bit column) in new AMMX code.
-- DON'T use `discontinued` forms in new code: they will be dropped from the instruction set.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).

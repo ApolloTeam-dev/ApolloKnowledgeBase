@@ -7,13 +7,12 @@ origin: official
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12900+"
+  core: "Core 12969+"
   os: [any]
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-19"
-  - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
-  - "Gunnar (core developer), explanation of the AMMX sheet's red and green colours (128-bit, coming, discontinued), 2026-12-17 (relayed by WDrijver)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -21,7 +20,7 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-Every opcode form that development Core 12900 decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("3DNOW") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
+Every opcode form that development Core 12969 decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("NEWFPU") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
 
 ## Details
 
@@ -29,22 +28,20 @@ Every opcode form that development Core 12900 decodes, from the core developer's
 
 - **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md): the rules that go with the sheet, the current colour legend and the known errors. Check it with every new sheet release.
 - Original: `sources/official/cpu-decoder/decoder_cpu.ods`, Gunnar's decoder sheet. It is leading; these files are generated from it by `tools/intake/cpudecoder.py`.
-- Each release of the sheet belongs to one development core release; this one to development Core 12900 (taken from the current_core in tools/schema.json). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
+- Each release of the sheet belongs to one development core release; this one to development Core 12969 (taken from the core in sources/official/watch.json: the sheet itself names none, and the core developer has not confirmed the number). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
 - The sheet gives encodings and the two colour marks, no descriptions or cycle counts. What the new instructions do: [../new-instructions-core-12883.md](../new-instructions-core-12883.md) and the PRM ([../prm/index.md](../prm/index.md)).
-- The FPU sheet has one green cell, at FMOVECR, outside any column with a stated meaning; it is not used here.
 
-### Legend (Gunnar, 2026-12-02)
+### Legend (Gunnar, 2026-12-20)
 
-- Grey background in the "1st p" column: planned, not yet implemented in this development core. Otherwise implemented.
+The colour of the "1st p" column, and what the files say for it:
+
+- `yes`: green (supported), or blue: a new 128-bit form, use it, it needs more testing.
+- `drawbacks`: light green: available, with drawbacks.
+- `planned`: grey: not active in this core, maybe planned.
+- `64-bit`: rose: 64-bit AMMX, don't use it, it will be removed.
+- `never use`: red: never use it.
+- `not stated`: no colour, or one the legend does not have: ask before you use it.
 - Green background in the "2nd pipe" column: can also issue in the second pipe; on cores with three pipes, in the second and third.
-
-### AMMX legend (Gunnar, 2026-12-17)
-
-The AMMX sheet has a "128" column left of "1st p". In the AMMX sheet only:
-
-- Red in the "128" column: the new 128-bit form; use these.
-- Dark green in the "1st p" column (and not red): becomes 128-bit (red) in a coming update.
-- Light green in the "1st p" column: discontinued; it will be dropped from the instruction set.
 
 ### Files
 
@@ -57,16 +54,13 @@ The AMMX sheet has a "128" column left of "1st p". In the AMMX sheet only:
 | Integer, lines 8-D: OR, SUB, line A, CMP/EOR, AND/MUL, ADD | [int-8-d.md](int-8-d.md) |
 | Integer, lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP | [int-e-f.md](int-e-f.md) |
 | AMMX | [ammx.md](ammx.md) |
-| FPU operations in the AMMX space (3DNOW) | [3dnow.md](3dnow.md) |
+| FPU operations in the AMMX space (NEWFPU) | [3dnow.md](3dnow.md) |
 | FPU | [fpu.md](fpu.md) |
 
 ### Counts
 
-- Integer forms: 305; AMMX: 69; 3DNOW: 14; FPU: 72.
-- Planned, not yet implemented (24): CLR32, MOVZ2.B, MOVZ2.W, MOVE8.bm (AMMX), MOVE8.wm (AMMX), MOVE32.bm (AMMX), MOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, MOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), Fload, Fstore, FloadM, FstoreM, FSUBR (ea),FB,FD, FNEG (ea),FD, FABS (ea),FD, FCMP (ea),FB, FRECI (ea),FD.
-- AMMX 128-bit (23): SPLATB, SPLATW, SPLATL, PACKPIX, PAND (ea),B,D, POR (ea),B,D, PEOR (ea),B,D, PANDN (ea),B,D, PAVG.B (ea),B,D, PADD.B (ea),B,D, PADD.W (ea),B,D, PSUB.B (ea),B,D, PSUB.w (ea),B,D, PADDus.B (ea),B,D, PADDss.w (ea),B,D, PSUBus.B (ea),B,D, PSUBss.w (ea),B,D, PMUL88 (ea),B,D, MULA (ea),B,D, UNPACKPIX, C2P, BSEL, LSR.Q.
-- AMMX becoming 128-bit: 33 forms; see [ammx.md](ammx.md).
-- AMMX discontinued (6): LOADi (ea),D, TRANS-Hi, TRANS-LO, TRANSi-LO, STOREi B,(ea), MINTERM.
+- Integer forms: 305; AMMX: 40; NEWFPU: 16; FPU: 72.
+- Planned, not yet implemented (16): CLR32, MOVZ2.B, MOVZ2.W, VMOVE8.bm (AMMX), VMOVE8.wm (AMMX), VMOVE32.bm (AMMX), VMOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, VMOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), FSUBR (ea),FB,FD.
 - Forms that can issue in the second (and third) pipe: 130, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
 
 ## Differences from AmigaOS / AROS / 68060
@@ -75,6 +69,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in development Core 12900, and a form marked `yes` exists only from that core on unless the PRM lists it.
+- DO check the core: `planned` forms do not exist in development Core 12969, and a form marked `yes` exists only from that core on unless the PRM lists it.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).

@@ -358,7 +358,8 @@ very good Loop:
    Also MOVE16 can read /write also freely to any alignment.
  
    Data Cache will monitor memory access and can prefetch
-   sequential reads with increased addr (an)+ are best predicted.
+   sequential reads with increased addr (an)+ 
+   will trigger prefetching in case of streamign access.
    a normal memcopy predict reliable and memory latency is completely removed with core doing prefetches.
 
    Doing trough memory with increases addresses like (an)+ is fast
@@ -463,6 +464,62 @@ Rotate all 3 buffers in that way.
 
 DO NOT USE OS function WriteChunkyPixel to show/flip a screen!
 
+Code example to show 640x480 screen
+
+        move.l  #pic,$DFF1EC         	; Set PictureAddr
+        move.w  #$0502,$DFF1F4          ; Set Gfxmode to 640x480 / 16 bit (R5G6B5)
+
+       section pic,DATA_F
+pic    incbin  "titlepic.data"
+pic_e
+---------------------------------
+
+
++-------+----------+-------------------------------------------+
+Video Address Register $DFF1EC (32bit pointer)
++-------+----------+-------------------------------------------+
+Video mode register $DFF1F4   (16bit)
++-------+----------+-------------------------------------------+
+         | BIT#  | FUNCTION | DESCRIPTION                             |
+         +-------+----------+-----------------------------------------+
+         | 15.08 | Resolution  | $00                                  |
+         |       |               $01 = 320x200     60Hz  28Mhz x2 x2  |
+         |       |               $02 = 320x240     60Hz  28Mhz x2 x2  |
+         |       |               $03 = 320x256     60Hz  28Mhz x2 x2  |
+         |       |               $04 = 640x400     60Hz  28Mhz        |
+         |       |               $05 = 640x480     60Hz  28MHz        |
+         |       |               $06 = 640x512     50Hz  28MHz        |
+         |       |               $07 = 960x540     60Hz  42Mhz        |
+         |       |               $08 = 480x270     60Hz  42Mhz x2 x2  |
+         |       |               $09 = 304x224     60Hz  28Mhz x2 x2  |
+         |       |               $0A = 1280x720    50Hz  85Mhz        |
+         |       |               $0B = 640x360     50Hz  85Mhz x2 x2  |
+         |       |               $0C = 800x600     60Hz  42MHz        |
+         |       |               $0D = 1024x768    60Hz  85MHz        |
+         |       |               $0E = 720x576     50Hz  28Mhz        |
+         |       |               $0F = 848x480     60Hz  42MHz        |
+         |       |               $10 = 640x200     60Hz  28Mhz        |
+         |       |               $11 = 1920x1080   24Hz  85Mhz        |
+         |       |               $12 = 1280x1024   50Hz  85Mhz        |
+         |       |               $13 = 1280x800    60Hz  84Mhz        |
+         |       |               $14 = 1440x900    50Hz  85Mhz        |
+         |       |               $15 = 720x405     50Hz  28Mhz        |
+         +-------+----------+-----------------------------------------+ 
+         | 07.00 | Pixelformat | $00                                  |
+         |       |               $01 = 8bit CHUNKY (indexed)          |
+         |       |               $02 = 16bit R5G6B5                   |
+         |       |               $03 = 15bit 1R5G5B5                  |
+         |       |               $04 = 24bit R8G8B8                   |
+         |       |               $05 = 32bit A8R8G8B8                 |
+         |       |               $06 = YUV888                         |
+         |       |               $0E = YUV444                         |
+         |       |               $07 =                                |
+         |       |               $08 = PLANAR 1BIT ATARI              |
+         |       |               $09 = PLANAR 2BIT ATARI              |
+         |       |               $0A = PLANAR 4BIT ATARI              |
+         |       |               $0B = PLANAR 8BIT ATARI              |
+         +-------+----------+-----------------------------------------+ 
+	 
 
 ---------------------------------------------------------
 Audio:
@@ -499,6 +556,42 @@ The DMA enable bit can be read back.
 By looking at the enable bits, you can check which audio channel is free.
 
 
+Code example:
+--      How to play an 16bit AIFF stereo music wave with SAGA
+
+        move.l  #musi+64,$DFF400		; Set 32bit Ptr (skipp AIFF 64byte header)
+        move.l  #(musi_e-musi-64)/8,$DFF404	; Set 32bit Length (length in stereo pairs)
+        move.w  #$FFFF,$DFF408			; Set Volume LEFT/RIGHT
+        move.w  #80,$DFF40C			; Set Samplerate 44khz
+        move.w  #04,$DFF40A			; Set 16Bit stereo mode
+        move.w  #$8201,$DFF096			; Enable DMA
+
+
+        section musi,DATA_F
+musi    incbin  "16bitstereo.aiff"
+musi_e
+
+-----------------------------------------------------------
+Example: SND FX
+
+To play SND-FX using the one-shot mode is very useful.
+SAGA Audio mode will stop DMA automatically when the sample is finished
+We will use Audio channel 1 in the example.
+
+
+        move.l  #FX+64,$DFF410		; Set 32bit Ptr (skipp AIFF 64byte header)
+        move.l  #(FX_e-FX-64)/2,$DFF414	; Set 32bit Length (length in pairs of sample)
+        move.w  #$00FF,$DFF418		; Play sample on right speaker
+        move.w  #80,$DFF41C		; Set Samplerate 44khz
+        move.w  #01,$DFF41A		; Set 8Bit One-Shot mode
+        move.w  #$8202,$DFF096		; Enable DMA
+
+        section musi,DATA_F
+FX    incbin  "8bitmonoEXPLOSIONSNDFX.aiff"
+FX_e
+
+
+
 ----------------------------------------------------------------
 Mousepointer:
 
@@ -529,3 +622,36 @@ The instructions are perfect for MP3 decoding.
 Use these instructions, or use DSP enabled mpega.library from us
 
 ------------------------------------------------------------------
+PIP:
+ Never code pip directly - Always use Library
+
+------------------------------------------------------------------
+Maggie 3D
+ Never code Maggie 3D directly- Always use library
+
+------------------------------------------------------------------
+
+3D Texture mapping 
+
+Lowende Mapping
+
+For simple direct pixel 256 color texture mapping
+as done in many rotozoomer demos or old games like Doom.
+Use the TEX instruction
+Its ideal for this.
+
+
+Maggie 3D is great for all kind of texture mapping.
+Maggie 3D supports:
+ - compressed truecolor textures
+ - screenmode with 16bit and 32bit
+ - bilinear filtering
+ - Zbuffer check
+ - Alpha blending
+
+For texture mapping use Maggie when possible
+Always usemaggie library for access Maggie 3D hardware.
+Never code direct HW access on Maggie register!
+
+
+

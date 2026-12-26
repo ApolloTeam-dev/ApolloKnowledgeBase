@@ -1,5 +1,5 @@
 ---
-title: "68080 decoder map, 3DNOW (FPU operations in the AMMX encoding)"
+title: "68080 decoder map, NEWFPU (FPU operations in the AMMX encoding)"
 type: reference
 owner: WDrijver
 status: draft
@@ -7,14 +7,14 @@ origin: official
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12900+"
+  core: "Core 12969+"
   os: [any]
 tags: [68080, decoder, opcodes, 3dnow]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-19"
-  - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -22,7 +22,7 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The 3DNOW (FPU operations in the AMMX encoding) opcodes as decoded by development Core 12900. The sheet names these "3DNOW": FPU operations with three operands (source, B, destination) in the AMMX encoding space; the sheet gives no semantics (packed or scalar).
+The NEWFPU (FPU operations in the AMMX encoding) opcodes as decoded by development Core 12969. The sheet names these "NEWFPU": FPU operations with three operands (source, B, destination) in the AMMX encoding space; the sheet gives no semantics (packed or scalar).
 
 ## Details
 
@@ -30,28 +30,30 @@ The 3DNOW (FPU operations in the AMMX encoding) opcodes as decoded by developmen
 
 - **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) holds the core developer's rules that the sheet does not show (for example: 128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th register bit by field position), the current colour legend and the known errors in the sheet.
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core:** `yes` = implemented in development Core 12900; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
+- **In this core** (development Core 12969), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (14 forms)
+### Opcodes (16 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
-| Fload | `1111 110A BD EA(6)` | `Reg-Dest(4) 0000 RFF0 0001` | planned |  |
-| Fstore | `1111 110A BD EA(6)` | `Reg-B(4) 0000 RFF0 0010` | planned |  |
-| FloadM | `1111 110A BD EA(6)` | `Reg-Dest(4) Endreg/count(4) RFF0 0101` | planned |  |
-| FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Endreg/count(4) RFF0 0110` | planned |  |
+| Fload | `1111 110A BD EA(6)` | `Reg-Dest(4) 0000 RFF0 0001` | yes |  |
+| Fstore | `1111 110A BD EA(6)` | `Reg-B(4) 0000 RFF0 0010` | yes |  |
+| FloadM | `1111 110A BD EA(6)` | `Reg-Dest(4) Endreg/count(4) RFF0 0101` | yes |  |
+| FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Endreg/count(4) RFF0 0110` | yes |  |
 | FADD (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1000` | yes |  |
 | FSUB (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1001` | yes |  |
 | FSUBR (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1010` | planned |  |
 | FMUL (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1011` | yes |  |
 | FDIV (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1100` | yes |  |
 | FSQRT (ea),FD | `1111 110A BD EA(6)` | `0000 Reg-Dest(4) RFF0 1101` | yes |  |
-| FNEG (ea),FD | `1111 110A BD EA(6)` | `0001 Reg-Dest(4) RFF0 1101` | planned |  |
-| FABS (ea),FD | `1111 110A BD EA(6)` | `0010 Reg-Dest(4) RFF0 1101` | planned |  |
-| FCMP (ea),FB | `1111 110A BD EA(6)` | `0011 Reg-B(4) RFF0 1101` | planned |  |
-| FRECI (ea),FD | `1111 110A BD EA(6)` | `0100 Reg-Dest(4) RFF0 1101` | planned |  |
+| FNEG (ea),FD | `1111 110A BD EA(6)` | `0001 Reg-Dest(4) RFF0 1101` | yes |  |
+| FABS (ea),FD | `1111 110A BD EA(6)` | `0010 Reg-Dest(4) RFF0 1101` | yes |  |
+| FCMP (ea),FB | `1111 110A BD EA(6)` | `0011 Reg-B(4) RFF0 1101` | yes |  |
+| FTST (ea) | `1111 110A BD EA(6)` | `0100 0000 RFF0 1101` | yes |  |
+| FINT (ea),FB | `1111 110A BD EA(6)` | `0101 Reg-Dest(4) RFF0 1101` | yes |  |
+| FINTRZ (ea),FB | `1111 110A BD EA(6)` | `0110 Reg-Dest(4) RFF0 1101` | yes |  |
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -59,6 +61,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in development Core 12900, and a form marked `yes` exists only from that core on unless the PRM lists it.
+- DO check the core: `planned` forms do not exist in development Core 12969, and a form marked `yes` exists only from that core on unless the PRM lists it.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).

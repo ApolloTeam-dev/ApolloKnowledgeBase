@@ -20,8 +20,8 @@ related:
   - core/pitfalls/bank-prefix-pitfalls.md
 sources:
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods of 2026-12-26 (not in the knowledge base yet)"
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods, retrieved 2026-12-19 (core/cpu-68080/decoder/index.md)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods of 2026-12-26 (core/cpu-68080/decoder/index.md)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12900, retrieved 2026-12-19 (replaced; see the git history of core/cpu-68080/decoder/)"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (BANK)"
 ---
 
@@ -89,7 +89,9 @@ them from there (G, 2026-12-26):
 
 ### Check the core first
 
-The guideline describes the newest cores. Core 12900 does not have all of it:
+The guideline describes the newest cores. Core 12900 does not have all of it.
+The [decoder map](../cpu-68080/decoder/index.md) shows the sheet of
+2026-12-26, labelled Core 12969, not Core 12900:
 
 | Instructions | Sheet for Core 12900 (2026-12-19) | Sheet of 2026-12-26 |
 |---|---|---|
@@ -111,7 +113,7 @@ The guideline describes the newest cores. Core 12900 does not have all of it:
 |---|---|---|---|
 | Register use, BANK rules, save and restore instructions, no FMOVEM, BANK costs no speed | (G) | newest cores | Addition to the coding guidelines, 2026-12-26 |
 | BANK works with "ANY integer instruction" and is "not allowed" on instructions that reach 32 registers by themselves | (G) | newest cores | Note in the decoder sheet of 2026-12-26 |
-| Fload, Fstore, FloadM and FstoreM are planned | (G) | 12900 | Decoder sheet, [3dnow.md](../cpu-68080/decoder/3dnow.md) |
+| Fload, Fstore, FloadM and FstoreM are planned | (G) | 12900 | Decoder sheet retrieved 2026-12-19 (git history) |
 | BANK is a prefix word for legacy instructions | (official) | any | PRM, [bank.md](../cpu-68080/prm/integer/bank.md) |
 
 ## When not to use
