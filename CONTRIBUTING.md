@@ -524,8 +524,11 @@ check results. A newer version while that PR is open is added to it as a new
 commit and a comment. Each new or updated PR gets a comment that mentions
 both maintainers (GitHub mails them), and the run shows a warning. While the
 PR is open, the nightly check compares against its branch, so it reports no
-change until the PR is merged. A failed download or a failed run opens an
-issue that mentions the maintainers; it is closed when a run passes again.
+change until the PR is merged. When a download fails, or the check refuses a
+new version (a sheet is missing, or the converter can't read it), the stored
+original stays, an issue mentions the maintainers with the reason, and the
+run fails. A run that breaks opens the same issue. It is closed when a run
+passes again.
 
 The decoder sheet names its core release in a header ("Core 12889"), and the
 converter generates the decoder files for that core. A sheet without the

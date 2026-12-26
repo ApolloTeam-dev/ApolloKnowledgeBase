@@ -15,7 +15,9 @@ For each document in sources/official/watch.json:
    the sheets the converter reads.
 3. Compare it byte for byte with the stored original. Same: nothing to do.
 4. Different: replace the original, set 'retrieved' to today, run the
-   document's converter (tools/intake/), and describe what changed.
+   document's converter (tools/intake/), and describe what changed. When the
+   converter can't read the new version, the stored original is put back and
+   the document counts as refused.
 
 The report (Markdown) is the pull request description the workflow opens.
 It lists, per changed document, the changes in the generated knowledge base
@@ -24,13 +26,16 @@ text for the guidelines), the hand-written files that cite the document and
 need a human check, and the steps left for the maintainer.
 
 Outputs for GitHub Actions (in $GITHUB_OUTPUT, when set): changed=true|false,
-failed=true|false, names=<changed documents>. Exit status 0 unless the script
-itself breaks: download failures are reported, not raised, so that one
-document's outage does not hide another document's update.
+failed=true|false, names=<changed documents>, refused=<documents that could
+not be downloaded or were refused>. Exit status 0 unless the script itself
+breaks: failures are reported, not raised, so that one document's outage does
+not hide another document's update. The workflow fails the run at its end when
+failed=true.
 
 Uses only the Python standard library (plus git, for the citing files).
 """
 import argparse
+import ast
 import datetime
 import difflib
 import io
@@ -47,7 +52,7 @@ WATCH = "sources/official/watch.json"
 SCHEMA = "tools/schema.json"
 USER_AGENT = "ApolloKnowledgeBase-watch/1.0 (+https://github.com/ApolloTeam-dev/ApolloKnowledgeBase)"
 ODS_MIME = b"application/vnd.oasis.opendocument.spreadsheet"
-ODS_SHEETS = ("INT", "AMMX", "3DNOW", "FPU")
+CPUDECODER = "tools/intake/cpudecoder.py"
 
 # Hand-written files that rely on a document, found by these patterns in
 # their sources: lines. They are not regenerated, so a human checks them.
@@ -59,6 +64,16 @@ CITED_AS = {
 
 def rel(p):
     return os.path.join(ROOT, p)
+
+
+def ods_tabs():
+    """TABS of the converter: the names each needed sheet may have. Read from
+    its source, as importing it converts the stored original."""
+    with open(rel(CPUDECODER), encoding="utf-8") as f:
+        for node in ast.parse(f.read()).body:
+            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "TABS":
+                return ast.literal_eval(node.value)
+    raise SystemExit(f"no TABS in {CPUDECODER}")
 
 
 def download(url):
@@ -91,9 +106,11 @@ def validate(kind, data):
             raise ValueError(f"not an OpenDocument file ({e})")
         if mime != ODS_MIME:
             raise ValueError(f"not a spreadsheet ({mime.decode(errors='replace')})")
-        for s in ODS_SHEETS:
-            if f'table:name="{s}"'.encode() not in content:
-                raise ValueError(f"sheet {s} missing")
+        have = re.findall(r'<table:table [^>]*table:name="([^"]*)"', content.decode("utf-8"))
+        for names in ods_tabs().values():
+            if not set(names) & set(have):
+                raise ValueError(f"sheet {' or '.join(names)} missing; the file has "
+                                 + ", ".join(have))
     else:
         raise ValueError(f"unknown kind {kind}")
 
@@ -250,6 +267,12 @@ def core_update(converter):
             "- Check hand-written files that name the old core as the current one.", ""]
 
 
+def write_watch(watch):
+    with open(rel(WATCH), "w", encoding="utf-8") as f:
+        json.dump(watch, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", required=True)
@@ -260,7 +283,7 @@ def main():
     with open(rel(WATCH), encoding="utf-8") as f:
         watch = json.load(f)
     today = datetime.date.today().isoformat()
-    changed, failed, sections = [], [], []
+    changed, failed, refused, sections = [], [], [], []
 
     for d in watch["documents"]:
         name, path, kind = d["name"], d["path"], d["kind"]
@@ -272,6 +295,7 @@ def main():
             validate(kind, data)
         except Exception as e:  # noqa: BLE001 - every failure is reported
             failed.append(f"- **{name}** ({d['url']}): {e}")
+            refused.append(name)
             continue
         old = open(rel(path), "rb").read() if os.path.isfile(rel(path)) else b""
         if data == old:
@@ -279,12 +303,21 @@ def main():
         before = generated_files(d["generated"])
         with open(rel(path), "wb") as f:
             f.write(data)
-        d["retrieved"] = today
-        with open(rel(WATCH), "w", encoding="utf-8") as f:
-            json.dump(watch, f, indent=2, ensure_ascii=False)
-            f.write("\n")
+        was, d["retrieved"] = d["retrieved"], today
+        write_watch(watch)
         conv = subprocess.run([sys.executable, d["converter"]], cwd=ROOT,
                               capture_output=True, text=True)
+        if conv.returncode != 0:
+            # Nothing was generated: keep the version the files belong to.
+            with open(rel(path), "wb") as f:
+                f.write(old)
+            d["retrieved"] = was
+            write_watch(watch)
+            why = (conv.stdout + conv.stderr).strip().splitlines() or ["no output"]
+            failed.append(f"- **{name}** ({d['url']}): a new version, but "
+                          f"`{d['converter']}` can't read it: {why[-1]}")
+            refused.append(name)
+            continue
         after = generated_files(d["generated"])
         changed.append(name)
         sec = [f"### {name}", "",
@@ -292,9 +325,6 @@ def main():
                f"- Original: `{path}`, {len(old)} → {len(data)} bytes",
                f"- Converter: `{d['converter']}`: " + (conv.stdout.strip().splitlines() or ["no output"])[-1],
                ""]
-        if conv.returncode != 0:
-            sec += ["**The converter failed.** Its output:", "", "```text",
-                    (conv.stdout + conv.stderr).strip()[-3000:], "```", ""]
         if kind == "text":
             sec += ["#### Changes in the original", ""]
             sec += describe_text(old.decode("utf-8", "replace"), data.decode("utf-8", "replace"))
@@ -325,8 +355,8 @@ def main():
               "`status: reviewed` (CONTRIBUTING.md section 11).", ""]
     report += sections
     if failed:
-        report += ["### Not checked", "", "These downloads failed or were rejected; "
-                   "their stored originals are unchanged:", ""] + failed + [""]
+        report += ["### Not checked", "", "These could not be downloaded, or the new "
+                   "version was refused; their stored originals are unchanged:", ""] + failed + [""]
     report += ["### Review checklist", "",
                "- [ ] The generated files match the original (spot-check the changes above)",
                "- [ ] Hand-written files listed above checked; conflicts fixed",
@@ -342,9 +372,11 @@ def main():
             f.write(f"changed={'true' if changed else 'false'}\n")
             f.write(f"failed={'true' if failed else 'false'}\n")
             f.write(f"names={', '.join(changed)}\n")
-    print("changed: " + (", ".join(changed) or "none"))
+            f.write(f"refused={', '.join(refused)}\n")
+    print("changed: " + (", ".join(changed) or ("none of the documents that could be checked"
+                                                if failed else "none")))
     if failed:
-        print("failed:\n" + "\n".join(failed))
+        print("NOT CHECKED, failed or refused:\n" + "\n".join(failed))
 
 
 if __name__ == "__main__":
