@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 800" width="1290" height="800" role="img" aria-labelledby="t d" font-family="Inter, Helvetica, Arial, sans-serif">
+<title id="t">Apollo V4 - Serial debug output (UART)</title><desc id="d">P21 on the V4 Standalone: pin 6 to TX of the cable, pin 10 to RX of the cable. P21 on the V4 UniCorn: pin 7 to TX of the cable, pin 9 to RX of the cable. All other pins are not connected.</desc>
+<rect width="1290" height="800" fill="#F3F4F6"/>
+<text x="645.0" y="48" font-size="25" font-weight="700" fill="#111827" text-anchor="middle">Apollo V4 - Serial debug output (UART)</text>
+<rect x="30" y="76" width="600" height="694" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="330.0" y="114" font-size="21" font-weight="700" fill="#111827" text-anchor="middle">V4 Standalone - P21</text>
+<text x="330.0" y="137" font-size="14" font-weight="400" fill="#4B5563" text-anchor="middle">Serial port (UART)</text>
+<rect x="106.0" y="194" width="448" height="132" rx="5" fill="#1F2937"/>
+<rect x="304.0" y="314" width="52" height="13" fill="#FFFFFF"/>
+<rect x="142.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="162.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">1</text>
+<text x="162.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="142.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="162.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">2</text>
+<text x="162.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="226.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="246.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">3</text>
+<text x="246.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="226.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="246.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">4</text>
+<text x="246.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="310.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="330.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">5</text>
+<text x="330.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="310.0" y="212" width="40" height="40" rx="4" fill="#5EEAD4"/>
+<text x="330.0" y="238" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">6</text>
+<text x="330.0" y="182" font-size="13.5" font-weight="700" fill="#111827" text-anchor="middle">UART-TX</text>
+<rect x="394.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="414.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">7</text>
+<text x="414.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="394.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="414.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">8</text>
+<text x="414.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="478.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="498.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">9</text>
+<text x="498.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="478.0" y="212" width="40" height="40" rx="4" fill="#FDBA74"/>
+<text x="498.0" y="238" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">10</text>
+<text x="498.0" y="182" font-size="13.5" font-weight="700" fill="#111827" text-anchor="middle">UART-RX</text>
+<rect x="60" y="374" width="540" height="27" fill="#1F2937"/>
+<text x="78" y="393" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Pin</text>
+<text x="140" y="393" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Signal</text>
+<text x="270" y="393" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Function</text>
+<rect x="60" y="401" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="420" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">1</text>
+<text x="140" y="420" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="420" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="428" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="447" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">2</text>
+<text x="140" y="447" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="447" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="455" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="474" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">3</text>
+<text x="140" y="474" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="474" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="482" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="501" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">4</text>
+<text x="140" y="501" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="501" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="509" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="528" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">5</text>
+<text x="140" y="528" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="528" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="536" width="540" height="27" fill="#5EEAD4" fill-opacity="0.55" stroke="#FFFFFF"/>
+<text x="78" y="555" font-size="14" font-weight="700" fill="#111827" text-anchor="start">6</text>
+<text x="140" y="555" font-size="14" font-weight="600" fill="#111827" text-anchor="start">UART-TX</text>
+<text x="270" y="555" font-size="14" font-weight="600" fill="#111827" text-anchor="start">To TX of the cable (V4 receives)</text>
+<rect x="60" y="563" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="582" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">7</text>
+<text x="140" y="582" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="582" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="590" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="609" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">8</text>
+<text x="140" y="609" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="609" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="617" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="78" y="636" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">9</text>
+<text x="140" y="636" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="270" y="636" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="60" y="644" width="540" height="27" fill="#FDBA74" fill-opacity="0.55" stroke="#FFFFFF"/>
+<text x="78" y="663" font-size="14" font-weight="700" fill="#111827" text-anchor="start">10</text>
+<text x="140" y="663" font-size="14" font-weight="600" fill="#111827" text-anchor="start">UART-RX</text>
+<text x="270" y="663" font-size="14" font-weight="600" fill="#111827" text-anchor="start">To RX of the cable (V4 sends)</text>
+<text x="60" y="701" font-size="14" font-weight="400" fill="#374151" text-anchor="start">• USB TTL serial cable, 3.3 V signal level</text>
+<text x="60" y="724" font-size="14" font-weight="400" fill="#374151" text-anchor="start">• Terminal: 115200 baud, 8 data bits, no parity, 1 stop bit</text>
+<text x="60" y="747" font-size="14" font-weight="400" fill="#374151" text-anchor="start">• Names are the cable&#x27;s: TX to TX, RX to RX. No GND wire</text>
+<rect x="660" y="76" width="600" height="694" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="960.0" y="114" font-size="21" font-weight="700" fill="#111827" text-anchor="middle">V4 UniCorn (A6000) - P21</text>
+<text x="960.0" y="137" font-size="14" font-weight="400" fill="#4B5563" text-anchor="middle">Serial port (UART)</text>
+<rect x="736.0" y="194" width="448" height="132" rx="5" fill="#1F2937"/>
+<rect x="934.0" y="314" width="52" height="13" fill="#FFFFFF"/>
+<rect x="772.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="792.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">1</text>
+<text x="792.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="772.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="792.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">2</text>
+<text x="792.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="856.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="876.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">3</text>
+<text x="876.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="856.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="876.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">4</text>
+<text x="876.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="940.0" y="262" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="960.0" y="288" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">5</text>
+<text x="960.0" y="348" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="940.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="960.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">6</text>
+<text x="960.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="1024.0" y="262" width="40" height="40" rx="4" fill="#5EEAD4"/>
+<text x="1044.0" y="288" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">7</text>
+<text x="1044.0" y="348" font-size="13.5" font-weight="700" fill="#111827" text-anchor="middle">UART-TX</text>
+<rect x="1024.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="1044.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">8</text>
+<text x="1044.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="1108.0" y="262" width="40" height="40" rx="4" fill="#FDBA74"/>
+<text x="1128.0" y="288" font-size="17" font-weight="700" fill="#111827" text-anchor="middle">9</text>
+<text x="1128.0" y="348" font-size="13.5" font-weight="700" fill="#111827" text-anchor="middle">UART-RX</text>
+<rect x="1108.0" y="212" width="40" height="40" rx="4" fill="#E5E7EB"/>
+<text x="1128.0" y="238" font-size="17" font-weight="700" fill="#6B7280" text-anchor="middle">10</text>
+<text x="1128.0" y="182" font-size="13.5" font-weight="400" fill="#6B7280" text-anchor="middle">NC</text>
+<rect x="690" y="374" width="540" height="27" fill="#1F2937"/>
+<text x="708" y="393" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Pin</text>
+<text x="770" y="393" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Signal</text>
+<text x="900" y="393" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Function</text>
+<rect x="690" y="401" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="420" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">1</text>
+<text x="770" y="420" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="420" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="690" y="428" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="447" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">2</text>
+<text x="770" y="447" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="447" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="690" y="455" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="474" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">3</text>
+<text x="770" y="474" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="474" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="690" y="482" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="501" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">4</text>
+<text x="770" y="501" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="501" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="690" y="509" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="528" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">5</text>
+<text x="770" y="528" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="528" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="690" y="536" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="555" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">6</text>
+<text x="770" y="555" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="555" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="690" y="563" width="540" height="27" fill="#5EEAD4" fill-opacity="0.55" stroke="#FFFFFF"/>
+<text x="708" y="582" font-size="14" font-weight="700" fill="#111827" text-anchor="start">7</text>
+<text x="770" y="582" font-size="14" font-weight="600" fill="#111827" text-anchor="start">UART-TX</text>
+<text x="900" y="582" font-size="14" font-weight="600" fill="#111827" text-anchor="start">To TX of the cable (V4 receives)</text>
+<rect x="690" y="590" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="609" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">8</text>
+<text x="770" y="609" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="609" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<rect x="690" y="617" width="540" height="27" fill="#FDBA74" fill-opacity="0.55" stroke="#FFFFFF"/>
+<text x="708" y="636" font-size="14" font-weight="700" fill="#111827" text-anchor="start">9</text>
+<text x="770" y="636" font-size="14" font-weight="600" fill="#111827" text-anchor="start">UART-RX</text>
+<text x="900" y="636" font-size="14" font-weight="600" fill="#111827" text-anchor="start">To RX of the cable (V4 sends)</text>
+<rect x="690" y="644" width="540" height="27" fill="#E5E7EB" fill-opacity="1" stroke="#FFFFFF"/>
+<text x="708" y="663" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">10</text>
+<text x="770" y="663" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">NC</text>
+<text x="900" y="663" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">Not connected</text>
+<text x="690" y="701" font-size="14" font-weight="400" fill="#374151" text-anchor="start">• USB TTL serial cable, 3.3 V signal level</text>
+<text x="690" y="724" font-size="14" font-weight="400" fill="#374151" text-anchor="start">• Terminal: 115200 baud, 8 data bits, no parity, 1 stop bit</text>
+<text x="690" y="747" font-size="14" font-weight="400" fill="#374151" text-anchor="start">• Names are the cable&#x27;s: TX to TX, RX to RX. No GND wire</text>
+</svg>
