@@ -249,8 +249,10 @@ def core_update(converter):
     if origin != "sheet header":
         return [f"- The sheet names no core in its header, so the files were generated "
                 f"for `current_core` ({current}). If this version belongs to a newer "
-                "development core, raise `current_core` in `tools/schema.json` and run "
-                "the converter again.", ""]
+                "core, note it as `\"core\": \"Core NNNNN\"` with the sheet in "
+                "`sources/official/watch.json` (or raise `current_core` in "
+                "`tools/schema.json` for a new reference core) and run the converter "
+                "again.", ""]
     if int(number) == cur:
         return [f"- The sheet names Core {number}, the current development core.", ""]
     if int(number) < cur:
@@ -303,7 +305,9 @@ def main():
         before = generated_files(d["generated"])
         with open(rel(path), "wb") as f:
             f.write(data)
-        was, d["retrieved"] = d["retrieved"], today
+        was = dict(d)
+        d["retrieved"] = today
+        d.pop("core", None)     # a core noted by hand is for the old version only
         write_watch(watch)
         conv = subprocess.run([sys.executable, d["converter"]], cwd=ROOT,
                               capture_output=True, text=True)
@@ -311,7 +315,8 @@ def main():
             # Nothing was generated: keep the version the files belong to.
             with open(rel(path), "wb") as f:
                 f.write(old)
-            d["retrieved"] = was
+            d.clear()
+            d.update(was)
             write_watch(watch)
             why = (conv.stdout + conv.stderr).strip().splitlines() or ["no output"]
             failed.append(f"- **{name}** ({d['url']}): a new version, but "

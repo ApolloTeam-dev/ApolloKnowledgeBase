@@ -17,6 +17,8 @@ related:
   - core/cpu-68080/prm/ammx/pmula.md
   - lessons/2026-12-68080-redesign-decoder-sheet.md
 sources:
+  - "Gunnar (core developer), decoder sheet decoder_cpu.ods, 2026-12-26 (core/cpu-68080/decoder/ammx.md)"
+  - "WDrijver, decision to label the sheet of 2026-12-26 Core 12969, 2026-12-26"
   - "Gunnar (core developer), answers on the 128-bit flag, register numbering and MOVE16 Vn, 2026-12-18 (relayed by WDrijver)"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
   - "Gunnar (core developer), answers on VLOADM/VSTOREM, LSR.Q/LSL.Q, Fload and the 5th register bit, 2026-12-25 (relayed by WDrijver)"
@@ -106,6 +108,31 @@ from the PRM ([prm/index.md](prm/index.md)).
   - ACC0/ACC1 are read through MOVEC $81C/$81D. A read clears them, so a
     save writes the value back.
 
+### AMMX opcodes that moved in the sheet of 2026-12-26
+
+The sheet of 2026-12-26 gives several AMMX instructions another low byte in
+word 2 than sheet 5 (2026-12-25) did (G). Code encoded from sheet 5 runs a
+different instruction on a core that follows the new sheet. The bytes are
+shown as in the sheet, with bit 6 = 0 (rule 1).
+
+| Instruction | Sheet 5 | 2026-12-26 |
+|---|---|---|
+| STOREBitMask (was STOREM2) | `$25` | `$04` |
+| BSEL | `$29` | `$0D` |
+| C2P | `$28` | `$0E` |
+| UNPACKPIX | `$1E` | `$20` |
+| UNPACKBUSW | `$1F` | `$21` |
+| MERGEB, MERGEW, MERGEL | `$3A`, `$3B`, `$3C` | `$22`, `$23`, `$24` |
+| VAVG.B (was PAVG.B) | `$0C` | `$28` |
+| VLSR1, VLSL1 (were LSR.Q, LSL.Q) | `$38`, `$39` | `$30`, `$31` |
+
+- New: DATASTM `$00`, DATALDM `$02`, VNOR `$0C`, P2C `$0F`.
+- Gone: LOAD, LOADi, PABS, PCMP, PMIN and PMAX.
+- `$15` and `$17` are now VADDus.w and VSUBus.w, unsigned, which is what
+  cores 12942 and 12952 did.
+- Most other instructions keep their byte and got a V in front of the name
+  (PAND is VAND, for example).
+
 ### Colour legend (G, 2026-12-20)
 
 This replaces the 2026-12-02 and 2026-12-17 legends in
@@ -131,7 +158,7 @@ style XML misses inherited cell styles.
 |---|---|---|---|
 | Bit 6 on every AMMX row | `0` | `1` for the 128-bit form (G, 2026-12-18) | still in sheet 5 (2026-12-25) |
 | Register field names | name only | 5th bit by position (rule 2) (G, 2026-12-25) | not in the sheet |
-| PADDss.W ($15) / PSUBss.W ($17) | signed saturation | cores 12942 and 12952 saturate unsigned (the PRM "us") | on hold, retest in a later core (WDrijver, 2026-12-25) |
+| PADDss.W ($15) / PSUBss.W ($17) | signed saturation | cores 12942 and 12952 saturate unsigned (the PRM "us") | fixed in the sheet of 2026-12-26 |
 | VLOADM / VSTOREM | sheet 4: identical bits | low byte 011 (VLOADM) / 101 (VSTOREM) | fixed in sheet 5 |
 | SPLATL | sheet 4: the fixed bits of LOAD | corrected | fixed in sheet 5 |
 | LSR.Q / LSL.Q | before sheet 5: register field | `0001` in word 2 bits 15-12 (G) | fixed in sheet 5 |
@@ -143,6 +170,9 @@ style XML misses inherited cell styles.
   12953.
 - Each sheet release belongs to one core release. Name both when you
   report results.
+- The sheet of 2026-12-26 names no core. The decoder pages label it Core
+  12969 (WDrijver, 2026-12-26); Gunnar has not confirmed that number yet.
+  It is not the sheet for Core 12900.
 
 ## Differences from AmigaOS / AROS / 68060
 

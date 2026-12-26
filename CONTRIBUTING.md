@@ -532,7 +532,10 @@ passes again.
 
 The decoder sheet names its core release in a header ("Core 12889"), and the
 converter generates the decoder files for that core. A sheet without the
-header is taken to belong to `current_core` in `tools/schema.json`. When the
+header is taken to belong to `current_core` in `tools/schema.json`, unless a
+maintainer notes its core with the sheet in `sources/official/watch.json`
+(`"core": "Core 12969"`). That labels the decoder pages without raising
+`current_core`; the nightly check removes it when a new sheet arrives. When the
 sheet names a newer core than `current_core`, the PR raises `current_core`
 to it: the measurements on the previous core become provisional, and CI
 lists their files as warnings until they are measured again on the new core

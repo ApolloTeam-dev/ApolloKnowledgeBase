@@ -15,8 +15,10 @@ before 2026-12-25 NEWFPU was called 3DNOW, before 2026-12-26 "old FPU" was
 FPU: see TABS), one row per instruction form: the bits of the first opcode word and of the
 extension word, plus two colour columns. Each release of the sheet belongs
 to one development core release. Newer sheets name it in a header ("Core
-12889"); the script reads it from there. A sheet without that header is taken
-to belong to `current_core` in tools/schema.json. Legend (Gunnar, 2026-12-02):
+12889"); the script reads it from there. For a sheet without that header the
+"core" of the document in sources/official/watch.json counts (set by hand, for
+this version of the sheet only), and without that `current_core` in
+tools/schema.json. Legend (Gunnar, 2026-12-02):
 - grey background in the "1st p" column: planned, not yet implemented in
   that core; no grey: implemented;
 - green background in the "2nd pipe" column: the instruction can also run
@@ -47,13 +49,29 @@ OWNER = "WDrijver"
 URL = "http://www.apollo-core.com/ALPHA/decoder_cpu.ods"
 
 
-def retrieved():
-    """The date the current original was fetched, from sources/official/watch.json."""
+def watched():
+    """This original's entry in sources/official/watch.json."""
     with open(os.path.join(ROOT, "sources/official/watch.json"), encoding="utf-8") as f:
         for d in json.load(f)["documents"]:
             if d["path"] == SOURCE:
-                return d["retrieved"]
+                return d
     raise SystemExit(f"{SOURCE} is not listed in sources/official/watch.json")
+
+
+def retrieved():
+    """The date the current original was fetched."""
+    return watched()["retrieved"]
+
+
+def noted_core():
+    """The core number a maintainer noted for this version of the sheet, or None."""
+    core = watched().get("core")
+    if core is None:
+        return None
+    m = re.fullmatch(r"Core (\d{5})", core)
+    if not m:
+        raise SystemExit(f"core in watch.json is {core!r}, not 'Core NNNNN'")
+    return m.group(1)
 
 
 LEGEND_SRC = ("Gunnar (core developer), explanation of the decoder sheet's colours, "
@@ -183,8 +201,14 @@ def tab(sh, key):
 SHEETS = sheets()
 DNOW = tab(SHEETS, "NEWFPU")
 CORE_NUMBER = sheet_core(SHEETS)
-CORE_FROM = "sheet header" if CORE_NUMBER else "current_core in tools/schema.json"
-CORE_NUMBER = CORE_NUMBER or schema_core()
+CORE_FROM = "sheet header"
+if not CORE_NUMBER:
+    CORE_NUMBER = noted_core()
+    CORE_FROM = ("core in sources/official/watch.json: the sheet itself names none, "
+                 "and the core developer has not confirmed the number")
+if not CORE_NUMBER:
+    CORE_NUMBER = schema_core()
+    CORE_FROM = "current_core in tools/schema.json"
 CORE = f"Core {CORE_NUMBER}+"
 CORE_RELEASE = f"development Core {CORE_NUMBER}"
 SOURCE_NAME = ("Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for "
@@ -315,6 +339,8 @@ def entries(rows, pipe_columns):
         w1 = word(cells, b0)
         ext = word(cells, b0 + 17) if has_content(cells, b0 + 17) else ""
         more, note = trailing(cells, b0 + 33), ""
+        if NEW_LEGEND and more in ('"', "\u201c", "\u201d"):      # "ditto"
+            more = out[-1]["note"] if out else ""
         if NEW_LEGEND and " " in more:      # a remark, not an extension word
             more, note = "", more
         planned = pipe_columns and grey(colour(cells, pipe1))
