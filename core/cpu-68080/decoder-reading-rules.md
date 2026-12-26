@@ -186,9 +186,9 @@ style XML misses inherited cell styles.
   12953.
 - Each sheet release belongs to one core release. Name both when you
   report results.
-- The sheet of 2026-12-26 names no core. The decoder pages label it Core
-  12969 (WDrijver, 2026-12-26); Gunnar has not confirmed that number yet.
-  It is not the sheet for Core 12900.
+- The sheet of 2026-12-26 names no core. It belongs to Core 12969, the
+  current development core since 2026-12-26 (WDrijver). It is not the
+  sheet for Core 12900.
 
 ## Differences from AmigaOS / AROS / 68060
 
