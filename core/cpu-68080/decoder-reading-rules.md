@@ -25,6 +25,7 @@ sources:
   - "WDrijver, decisions on PACKPIX/UNPACKPIX order and PADDss/PSUBss, 2026-12-25"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (PMULA, C2P)"
   - "lessons/2026-12-68080-redesign-decoder-sheet.md"
+  - "WDrijver, rule on naming the lower-ranked source of a question, 2026-12-26"
 ---
 
 ## Summary
@@ -159,6 +160,13 @@ style XML misses inherited cell styles.
 - DO check a disagreement between a test result and the sheet against these
   rules (bit 6, 5th bit, PRM examples) before you report a core fault.
 - DO add each new answer from Gunnar about reading the sheet to this page.
+- DO treat the decoder sheet and the coding guidelines (`coding.txt` with its
+  additions) as leading. When a question comes up because a lower-ranked
+  source (the PRM, AROS or ApolloOS code, the Motorola manuals, GCC) says
+  something else or adds something the sheet doesn't have, name that source
+  in the question or feedback, so the reader sees where the question comes
+  from (WDrijver, 2026-12-26). Example: FPCR/FPSR/FPIAR come from AROS's
+  task switch and Motorola, not from the sheet.
 - DON'T read the sheet's bit-6 column literally.
 - DON'T carry the PRM's 64-bit examples over to 128-bit cross-lane
   instructions.
