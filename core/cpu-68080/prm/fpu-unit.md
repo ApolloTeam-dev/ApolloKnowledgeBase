@@ -14,6 +14,7 @@ related:
   - core/cpu-68080/prm/index.md
   - core/cpu-68080/prm/fpu/fpu-format.md
   - core/cpu-68080/prm/instruction-timing.md
+  - core/pitfalls/bank-prefix-pitfalls.md
 sources:
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt
@@ -71,3 +72,4 @@ facos fasin fatan fatanh fcos(h) fetox fgetexp fgetman flog10 flog2 flogn fmod f
 - DON'T keep data in E23 across a slow microcode float instruction (facos, fsin, fetox, ...): it gets overwritten.
 - DO schedule independent instructions while waiting for an FPU result (mostly 6 cycles or more).
 - DON'T use B address registers in FPU `<ea>`.
+- DON'T put BANK on FPU instructions, although the manual's example above does: the core developer's rule is no BANK on FPU and always the new FPU encoding (G, 2026-12-26). Core 12969 ignores the prefix and gives wrong results, see [bank-prefix-pitfalls.md](../../pitfalls/bank-prefix-pitfalls.md).
