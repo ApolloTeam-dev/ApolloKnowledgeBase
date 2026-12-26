@@ -14,9 +14,12 @@ related:
   - os/libraries/maggie-library.md
   - core/cpu-68080/prm/apollo-bit.md
   - core/cpu-68080/bank-prefix.md
+  - core/pitfalls/bank-prefix-pitfalls.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 15.2"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17)"
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
+  - "lessons/2026-12-fpu-bank-core-12969.md"
 ---
 
 ## Symptom
@@ -27,7 +30,8 @@ After the first frame drawn with maggie.library:
 - values you kept in E registers (D8–D31) are gone;
 - with the OS running, a task switch in the middle of a draw corrupts the
   frame;
-- on a machine without Maggie, nothing is drawn and nothing reports why.
+- on a machine without Maggie, nothing is drawn and nothing reports why;
+- on Core 12969, the matrix routines give wrong numbers, without an exception.
 
 ## Cause
 
@@ -45,8 +49,10 @@ After the first frame drawn with maggie.library:
 - **BANK-prefixed FPU instructions:** about 470 in the setup and raster
   assembler, for example `fdiv e0,e4,e0` = `$7905 $F200 $0220`,
   `fmove.s (a2)+,e18`, and `fmoverz.l e13,d3` (which does not exist on the
-  V2). The team has decided not to support BANK on FPU instructions in
-  future cores (G, 2026-10-26).
+  V2). FPU instructions never take BANK (G, 2026-12-26). Core 12969 ignores
+  the prefix: in test runs, the library's own `LoadMatrix` and `TransformH`
+  gave four wrong results out of four
+  ([lesson](../../lessons/2026-12-fpu-bank-core-12969.md)). A complete program was not tested.
 
 ## Wrong
 
@@ -73,8 +79,9 @@ SetFPCR(fpcr);                   /* restore your rounding mode */
 - Check for a V4 yourself before using the library.
 - Wrap each frame in `magBeginScene`/`magEndScene`. Under a full takeover you
   may skip them, but then FPCR is not set to RZ for you.
-- Check the library on every new core: the BANK-prefixed FPU code will need
-  a port when the new FPU encoding arrives. That port is the library's job:
+- Check the library on every new core. The new FPU encoding is available in
+  Core 12969, so the BANK-prefixed FPU code needs its port now: version 4.0
+  (9 September 2026) does not have it. That port is the library's job:
   keep using maggie.library, and never work around these side effects by
   programming the Maggie registers yourself (WDrijver, 2026-12-21).
 
@@ -90,3 +97,5 @@ call. Run a draw with other tasks active.
 | FPCR set to RZ and not restored; E registers clobbered; Apollo bit not set; `hasMaggie` = 1 | (SRC) | any | maggie.library source, commit 64c78ef |
 | The windowed sample sets the Apollo bit with `SetSR(0x800, 0x800)` | (SRC) | any | samples/Windowed |
 | No BANK prefix on FPU instructions in future cores | (G, 2026-10-26) | Future core | Statement |
+| No BANK on FPU instructions; always use the new FPU encoding | (G, 2026-12-26) | newest cores | Addition to the coding guidelines |
+| `LoadMatrix` and `TransformH` give wrong results; the same maths in the new FPU encoding is right | test runs, 2026-12-26 | Core 12969 | [Lesson](../../lessons/2026-12-fpu-bank-core-12969.md) |

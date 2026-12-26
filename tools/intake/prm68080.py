@@ -1485,8 +1485,14 @@ def render_front(front, parser):
          "(facos, fsin, fetox, ...): it gets overwritten.",
          "- DO schedule independent instructions while waiting for an FPU "
          "result (mostly 6 cycles or more).",
-         "- DON'T use B address registers in FPU `<ea>`."],
-        related=[f"{OUTDIR}/fpu/fpu-format.md", f"{OUTDIR}/instruction-timing.md"])])
+         "- DON'T use B address registers in FPU `<ea>`.",
+         "- DON'T put BANK on FPU instructions, although the manual's example "
+         "above does: the core developer's rule is no BANK on FPU and always "
+         "the new FPU encoding (G, 2026-12-26). Core 12969 ignores the prefix "
+         "and gives wrong results, see "
+         "[bank-prefix-pitfalls.md](../../pitfalls/bank-prefix-pitfalls.md)."],
+        related=[f"{OUTDIR}/fpu/fpu-format.md", f"{OUTDIR}/instruction-timing.md",
+                 "core/pitfalls/bank-prefix-pitfalls.md"])])
 
     ammx_body = prose(sec["ammx-unit"])
     # Vector types: each list frame belongs to the heading before it.

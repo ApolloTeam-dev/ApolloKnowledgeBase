@@ -16,6 +16,7 @@ related:
   - core/cpu-68080/decoder/3dnow.md
   - core/cpu-68080/prm/ammx/pmula.md
   - lessons/2026-12-68080-redesign-decoder-sheet.md
+  - core/pitfalls/bank-prefix-pitfalls.md
 sources:
   - "Gunnar (core developer), decoder sheet decoder_cpu.ods, 2026-12-26 (core/cpu-68080/decoder/ammx.md)"
   - "WDrijver, decision to label the sheet of 2026-12-26 Core 12969, 2026-12-26"
@@ -27,6 +28,7 @@ sources:
   - "WDrijver, decisions on PACKPIX/UNPACKPIX order and PADDss/PSUBss, 2026-12-25"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (PMULA, C2P)"
   - "lessons/2026-12-68080-redesign-decoder-sheet.md"
+  - "lessons/2026-12-fpu-bank-core-12969.md"
   - "WDrijver, rule on naming the lower-ranked source of a question, 2026-12-26"
 ---
 
@@ -102,6 +104,20 @@ from the PRM ([prm/index.md](prm/index.md)).
   - R=1 FF=11: store unsigned long, round to zero.
   - Fload/Fstore reach all 32 FP registers (G, 2026-12-25). FP8-FP31 are
     not D8-D31 (E0-E23): separate register files.
+  - In reg,reg,reg, the first register is in the EA field, with its bit 4 in
+    word 1 bit 8 (A). FSUB gives FD = FB - first register.
+  - Examples that gave right results in test runs on Core 12969
+    ([lesson](../../lessons/2026-12-fpu-bank-core-12969.md)):
+
+    | Instruction | Words |
+    |---|---|
+    | Fload.s (a0)+,FP8 | `FC18 8021` |
+    | Fload.s (a0)+,FP16 | `FC98 0021` |
+    | Fstore.s FP24,(a1)+ | `FC99 8022` |
+    | FADD FP0,FP1,FP2 | `FC00 12E8` |
+    | FSUB FP0,FP1,FP2 | `FC00 12E9` |
+    | FMUL FP8,FP16,FP24 | `FCC8 08EB` |
+
 - **Not in the sheet, needed for a context switch** (G, 2026-12-18):
   - MOVE16 Vn,(a0)+ = `$0EC0+(n&7), $5418|((n>>3)<<8)`;
   - MOVE16 (a0)+,Vn = `$0ED8, $5400|((n>>3)<<6)|(n&7)`;

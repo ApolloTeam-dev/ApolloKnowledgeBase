@@ -18,6 +18,7 @@ related:
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 7.1"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
+  - "lessons/2026-12-fpu-bank-core-12969.md"
 ---
 
 ## Summary
@@ -79,8 +80,16 @@ bit 11, per program) or under ApolloOS. See
 
 ### FPU
 
-The team has decided: **no BANK prefix on FPU instructions** in future cores
-(G, 2026-10-26). A new FPU encoding with 32 FP registers is planned.
+**Never put BANK on an FPU instruction** (G, 2026-12-26; first announced for
+future cores on 2026-10-26). Use the new FPU encoding instead: it reaches
+FP0-FP31 and has three operands without BANK. The decoder sheet for Core
+12969 marks it as available, see [decoder/3dnow.md](decoder/3dnow.md).
+
+Test runs on Core 12969 agree: the core ignores BANK in front of an FPU
+instruction, without an exception, and the result is wrong. The new encoding
+gave right results in the same test. See
+[bank-prefix-pitfalls.md](../pitfalls/bank-prefix-pitfalls.md) and
+[the lesson](../../lessons/2026-12-fpu-bank-core-12969.md).
 
 ## Differences from AmigaOS / AROS / 68060
 
