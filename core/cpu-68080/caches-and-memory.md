@@ -90,6 +90,9 @@ comparable with those from Core 12600 and later.
 - DO read memory densely and in address order (G).
 - DON'T chase pointers over large data, or use big lookup tables read at
   random (G).
-- DON'T use a table for anything you can compute in 16 cycles or less (G).
+- DON'T use a table in memory for what instructions can compute; a costly
+  function such as SIN may use one, any other table is a red flag to
+  report (G, 2026-12-26; see
+  [compute-without-tables.md](../best-practices/compute-without-tables.md)).
 - DON'T compare memory-bound timings across Core 12600: the memory
   controller doubled from 64 to 128 bits there (G).

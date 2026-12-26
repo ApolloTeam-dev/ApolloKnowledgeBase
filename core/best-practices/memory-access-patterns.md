@@ -15,6 +15,7 @@ related:
   - core/pitfalls/touch-misuse.md
   - core/pitfalls/alu-to-ea-bubble.md
   - core/best-practices/one-stream-per-loop.md
+  - core/best-practices/compute-without-tables.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 16), 5.2 and 12"
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
@@ -22,6 +23,7 @@ sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines, version of 2026-11-23"
   - "Gunnar (core developer), answers on the guidelines, 2026-11-24"
   - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13"
+  - "Gunnar (core developer), addition to the coding guidelines: Second addition: minimal instructions, no tables, relayed by WDrijver, 2026-12-26"
 ---
 
 ## Goal
@@ -40,11 +42,14 @@ random access is very bad (G).
   and run the loops one after the other (G, 2026-12-13; see
   [one-stream-per-loop.md](one-stream-per-loop.md)).
 - Put data that is used together in the same 64-byte line.
-- Don't use a table for anything you can compute in 16 cycles or less (G,
-  2026-11-03). MUL and DIV beat a table; a SIN table makes sense. Keep the
-  tables you do use small and hot. A typical table miss costs about 16
-  cycles of stall; use 16 as the reference (G, 2026-11-24). So 10 cycles of
-  arithmetic can beat a table access (G, 2026-11-23).
+- Don't use a table in memory for what instructions can compute (G,
+  2026-12-26); MUL and DIV beat a table. For a function that is costly in
+  hardware too, such as SIN, a table makes sense (G, 2026-11-03 and
+  2026-12-26). Any other table is a red flag to report; see
+  [compute-without-tables.md](compute-without-tables.md). Keep the tables
+  you do use small and hot: a typical table miss costs about 16 cycles of
+  stall (G, 2026-11-24), so 10 cycles of arithmetic can beat a table
+  access (G, 2026-11-23).
 - Use `touch d8(An,Dn)` only for random accesses, never on a sequential
   stream, and only on a core that has TOUCH: development Core 12889 does not
   (see [touch-misuse.md](../pitfalls/touch-misuse.md)).
