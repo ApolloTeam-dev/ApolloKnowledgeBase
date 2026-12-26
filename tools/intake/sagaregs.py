@@ -325,12 +325,15 @@ def library_rule(name, components):
 
 
 def doc(name, title, components, tags, summary, details, diff, rules,
-        sources=(), basis=("official",), related=()):
+        sources=(), basis=("official",), related=(), measured_on=None):
     rules = library_rule(name, components) + list(rules)
     rel = ([] if name == "index.md" else [f"{OUTDIR}/index.md"]) + list(related)
     if library_rule(name, components):
         rel.append(BEST_PRACTICE)
     lines = frontmatter(title, components, tags, rel, list(sources), basis)
+    if measured_on:
+        at = next(i for i, ln in enumerate(lines) if ln.startswith("basis:"))
+        lines.insert(at + 1, f'measured_on: "{measured_on}"')
     lines += ["## Summary", "", summary, "", "## Details", ""] + details
     lines += ["", "## Differences from AmigaOS / AROS / 68060", ""] + diff
     lines += ["", "## Do / Don't", ""] + [f"- {r}" for r in rules]
@@ -522,13 +525,21 @@ def pip(rows):
                related=[f"{OUTDIR}/colour-ports.md", f"{OUTDIR}/chunky-plane.md"])
 
 
+# The pointer image from Core 12969: Gunnar (BigGun) 2026-12-26, relayed by
+# WDrijver, and measurements on a V4 (Core 12969) the same day.
+G_SPR = "Gunnar von Boehn (core developer), pointer sprite registers from Core 12969, relayed by WDrijver, 2026-12-26"
+M_SPR = "Measurements on an Apollo V4, Core 12969, test programs and video captures, 2026-12-26"
+
+
 def pointer(rows):
     pos = [by_addr(rows, "DFF1D0"), by_addr(rows, "DFF1D2")]
     cols = pick(rows, 0xDFF3A2, 0xDFF3A6)
-    details = ["### Two pointer generations", "",
+    details = ["### Pointer generations", "",
                "| Cores | Pointer |", "|---|---|",
-               "| Core 12500 and later | 32x32, 8-bit colour index, 256-colour palette, "
-               "50 % semi-transparency |",
+               "| Core 12969 and later | The same 32x32 sprite; the image goes through "
+               "an address and a data register |",
+               "| Core 12500 up to 12969 | 32x32, 8-bit colour index, 256-colour palette, "
+               "50 % semi-transparency; the image is a memory window at `$DFD000` |",
                "| Before Core 12500 | 16x16 planar, 12-bit colours |", "",
                f"From Core 12500 the 32x32 sprite replaces the 16x16 pointer ({WDS}). The "
                "position registers are the same for both.", "",
@@ -540,8 +551,8 @@ def pointer(rows):
                 "### 32x32 pointer sprite, Core 12500 and later (SRC, not in the original)", "",
                 "From the current ApolloLib and the ApolloPointer example:", "",
                 "| Address | Use |", "|---|---|",
-                "| `$DFD000` | Image: 32 x 32 pixels, 2 bytes per pixel (colour index, "
-                "transparency byte), 2048 bytes, row by row |",
+                "| `$DFD000` | Image, **only before Core 12969**: 32 x 32 pixels, 2 bytes "
+                "per pixel (colour index, transparency byte), 2048 bytes, row by row |",
                 "| `$DFF3A8` | Palette index (word): write the entry number first |",
                 "| `$DFF3AA` | Palette colour (long, R8G8B8) for the entry selected at "
                 "`$DFF3A8` |", "",
@@ -551,6 +562,35 @@ def pointer(rows):
                 "semi-transparent (SRC).",
                 "- To set the palette, write the index to `$DFF3A8`, then the colour to "
                 "`$DFF3AA`, for each of the 256 entries.", "",
+                "### Loading the image, Core 12969 and later (G, M)", "",
+                "The window at `$DFD000` is gone: writes to it do nothing, so programs "
+                "that use it show no pointer (M). The core developer's reasons: one way "
+                "for Amiga and Atari, and no 64 KB of address space for writes (G).", "",
+                "| Address | Use |", "|---|---|",
+                "| `$DFF390` | Start address (word), in longs: 0-511; 1 long = 2 pixels, "
+                "16 longs = 1 row |",
+                "| `$DFF394` | Image data (long), same pixel format as before; the address "
+                "goes up by itself after each long and wraps after 512 |", "",
+                "**Open point:** the core developer named `$DFF392` as the address "
+                "register (G). On Core 12969 a word written to `$DFF392` is ignored and a "
+                "word written to `$DFF390` sets the address (M): 200 landed on row 12, "
+                "pixel 16. The original also documents a long register SCREENMODE ADJUST at "
+                "`$DFF390` ([display-control.md](display-control.md)); whether Core 12969 "
+                "still has it there is not known. Writing 0 to `$DFF390` left the "
+                "1280x720 screen as it was (M). The answer of the core team is pending, "
+                "so keep the address in one define.", "",
+                "Palette, pixel format, semi-transparency and position are unchanged (M).",
+                "", "```asm",
+                "        lea     image,a0                ; 2048 bytes",
+                "        lea     $dff394,a1",
+                "        move.w  #0,$dff390              ; start at the first pixel",
+                "        move.l  #512,d0                 ; 32 x 32 pixels = 512 longs",
+                "        bra.s   .start",
+                ".loop:  move.l  (a0)+,(a1)              ; the same register every time",
+                ".start: dbra.l  d0,.loop",
+                "```", "",
+                "Always write the start address first: after an incomplete load the next "
+                "image is shifted (M).", "",
                 "### 16x16 pointer, before Core 12500", "",
                 "The original lists three 12-bit colours of this pointer:", ""] + reg_table(cols)
     details += ["", "These rows have no page in the original. An older ApolloLib copy "
@@ -560,21 +600,30 @@ def pointer(rows):
                "SAGA has a hardware mouse pointer, positioned through `$DFF1D0`/`$DFF1D2`. "
                "From Core 12500 it is a 32x32 sprite with an 8-bit colour index, a "
                "256-colour palette and 50 % semi-transparency; before that it was a "
-               "16x16 planar pointer. The original documents only the position and the "
-               "old pointer's colours; the 32x32 sprite comes from ApolloLib.",
+               "16x16 planar pointer. From Core 12969 its image is loaded through an address "
+               "and a data register instead of the window at `$DFD000`. The original "
+               "documents only the position and the old pointer's colours; the 32x32 "
+               "sprite comes from ApolloLib.",
                details,
                ["- On ECS, `$DFF1D0`/`$DFF1D2` are SPRHSTRT/SPRHSTOP (UHRES sprite "
                 "vertical start and stop). On SAGA they position the pointer.",
                 "- Classic sprites are 16 pixels wide with 3 colours, fetched by DMA "
-                "from Chip RAM. The SAGA pointer sprite is written directly to `$DFD000`."],
+                "from Chip RAM. The SAGA pointer sprite is written by the CPU, through "
+                "`$DFF390`/`$DFF394` from Core 12969 and to `$DFD000` before it."],
                ["DO write the palette through `$DFF3A8` (index) and `$DFF3AA` (colour).",
+                "DO write the start address before every image load on Core 12969 and "
+                "later.",
+                "DON'T copy the image with a memory copy routine on Core 12969 and later: "
+                "the destination register stays the same for every long.",
+                "DON'T use `$DFD000` on Core 12969 and later: nothing is there.",
                 "DO keep colour index 0 for transparent pixels.",
                 "DON'T expect real alpha blending: a pixel is opaque or 50 % "
                 "semi-transparent.",
                 "DON'T use `$DFF800` or `$DFF3A0`–`$DFF3A6` on Core 12500 and later: "
                 "they belong to the old 16x16 pointer."],
-               sources=[APOLLOLIB, APOLLOLIB_OLD, EX_POINTER, WD],
-               basis=["official", "source-code"])
+               sources=[APOLLOLIB, APOLLOLIB_OLD, EX_POINTER, WD, G_SPR, M_SPR],
+               basis=["core-developer", "measured", "official", "source-code"],
+               measured_on="Core 12969")
 
 
 def display_control(rows):
@@ -968,7 +1017,7 @@ def index(rows, keep, applied):
                            f"[{f}]({f}) |")
     details += ["", "Not in the original, added from ApolloLib (SRC): PIP 2 at "
                 "`$DFF3B0`–`$DFF3C2` and its colour port `$DFF37C` ([pip.md](pip.md)); "
-                "the pointer sprite at `$DFD000`, `$DFF3A8` and `$DFF3AA` "
+                "the pointer sprite at `$DFD000` (from Core 12969 `$DFF390` and `$DFF394`), `$DFF3A8` and `$DFF3AA` "
                 "([pointer.md](pointer.md)).", "",
                 "### Corrections to the original", "",
                 "Applied by the converter; the original should be fixed the same way.", "",
