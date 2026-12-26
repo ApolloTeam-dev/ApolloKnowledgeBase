@@ -51,6 +51,7 @@ converted in [prm/](prm/index.md).
 | FPU performance model | [fpu-performance-model.md](fpu-performance-model.md) |
 | Cache lines, streaming, misses, alignment | [caches-and-memory.md](caches-and-memory.md) |
 | BANK prefix, E and B registers | [bank-prefix.md](bank-prefix.md) |
+| Coding style with 32 data, FPU and vector registers: when BANK is needed, which instructions save and restore them | [use-all-32-registers.md](../best-practices/use-all-32-registers.md) |
 | ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
 | CCC and IEP counters | [performance-counters.md](performance-counters.md) |
 | Decoder map of Core 12883+: every opcode form, implemented or planned, 2nd/3rd pipe | [decoder/index.md](decoder/index.md) (generated from `sources/official/cpu-decoder/`) |

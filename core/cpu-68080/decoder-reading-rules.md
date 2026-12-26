@@ -21,6 +21,7 @@ sources:
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
   - "Gunnar (core developer), answers on VLOADM/VSTOREM, LSR.Q/LSL.Q, Fload and the 5th register bit, 2026-12-25 (relayed by WDrijver)"
   - "Gunnar (core developer), decoder sheet decoder_cpu-5.ods, 2026-12-25 (relayed by WDrijver)"
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "WDrijver, decisions on PACKPIX/UNPACKPIX order and PADDss/PSUBss, 2026-12-25"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (PMULA, C2P)"
   - "lessons/2026-12-68080-redesign-decoder-sheet.md"
@@ -56,6 +57,11 @@ it again with every new sheet release.
    `FC98 0041` (not `FC58`).
 3. **Register number = 5th bit × 16 + 4-bit field**, for V0-V31 and
    FP0-FP31 (G, 2026-12-18).
+4. **AA, BB, CC show which instructions don't need BANK** (G, 2026-12-26).
+   They are the extra register bits of the operands. An integer instruction
+   that has them reaches D0-D31 by itself, and BANK is not used on it. An
+   integer instruction without them needs BANK for D8-D31. AMMX and FPU
+   instructions never take BANK. Assemblers and debuggers can use this rule.
 
 ### Semantics the sheet does not give
 

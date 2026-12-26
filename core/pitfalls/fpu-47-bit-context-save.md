@@ -12,9 +12,11 @@ applies_to:
 tags: [68080, fpu, fmovem, context-switch, precision, double]
 related:
   - core/cpu-68080/prm/fpu/fmovem.md
+  - core/best-practices/use-all-32-registers.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 11) and 4.2"
   - "Gunnar (core developer), new FMOVEM encoding, 2026-10-30"
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
 ---
 
 ## Symptom
@@ -49,6 +51,10 @@ Gunnar (G, 2026-10-30): a new `FMOVEM` in the 3-operand encoding will save
 and restore all 32 FPU registers in 64 bits, and only that one is to be used
 in the future. The PRM says newer cores will use the normal extended format.
 
+That instruction pair is FstoreM and FloadM: "Never use FMOVEM again" (G,
+2026-12-26). On Core 12900 they are still planned, see
+[use-all-32-registers.md](../best-practices/use-all-32-registers.md).
+
 ## Detection
 
 Run the code under load (other tasks, interrupts) for millions of iterations
@@ -61,3 +67,4 @@ significant bits.
 |---|---|---|---|
 | Apollo extended format in memory differs from Motorola's | (official) PRM, FMOVEM page | any | Manual |
 | New 64-bit FMOVEM in the 3-operand encoding planned | (G, 2026-10-30) | Future core | Statement |
+| Save and restore FPU registers with FstoreM and FloadM, never FMOVEM | (G) | newest cores | Addition to the coding guidelines, 2026-12-26 |

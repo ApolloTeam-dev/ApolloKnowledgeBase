@@ -14,8 +14,10 @@ related:
   - core/cpu-68080/prm/integer/bank.md
   - core/cpu-68080/prm/b-registers.md
   - core/pitfalls/bank-prefix-pitfalls.md
+  - core/best-practices/use-all-32-registers.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 7.1"
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
 ---
 
 ## Summary
@@ -37,6 +39,22 @@ single-register operand both bank fields must be set.
 - AA banks the register **source**, BB the register **destination**:
   `01` = E0–E7, `10` = E8–E15, `11` = E16–E23.
 - `$71xx` with SS ≠ 0 is illegal.
+
+### When BANK is needed (G, 2026-12-26)
+
+- Old integer instructions need BANK to reach D8–D31. BANK allows any of
+  them to use all 32 data registers.
+- Instructions with their own AA, BB or CC fields (MOVS, MOVZ, MOVE2, MOVEH,
+  MOVEX, MUL.L, DIV.L) reach D0–D31 without it. Don't put BANK on them.
+- AMMX and FPU instructions never take BANK.
+- BANK costs no speed, only code size: keep the most used variables in
+  D0–D7.
+- The third operand that BANK can give is not fully tested yet: don't use it.
+
+Older cores had gaps, see
+[bank-prefix-pitfalls.md](../pitfalls/bank-prefix-pitfalls.md). The whole
+coding style is in
+[use-all-32-registers.md](../best-practices/use-all-32-registers.md).
 
 ### Single register operand
 
@@ -73,4 +91,5 @@ The team has decided: **no BANK prefix on FPU instructions** in future cores
 ## Do / Don't
 
 - DO set AA = BB for single-register operands and `#imm,Rn`.
-- DON'T put a BANK prefix on FPU instructions in new code.
+- DON'T put a BANK prefix on FPU or AMMX instructions in new code, or on an
+  instruction that has its own AA, BB or CC fields.

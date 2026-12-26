@@ -125,6 +125,7 @@ def build():
              "  - core/cpu-68080/index.md", "  - core/cpu-68080/decoder/index.md",
              "  - core/cpu-68080/new-instructions-core-12883.md",
              "  - core/best-practices/one-stream-per-loop.md",
+             "  - core/best-practices/use-all-32-registers.md",
              "sources:", f'  - "{src}"']
     lines += [f'  - "Gunnar (core developer), addition to the coding guidelines: '
               f'{t}, relayed by WDrijver, {d} ({ADDITIONS})"' for d, t, _ in adds]
@@ -162,9 +163,11 @@ def build():
     if adds:
         lines += ["### Additions relayed by WDrijver", "",
                   "Gunnar's additions to the guidelines, relayed by WDrijver before "
-                  "they are in the published text, newest last. The worked example, "
-                  "checked against these guidelines, is in "
-                  "[one-stream-per-loop.md](../best-practices/one-stream-per-loop.md).", ""]
+                  "they are in the published text, newest last. Worked out, and checked "
+                  "against these guidelines: streaming in "
+                  "[one-stream-per-loop.md](../best-practices/one-stream-per-loop.md), "
+                  "the coding style with 32 registers in "
+                  "[use-all-32-registers.md](../best-practices/use-all-32-registers.md).", ""]
         for d, t, body in adds:
             lines += [f"#### {t.rstrip('.,;:!? ')} (relayed {d})", ""] + block(body)
     lines += ["## Differences from AmigaOS / AROS / 68060", "",

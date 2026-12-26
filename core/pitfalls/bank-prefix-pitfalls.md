@@ -4,7 +4,7 @@ type: pitfall
 owner: TuKo1982
 status: reviewed
 origin: ai-assisted
-basis: [official]
+basis: [core-developer, official]
 components: [cpu-68080, toolchain]
 applies_to:
   core: "Core 12830-12841"
@@ -16,6 +16,7 @@ related:
   - core/cpu-68080/prm/b-registers.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 23), 7.1 and 9.4"
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
 ---
 
 ## Symptom
@@ -30,6 +31,10 @@ wrong result.
   set: AA = BB (official).
 - Banking does not work yet for add, sub, and, or, cmp, addx, subx, mul,
   div, abcd, sbcd, pack, unpk, exg, bfextu, bfexts, bfins (official list).
+  This is the state of the older cores in `applies_to`. For the newest cores
+  Gunnar says that BANK allows any integer instruction to use all 32 data
+  registers (G, 2026-12-26), which ranks above this list. Test the form you
+  need on the target core.
 
 ## Wrong
 
@@ -57,3 +62,4 @@ length. Check vasm listings (`-L`) for BANK words on single-operand and
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | AA = BB for single operands; list of instructions where banking is not handled correctly | (official) PRM, BANK and integer-unit pages | any | Manual |
+| BANK allows any integer instruction to use 32 data registers | (G) | newest cores | Addition to the coding guidelines, 2026-12-26 |
