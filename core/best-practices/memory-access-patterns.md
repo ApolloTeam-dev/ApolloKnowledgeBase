@@ -42,14 +42,14 @@ random access is very bad (G).
   and run the loops one after the other (G, 2026-12-13; see
   [one-stream-per-loop.md](one-stream-per-loop.md)).
 - Put data that is used together in the same 64-byte line.
-- Don't use a table in memory for a computation: compute it with
-  instructions (G, 2026-12-26). A routine that seems to need a table is a
-  red flag to report; see
-  [compute-without-tables.md](compute-without-tables.md). This replaces the
-  earlier advice that a table can pay off for slow functions such as SIN
-  (G, 2026-11-03). Why: a typical table miss costs about 16 cycles of stall
-  (G, 2026-11-24), so even 10 cycles of arithmetic can beat a table access
-  (G, 2026-11-23).
+- Don't use a table in memory for what instructions can compute (G,
+  2026-12-26); MUL and DIV beat a table. For a function that is costly in
+  hardware too, such as SIN, a table makes sense (G, 2026-11-03 and
+  2026-12-26). Any other table is a red flag to report; see
+  [compute-without-tables.md](compute-without-tables.md). Keep the tables
+  you do use small and hot: a typical table miss costs about 16 cycles of
+  stall (G, 2026-11-24), so 10 cycles of arithmetic can beat a table
+  access (G, 2026-11-23).
 - Use `touch d8(An,Dn)` only for random accesses, never on a sequential
   stream, and only on a core that has TOUCH: development Core 12889 does not
   (see [touch-misuse.md](../pitfalls/touch-misuse.md)).

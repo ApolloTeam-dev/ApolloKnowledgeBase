@@ -133,3 +133,35 @@ we want to do our computing with instructions only, so no tables
 If this somehow fails to seem possible
 and you think you need tables in your coding or if some algorithm got longer in instructions or if one algorithm needed to use a table in memory
 Then we need to trigger the RED FLAG "alarm" notice
+
+== 2026-12-26: Tables: sane judgement (SIN, MOVE16.bm, BITREVERSE)
+sane judgement needs be used
+for the SIN()
+this is costly in HW and takes also in HW many cycle
+so having a a HW solutions , costing 500 LE and taking 100 cycle
+... in comparison to having a table with 2000 elemements in memory
+where you get a value in 10-16 cycle
+for your sinus scroller
+the SIN table makes a lot sense
+--
+for MOVE16.bm
+here we have a HW solutzions that is worth about 80 instructions on 060
+this means we have literally a 80 times speedup ...
+for something which is the bottleneck in many games
+so here the HW solutions is great and worth gold
+-
+lets say BITREVERSE
+bit 0 becomes bit 31
+bit 1 becomes bit 30
+you can do this with memory table
+you can do this with a 100 instruciton loop
+..
+or we can do this with 30 LE in HW
+the 30 LE are well spend if this is needed very often
+--
+so in other words
+some solutions can be super fast = 1 cycle in HW
+some can not..
+SINUS can not be 1 cycle
+some HW solutions are very low cost
+some are very high cost
