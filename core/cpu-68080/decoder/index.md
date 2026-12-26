@@ -11,8 +11,8 @@ applies_to:
   os: [any]
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-22"
-  - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -20,20 +20,27 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-Every opcode form that development Core 12900 decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("3DNOW") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
+Every opcode form that development Core 12900 decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("NEWFPU") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
 
 ## Details
 
 ### About the original
 
+- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md): the rules that go with the sheet, the current colour legend and the known errors. Check it with every new sheet release.
 - Original: `sources/official/cpu-decoder/decoder_cpu.ods`, Gunnar's decoder sheet. It is leading; these files are generated from it by `tools/intake/cpudecoder.py`.
 - Each release of the sheet belongs to one development core release; this one to development Core 12900 (taken from the current_core in tools/schema.json). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
 - The sheet gives encodings and the two colour marks, no descriptions or cycle counts. What the new instructions do: [../new-instructions-core-12883.md](../new-instructions-core-12883.md) and the PRM ([../prm/index.md](../prm/index.md)).
-- The FPU sheet has one green cell, at FMOVECR, outside any column with a stated meaning; it is not used here.
 
-### Legend (Gunnar, 2026-12-02)
+### Legend (Gunnar, 2026-12-20)
 
-- Grey background in the "1st p" column: planned, not yet implemented in this development core. Otherwise implemented.
+The colour of the "1st p" column, and what the files say for it:
+
+- `yes`: green (supported), or blue: a new 128-bit form, use it, it needs more testing.
+- `drawbacks`: light green: available, with drawbacks.
+- `planned`: grey: not active in this core, maybe planned.
+- `64-bit`: rose: 64-bit AMMX, don't use it, it will be removed.
+- `never use`: red: never use it.
+- `not stated`: no colour, or one the legend does not have: ask before you use it.
 - Green background in the "2nd pipe" column: can also issue in the second pipe; on cores with three pipes, in the second and third.
 
 ### Files
@@ -47,13 +54,13 @@ Every opcode form that development Core 12900 decodes, from the core developer's
 | Integer, lines 8-D: OR, SUB, line A, CMP/EOR, AND/MUL, ADD | [int-8-d.md](int-8-d.md) |
 | Integer, lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP | [int-e-f.md](int-e-f.md) |
 | AMMX | [ammx.md](ammx.md) |
-| FPU operations in the AMMX space (3DNOW) | [3dnow.md](3dnow.md) |
+| FPU operations in the AMMX space (NEWFPU) | [3dnow.md](3dnow.md) |
 | FPU | [fpu.md](fpu.md) |
 
 ### Counts
 
-- Integer forms: 305; AMMX: 69; 3DNOW: 16; FPU: 72.
-- Planned, not yet implemented (16): CLR32, MOVZ2.B, MOVZ2.W, MOVE8.bm (AMMX), MOVE8.wm (AMMX), MOVE32.bm (AMMX), MOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, MOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), FSUBR (ea),FB,FD.
+- Integer forms: 305; AMMX: 40; NEWFPU: 16; FPU: 72.
+- Planned, not yet implemented (16): CLR32, MOVZ2.B, MOVZ2.W, VMOVE8.bm (AMMX), VMOVE8.wm (AMMX), VMOVE32.bm (AMMX), VMOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, VMOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), FSUBR (ea),FB,FD.
 - Forms that can issue in the second (and third) pipe: 130, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
 
 ## Differences from AmigaOS / AROS / 68060

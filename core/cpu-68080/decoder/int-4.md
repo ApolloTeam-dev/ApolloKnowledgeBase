@@ -13,8 +13,8 @@ tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-22"
-  - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -28,98 +28,99 @@ The integer opcodes of line 4: miscellaneous, as decoded by development Core 129
 
 ### Reading the tables
 
+- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) holds the core developer's rules that the sheet does not show (for example: 128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th register bit by field position), the current colour legend and the known errors in the sheet.
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core:** `yes` = implemented in development Core 12900; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
+- **In this core** (development Core 12900), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
 ### Opcodes (83 forms)
 
-| Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
-|---|---|---|---|---|
-| NEGX.B <ea> | `0100 0000 00 EA(6)` |  | yes |  |
-| NEGX.W <ea> | `0100 0000 01 EA(6)` |  | yes |  |
-| NEGX.L <ea> | `0100 0000 10 EA(6)` |  | yes |  |
-| MOVE from SR | `0100 0000 11 EA(6)` |  | yes |  |
-| CLR.B <ea> | `0100 0010 00 EA(6)` |  | yes | yes |
-| CLR.W <ea> | `0100 0010 01 EA(6)` |  | yes | yes |
-| CLR.L <ea> | `0100 0010 10 EA(6)` |  | yes | yes |
-| MOVE from CCR | `0100 0010 11 EA(6)` |  | yes |  |
-| NEG.B <ea> | `0100 0100 00 EA(6)` |  | yes | yes |
-| NEG.W <ea> | `0100 0100 01 EA(6)` |  | yes | yes |
-| NEG.L <ea> | `0100 0100 10 EA(6)` |  | yes | yes |
-| MOVE to CCR | `0100 0100 11 EA(6)` |  | yes |  |
-| NOT.B <ea> | `0100 0110 00 EA(6)` |  | yes | yes |
-| NOT.W <ea> | `0100 0110 01 EA(6)` |  | yes | yes |
-| NOT.L <ea> | `0100 0110 10 EA(6)` |  | yes | yes |
-| MOVE to SR | `0100 0110 11 EA(6)` |  | yes |  |
-| NBCD | `0100 1000 00 EA(6)` |  | yes |  |
-| LINK.L | `0100 1000 0000 1 REG(3)` |  | yes |  |
-| PEA | `0100 1000 01 EA(6)` |  | yes | yes |
-| SWAP | `0100 1000 0100 0 REG(3)` |  | yes | yes |
-| BKPT | `0100 1000 0100 1 REG(3)` |  | yes |  |
-| MOVEM.W to mem | `0100 1000 10 EA(6)` | `16bit mask(16)` | yes |  |
-| EXT.B | `0100 1000 1000 0 REG(3)` |  | yes | yes |
-| free | `0100 1000 1000 1---` |  | yes |  |
-| MOVEM.L to mem | `0100 1000 11 EA(6)` | `16bit mask(16)` | yes |  |
-| EXT.W | `0100 1000 1100 0 REG(3)` |  | yes | yes |
-| free | `0100 1000 1100 1 REG(3)` |  | yes |  |
-| TST.B <ea> | `0100 1010 00 EA(6)` |  | yes | yes |
-| TST.W <ea> | `0100 1010 01 EA(6)` |  | yes | yes |
-| TST.L <ea> | `0100 1010 10 EA(6)` |  | yes | yes |
-| TAS | `0100 1010 11 EA(6)` |  | yes |  |
-| ILLEGAL | `0100 1010 1111 1100` |  | yes |  |
-| BGND | `0100 1010 1111 1010` |  | yes |  |
-| MULU 32*32 => 32 | `0100 1100 00 EA(6)` | `0 Reg(3) 00AA LL00 0000` | yes |  |
-| MULU 32*32 => 64 | `0100 1100 00 EA(6)` | `0 Reg(3) 01AA LL0C Reg-C(1) XXX` | yes |  |
-| MULS 32*32 => 32 | `0100 1100 00 EA(6)` | `0 Reg(3) 10AA LL00 0000` | yes |  |
-| MULS 32*32 => 64 | `0100 1100 00 EA(6)` | `0 Reg(3) 11AA LL0C Reg-C(4)` | yes |  |
-| MAAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 00AA LL1B <<>>(1) <<(1) wA` | yes |  |
-| MSAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 11AA LL1B <<>>(1) <<>>(1) wA` | yes |  |
-| MASAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 01AA LL1B <<>>(1) <<>>(1) wA` | yes |  |
-| MSSAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 11AA LL1B <<>>(1) <<>>(1) wA` | yes |  |
-| MAAAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 00AA LL1B <<>>(1) <<>>(1) wA` | yes |  |
-| DIVU 32/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg(4) 00AA LL00 0000` | yes |  |
-| DIVU 64/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg-L(4) 01AA LL0C Reg-C(4)` | yes |  |
-| DIVS 32/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg(4) 10AA LL00 0000` | yes |  |
-| DIVS 64/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg-L(4) 11AA LL0C Reg-C(4)` | yes |  |
-| MOVEM.W from mem | `0100 1100 10 EA(6)` | `16bit mask(16)` | yes |  |
-| free | `0100 1100 1000 0 REG(3)` |  | yes |  |
-| MOVEM.L from mem | `0100 1100 11 EA(6)` | `16bit mask(16)` | yes |  |
-| PERM #im,A.B | `0100 1100 1100 REG-A(4)` | `Reg-B(4) Perm(12)` | yes |  |
-| CMPIW.L | `0100 1110 00 EA(6)` | `16bit mask(16)` | yes | yes |
-| TRAP | `0100 1110 0100 Vec(4)` |  | yes |  |
-| LINK.W | `0100 1110 0101 0 REG(3)` | `16bit mask(16)` | yes |  |
-| UNLINK | `0100 1110 0101 1 REG(3)` |  | yes |  |
-| MOVE to USP | `0100 1110 0110 0 REG(3)` |  | yes |  |
-| MOVE from USP | `0100 1110 0110 1 REG(3)` |  | yes |  |
-| RESET | `0100 1110 0111 0000` |  | yes |  |
-| NOP | `0100 1110 0111 0001` |  | yes |  |
-| STOP | `0100 1110 0111 0010` | `16bit mask(16)` | yes |  |
-| RTE | `0100 1110 0111 0011` |  | yes |  |
-| RTD | `0100 1110 0111 0100` | `16bit mask(16)` | yes |  |
-| RTS | `0100 1110 0111 0101` |  | yes |  |
-| TRAPV | `0100 1110 0111 0110` |  | yes |  |
-| RTR | `0100 1110 0111 0111` |  | yes |  |
-| RPC | `0100 1110 0111 1000` |  | yes |  |
-| free | `0100 1110 0111 1001` |  | yes |  |
-| MOVEC to CR | `0100 1110 0111 1010` | `Reg-B(4) Z-LL YYYY XXXX` | yes |  |
-| MOVEC from CR | `0100 1110 0111 1011` | `Reg-B(4) Z-LL ---- ----` | yes |  |
-| JSR | `0100 1110 10 EA(6)` |  | yes |  |
-| JMP | `0100 1110 11 EA(6)` |  | yes | yes |
-| CHK.L | `0100 REG(3) 1 00 EA(6)` |  | yes |  |
-| LEA (ea),Bn | `0100 REG(3) 1 01 EA(6)` |  | yes | yes |
-| CHK.W | `0100 REG(3) 1 10 EA(6)` |  | yes |  |
-| LEA | `0100 REG(3) 1 11 EA(6)` |  | yes | yes |
-| LEA Bn,An | `0100 REG(3) 1 1100 1 REG(3)` |  | yes | yes |
-| free | `0100 0001 1100 0 REG(3)` |  | yes |  |
-| free | `0100 0011 1100 0 REG(3)` |  | yes |  |
-| free | `0100 0101 1100 0 REG(3)` |  | yes |  |
-| free | `0100 0111 1100 0 REG(3)` |  | yes |  |
-| EXTB.L | `0100 1001 1100 0 REG(3)` |  | yes | yes |
-| EXTUB.L | `0100 1011 1100 0 REG(3)` |  | yes | yes |
-| EXTUw.L | `0100 1101 1100 0 REG(3)` |  | yes | yes |
-| free | `0100 1111 1100 0 REG(3)` |  | yes |  |
+| Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe | Remark in the sheet |
+|---|---|---|---|---|---|
+| NEGX.B <ea> | `0100 0000 00 EA(6)` |  | yes |  |  |
+| NEGX.W <ea> | `0100 0000 01 EA(6)` |  | yes |  |  |
+| NEGX.L <ea> | `0100 0000 10 EA(6)` |  | yes |  |  |
+| MOVE from SR | `0100 0000 11 EA(6)` |  | yes |  |  |
+| CLR.B <ea> | `0100 0010 00 EA(6)` |  | yes | yes |  |
+| CLR.W <ea> | `0100 0010 01 EA(6)` |  | yes | yes |  |
+| CLR.L <ea> | `0100 0010 10 EA(6)` |  | yes | yes |  |
+| MOVE from CCR | `0100 0010 11 EA(6)` |  | yes |  |  |
+| NEG.B <ea> | `0100 0100 00 EA(6)` |  | yes | yes |  |
+| NEG.W <ea> | `0100 0100 01 EA(6)` |  | yes | yes |  |
+| NEG.L <ea> | `0100 0100 10 EA(6)` |  | yes | yes |  |
+| MOVE to CCR | `0100 0100 11 EA(6)` |  | yes |  |  |
+| NOT.B <ea> | `0100 0110 00 EA(6)` |  | yes | yes |  |
+| NOT.W <ea> | `0100 0110 01 EA(6)` |  | yes | yes |  |
+| NOT.L <ea> | `0100 0110 10 EA(6)` |  | yes | yes |  |
+| MOVE to SR | `0100 0110 11 EA(6)` |  | yes |  |  |
+| NBCD | `0100 1000 00 EA(6)` |  | yes |  |  |
+| LINK.L | `0100 1000 0000 1 REG(3)` |  | yes |  |  |
+| PEA | `0100 1000 01 EA(6)` |  | yes | yes |  |
+| SWAP | `0100 1000 0100 0 REG(3)` |  | yes | yes |  |
+| BKPT | `0100 1000 0100 1 REG(3)` |  | yes |  |  |
+| MOVEM.W to mem | `0100 1000 10 EA(6)` | `16bit mask(16)` | yes |  |  |
+| EXT.B | `0100 1000 1000 0 REG(3)` |  | yes | yes |  |
+| free | `0100 1000 1000 1---` |  | not stated |  |  |
+| MOVEM.L to mem | `0100 1000 11 EA(6)` | `16bit mask(16)` | yes |  |  |
+| EXT.W | `0100 1000 1100 0 REG(3)` |  | yes | yes |  |
+| free | `0100 1000 1100 1 REG(3)` |  | not stated |  |  |
+| TST.B <ea> | `0100 1010 00 EA(6)` |  | yes | yes |  |
+| TST.W <ea> | `0100 1010 01 EA(6)` |  | yes | yes |  |
+| TST.L <ea> | `0100 1010 10 EA(6)` |  | yes | yes |  |
+| TAS | `0100 1010 11 EA(6)` |  | yes |  |  |
+| ILLEGAL | `0100 1010 1111 1100` |  | yes |  |  |
+| BGND | `0100 1010 1111 1010` |  | not stated |  |  |
+| MULU 32*32 => 32 | `0100 1100 00 EA(6)` | `0 Reg(3) 00AA LL00 0000` | yes |  |  |
+| MULU 32*32 => 64 | `0100 1100 00 EA(6)` | `0 Reg(3) 01AA LL0C Reg-C(1) XXX` | yes |  |  |
+| MULS 32*32 => 32 | `0100 1100 00 EA(6)` | `0 Reg(3) 10AA LL00 0000` | yes |  |  |
+| MULS 32*32 => 64 | `0100 1100 00 EA(6)` | `0 Reg(3) 11AA LL0C Reg-C(4)` | yes |  |  |
+| MAAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 00AA LL1B <<>>(1) <<(1) wA + A=Accu1` | yes |  |  |
+| MSAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 11AA LL1B <<>>(1) <<>>(1) wA + B=Accu2` | yes |  |  |
+| MASAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 01AA LL1B <<>>(1) <<>>(1) wA` | yes |  | << shift |
+| MSSAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 11AA LL1B <<>>(1) <<>>(1) wA` | yes |  | w=word mode |
+| MAAAC.L 32*32 => 64 (marked) | `0100 1100 00 nEA(6)` | `w Reg-L(3) 00AA LL1B <<>>(1) <<>>(1) wA` | yes |  | w15 pick low /high halve of reg |
+| DIVU 32/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg(4) 00AA LL00 0000` | yes |  |  |
+| DIVU 64/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg-L(4) 01AA LL0C Reg-C(4)` | yes |  |  |
+| DIVS 32/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg(4) 10AA LL00 0000` | yes |  |  |
+| DIVS 64/32 => 32:32 | `0100 1100 01 EA(6)` | `Reg-L(4) 11AA LL0C Reg-C(4)` | yes |  |  |
+| MOVEM.W from mem | `0100 1100 10 EA(6)` | `16bit mask(16)` | yes |  |  |
+| free | `0100 1100 1000 0 REG(3)` |  | not stated |  |  |
+| MOVEM.L from mem | `0100 1100 11 EA(6)` | `16bit mask(16)` | yes |  |  |
+| PERM #im,A.B | `0100 1100 1100 REG-A(4)` | `Reg-B(4) Perm(12)` | yes |  |  |
+| CMPIW.L | `0100 1110 00 EA(6)` | `16bit mask(16)` | yes | yes |  |
+| TRAP | `0100 1110 0100 Vec(4)` |  | yes |  |  |
+| LINK.W | `0100 1110 0101 0 REG(3)` | `16bit mask(16)` | yes |  |  |
+| UNLINK | `0100 1110 0101 1 REG(3)` |  | yes |  |  |
+| MOVE to USP | `0100 1110 0110 0 REG(3)` |  | yes |  |  |
+| MOVE from USP | `0100 1110 0110 1 REG(3)` |  | yes |  |  |
+| RESET | `0100 1110 0111 0000` |  | yes |  |  |
+| NOP | `0100 1110 0111 0001` |  | yes |  |  |
+| STOP | `0100 1110 0111 0010` | `16bit mask(16)` | yes |  |  |
+| RTE | `0100 1110 0111 0011` |  | yes |  |  |
+| RTD | `0100 1110 0111 0100` | `16bit mask(16)` | yes |  |  |
+| RTS | `0100 1110 0111 0101` |  | yes |  |  |
+| TRAPV | `0100 1110 0111 0110` |  | yes |  |  |
+| RTR | `0100 1110 0111 0111` |  | yes |  |  |
+| RPC | `0100 1110 0111 1000` |  | yes |  |  |
+| free | `0100 1110 0111 1001` |  | not stated |  |  |
+| MOVEC to CR | `0100 1110 0111 1010` | `Reg-B(4) Z-LL YYYY XXXX` | yes |  |  |
+| MOVEC from CR | `0100 1110 0111 1011` | `Reg-B(4) Z-LL ---- ----` | yes |  |  |
+| JSR | `0100 1110 10 EA(6)` |  | yes |  |  |
+| JMP | `0100 1110 11 EA(6)` |  | yes | yes |  |
+| CHK.L | `0100 REG(3) 1 00 EA(6)` |  | yes |  |  |
+| LEA (ea),Bn | `0100 REG(3) 1 01 EA(6)` |  | yes | yes |  |
+| CHK.W | `0100 REG(3) 1 10 EA(6)` |  | yes |  |  |
+| LEA | `0100 REG(3) 1 11 EA(6)` |  | yes | yes |  |
+| LEA Bn,An | `0100 REG(3) 1 1100 1 REG(3)` |  | yes | yes |  |
+| free | `0100 0001 1100 0 REG(3)` |  | not stated |  |  |
+| free | `0100 0011 1100 0 REG(3)` |  | not stated |  |  |
+| free | `0100 0101 1100 0 REG(3)` |  | not stated |  |  |
+| free | `0100 0111 1100 0 REG(3)` |  | not stated |  |  |
+| EXTB.L | `0100 1001 1100 0 REG(3)` |  | yes | yes |  |
+| EXTUB.L | `0100 1011 1100 0 REG(3)` |  | yes | yes |  |
+| EXTUw.L | `0100 1101 1100 0 REG(3)` |  | yes | yes |  |
+| free | `0100 1111 1100 0 REG(3)` |  | not stated |  |  |
 
 ## Differences from AmigaOS / AROS / 68060
 

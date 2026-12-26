@@ -13,8 +13,8 @@ tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-22"
-  - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -28,8 +28,9 @@ The integer opcodes of lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP, as
 
 ### Reading the tables
 
+- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) holds the core developer's rules that the sheet does not show (for example: 128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th register bit by field position), the current colour legend and the known errors in the sheet.
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core:** `yes` = implemented in development Core 12900; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
+- **In this core** (development Core 12900), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
@@ -59,7 +60,7 @@ The integer opcodes of lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP, as
 | BFEXTS | `1110 1011 11 EA(6)` | `Reg(4) D offset(5) W offset(5)` | yes |  |
 | BFFFO | `1110 1101 11 EA(6)` | `Reg(4) D offset(5) W offset(5)` | yes |  |
 | BFINS | `1110 1111 11 EA(6)` | `Reg(4) D offset(5) W offset(5)` | yes |  |
-| free | `1110 1XX0 11 EA(6)` | `1000 D offset(5) W offset(5)` | yes |  |
+| free | `1110 1XX0 11 EA(6)` | `1000 D offset(5) W offset(5)` | not stated |  |
 | MOVE16 (An)+,(Am)+ | `1111 0110 0010 0 REG(3)` | `1 REG(3) 0000 0000 0000` | yes |  |
 | MOVE16 (An)+,$1234 | `1111 0110 0000 0 REG(3)` | `32bit(16)` | yes |  |
 | MOVE16 $1234,(An)+ | `1111 0110 0000 1 REG(3)` | `32bit(16)` | yes |  |
@@ -68,7 +69,7 @@ The integer opcodes of lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP, as
 | TOUCH | `1111 0110 0010 1 REG(3)` |  | planned |  |
 | TOUCH d8,(An,Xn*S) | `1111 0110 0011 0 REG(3)` |  | planned |  |
 | PFLUSH | `1111 0101 000 Mode(2) REG(3)` |  | yes |  |
-| PTEST | `1111 0101 01R0 1 REG(3)` |  | yes |  |
+| PTEST | `1111 0101 01R0 1 REG(3)` |  | not stated |  |
 | CINV | `1111 0100 Cache(2) 0 Scop(2) REG(3)` |  | yes |  |
 | CPUSH | `1111 0100 Cache(2) 1 Scop(2) REG(3)` |  | yes |  |
 | LPSTOP | `1111 0000 0000 0000` | `0000 0001 1100 0000` | yes |  |

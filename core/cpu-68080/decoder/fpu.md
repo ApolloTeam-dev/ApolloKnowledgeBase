@@ -13,8 +13,8 @@ tags: [68080, decoder, opcodes, fpu]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-22"
-  - "Gunnar (core developer), explanation of the decoder sheet's colours, 2026-12-02 (relayed by WDrijver)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12900, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
 
@@ -22,93 +22,94 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The FPU (line F, coprocessor 1) opcodes as decoded by development Core 12900. The FPU sheet has no pipe or availability columns; FPU instructions issue only in the first pipe.
+The FPU (line F, coprocessor 1) opcodes as decoded by development Core 12900. The old FPU instructions; new code uses the forms in [3dnow.md](3dnow.md) (Gunnar, 2026-12-26).
 
 ## Details
 
 ### Reading the tables
 
+- **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) holds the core developer's rules that the sheet does not show (for example: 128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th register bit by field position), the current colour legend and the known errors in the sheet.
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core:** `yes` = implemented in development Core 12900; `planned` = grey in the sheet: planned, not yet implemented (Gunnar).
+- **In this core** (development Core 12900), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
 ### Opcodes (72 forms)
 
-| Instruction | First word (bits 15..0) | Extension word(s) |
-|---|---|---|
-| FMOVECR | `1111 0010 0000 0000` | `0101 11 REG(3) Rom(7)` |
-| FINT | `1111 0010 00 EA(6)` | `0R0 Source(3) REG(3) 000 0001` |
-| FSINH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0010` |
-| FINTRZ | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0011` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0100` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0101` |
-| FLOGNP1 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0110` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0111` |
-| FETOXM1 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1000` |
-| FTANH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1001` |
-| FATAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1010` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1011` |
-| FASIN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1100` |
-| FATABH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1101` |
-| FSIN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1110` |
-| FTAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1111` |
-| FETOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0000` |
-| FTWOTOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0001` |
-| FTENTOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0010` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0011` |
-| FLOGN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0100` |
-| FLOG10 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0101` |
-| FLOG2 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0110` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0111` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1000` |
-| FCOSH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1001` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1010` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1011` |
-| FACOS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1100` |
-| FCOS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1101` |
-| FGETEXP | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1110` |
-| FGETMAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1111` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0000` |
-| FMOD | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0001` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0010` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0011` |
-| FSGLDIV | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0100` |
-| FREM | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0101` |
-| FSCALE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0110` |
-| FSGLMUL | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0111` |
-| FSINCOS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 0 DREG(3)` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 1000` |
-| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 1001` |
-| FTST | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 1010` |
-| FABS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1000` |
-| FABS S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1000` |
-| FABS D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1100` |
-| FADD | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0010` |
-| FADD S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0010` |
-| FADD D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0110` |
-| FDIV | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0000` |
-| FDIV S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0000` |
-| FDIV D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0100` |
-| FMOVE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0000` |
-| FMUL | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0011` |
-| FMUL S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0011` |
-| FMUL D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0111` |
-| FNEG | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1010` |
-| FNEG S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1010` |
-| FNEG D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1110` |
-| FSQRT | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0100` |
-| FSQRT S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 100 0001` |
-| FSQRT D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 100 0101` |
-| FSUB | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 1000` |
-| FSUB S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 1000` |
-| FSUB D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 1100` |
-| FMOVE | `1111 0010 00 EA(6)` | `011 Reg(3) 00 0000 0000` |
-| FMOVE | `1111 0010 00 EA(6)` | `10D Source(3) 00 0000 0000` |
-| FMOVEM | `1111 0010 00 EA(6)` | `10D Source(3) 00 0000 0000` |
-| FMOVEM | `1111 0010 00 EA(6)` | `11D MOD(2) 000 Reglist(8)` |
-| FSAVE | `1111 0011 00 EA(6)` |  |
-| FRESTORE | `1111 0011 01 EA(6)` |  |
+| Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
+|---|---|---|---|---|
+| FMOVECR | `1111 0010 0000 0000` | `0101 11 REG(3) Rom(7)` | yes |  |
+| FINT | `1111 0010 00 EA(6)` | `0R0 Source(3) REG(3) 000 0001` | yes |  |
+| FSINH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0010` | drawbacks |  |
+| FINTRZ | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0011` | yes |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0100` | not stated |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0101` | not stated |  |
+| FLOGNP1 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0110` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0111` | not stated |  |
+| FETOXM1 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1000` | drawbacks |  |
+| FTANH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1001` | drawbacks |  |
+| FATAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1010` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1011` | not stated |  |
+| FASIN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1100` | drawbacks |  |
+| FATABH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1101` | drawbacks |  |
+| FSIN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1110` | drawbacks |  |
+| FTAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 1111` | drawbacks |  |
+| FETOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0000` | drawbacks |  |
+| FTWOTOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0001` | drawbacks |  |
+| FTENTOX | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0010` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0011` | not stated |  |
+| FLOGN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0100` | drawbacks |  |
+| FLOG10 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0101` | drawbacks |  |
+| FLOG2 | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0110` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 0111` | not stated |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1000` | not stated |  |
+| FCOSH | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1001` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1010` | not stated |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1011` | not stated |  |
+| FACOS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1100` | drawbacks |  |
+| FCOS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1101` | drawbacks |  |
+| FGETEXP | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1110` | drawbacks |  |
+| FGETMAN | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1111` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0000` | not stated |  |
+| FMOD | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0001` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0010` | not stated |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0011` | not stated |  |
+| FSGLDIV | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0100` | drawbacks |  |
+| FREM | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0101` | drawbacks |  |
+| FSCALE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0110` | drawbacks |  |
+| FSGLMUL | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0111` | drawbacks |  |
+| FSINCOS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 0 DREG(3)` | drawbacks |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 1000` | not stated |  |
+| FREE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 1001` | not stated |  |
+| FTST | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 011 1010` | yes |  |
+| FABS | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1000` | yes |  |
+| FABS S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1000` | yes |  |
+| FABS D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1100` | yes |  |
+| FADD | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0010` | yes |  |
+| FADD S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0010` | yes |  |
+| FADD D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0110` | yes |  |
+| FDIV | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0000` | yes |  |
+| FDIV S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0000` | yes |  |
+| FDIV D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0100` | yes |  |
+| FMOVE | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0000` | yes |  |
+| FMUL | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 0011` | yes |  |
+| FMUL S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0011` | yes |  |
+| FMUL D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 0111` | yes |  |
+| FNEG | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 001 1010` | yes |  |
+| FNEG S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1010` | yes |  |
+| FNEG D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 101 1110` | yes |  |
+| FSQRT | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 000 0100` | yes |  |
+| FSQRT S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 100 0001` | yes |  |
+| FSQRT D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 100 0101` | yes |  |
+| FSUB | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 010 1000` | yes |  |
+| FSUB S | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 1000` | yes |  |
+| FSUB D | `1111 0010 00 EA(6)` | `0R0 Source(3) DREG(3) 110 1100` | yes |  |
+| FMOVE | `1111 0010 00 EA(6)` | `011 Reg(3) 00 0000 0000` | yes |  |
+| FMOVE | `1111 0010 00 EA(6)` | `10D Source(3) 00 0000 0000` | yes |  |
+| FMOVEM | `1111 0010 00 EA(6)` | `10D Source(3) 00 0000 0000` | yes |  |
+| FMOVEM | `1111 0010 00 EA(6)` | `11D MOD(2) 000 Reglist(8)` | yes |  |
+| FSAVE | `1111 0011 00 EA(6)` |  | drawbacks |  |
+| FRESTORE | `1111 0011 01 EA(6)` |  | drawbacks |  |
 
 ## Differences from AmigaOS / AROS / 68060
 
