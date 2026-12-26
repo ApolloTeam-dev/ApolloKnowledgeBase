@@ -18,6 +18,7 @@
 /conventions/text-files-iso-8859-1.md @TuKo1982
 /core/best-practices/close-loops-with-dbra.md @TuKo1982
 /core/best-practices/code-size-and-placement.md @TuKo1982
+/core/best-practices/compute-without-tables.md @WDrijver
 /core/best-practices/fewer-and-shorter-instructions.md @WDrijver
 /core/best-practices/interleave-dependency-chains.md @TuKo1982
 /core/best-practices/keep-work-variables-in-registers.md @WDrijver
