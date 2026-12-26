@@ -38,14 +38,14 @@ The AMMX opcodes as decoded by development Core 12969. AMMX instructions issue o
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe | Remark in the sheet |
 |---|---|---|---|---|---|
-| DATASTM | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0000` | yes |  | works on dataregs!! |
+| DATASTM | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0000` | yes |  | works on dataregs!! |
 | SPLATB | `1111 111A 0D EA(6)` | `0100 Reg-Dest(4) 0000 0001` | yes |  | reads Dn.mem.#im |
 | SPLATW | `1111 111A 0D EA(6)` | `1100 Reg-Dest(4) 0000 0001` | yes |  |  |
 | SPLATL | `1111 111A 0D EA(6)` | `1000 Reg-Dest(4) 0000 0001` | yes |  |  |
-| DATALDM | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0010` | yes |  | works on dataregs!! |
-| VLOADM | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0011` | yes |  | Count =0 => 1 reg , count!= means more regs |
+| DATALDM | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0010` | yes |  | works on dataregs!! |
+| VLOADM | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0011` | yes |  | Count =0 => 1 reg , count!= means more regs |
 | STOREBitMask B,mask,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0000 0100` | yes |  | mask reg is datareg |
-| VSTOREM B-D,(Ea) | `1111 111A BD EA(6)` | `StartReg(4) Count(4) 0000 0101` | yes |  | these instructions are all write to memory |
+| VSTOREM B-D,(Ea) | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0101` | yes |  | these instructions are all write to memory |
 | PACKUSWB B,D,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0110` | yes |  |  |
 | PACKPIX B.D(EA) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0111` | yes |  |  |
 | VAND (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 1000` | yes |  |  |
@@ -76,8 +76,8 @@ The AMMX opcodes as decoded by development Core 12969. AMMX instructions issue o
 | VAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1000` | yes |  |  |
 | VLSR1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0000` | yes |  | Does a shift by 1 bit |
 | VLSL1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0001` | yes |  | Does a shift by 1 bit |
-| TEX | `1111 111A BD EA(6)` | `---- ---- 0011 1110` | yes |  | Texture instructions for BYTE texture they use Address and datat regs |
-| REX | `1111 111A BD EA(6)` | `---- ---- 0011 1111` | yes |  |  |
+| TEX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) DestDataR(4) 0011 1110` | yes |  | AN-Y An-X |
+| REX | `1111 111A BD10 1 An-Base(3)` | `---- ---- 0011 1111` | yes |  | AN-Y An-X |
 
 ## Differences from AmigaOS / AROS / 68060
 

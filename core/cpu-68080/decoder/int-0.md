@@ -108,7 +108,7 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | MOVE.tripple | `0000 1110 11 nEA(6)` | `0010 01AA BB EA-B(6)` | planned |  |  |
 | MOVE.long | `0000 1110 11 nEA(6)` | `0011 01AA BB EA-B(6)` | planned |  |  |
 | VMOVE8 (AMMX) | `0000 1110 11 nEA(6)` | `0100 01AA BB EA-B(6)` | yes |  |  |
-| VMOVE16 (AMMX) | `0000 1110 1101 1---` | `0101 01AA BB EA-B(6)` | yes |  |  |
+| VMOVE16 (AMMX) | `0000 1110 11 nEA(6)` | `0101 01AA BB EA-B(6)` | yes |  |  |
 | VMOVE32 (AMMX) | `0000 1110 11 nEA(6)` | `0110 01AA BB EA-B(6)` | planned |  |  |
 | CAS.L | `0000 1110 11 EA(6)` | `0000 000 Reg(3) 00 0 reg(3)` | yes |  |  |
 | CAS2.L | `0000 1110 1111 1100` | `0 Reg(3) 000 Reg(3) 00 0 reg(3)` | yes |  |  |
