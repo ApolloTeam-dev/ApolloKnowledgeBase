@@ -40,8 +40,8 @@ The NEWFPU (FPU operations in the AMMX encoding) opcodes as decoded by developme
 |---|---|---|---|---|
 | Fload | `1111 110A BD EA(6)` | `Reg-Dest(4) 0000 RFF0 0001` | yes |  |
 | Fstore | `1111 110A BD EA(6)` | `Reg-B(4) 0000 RFF0 0010` | yes |  |
-| FloadM | `1111 110A BD EA(6)` | `Reg-Dest(4) Endreg/count(4) RFF0 0101` | yes |  |
-| FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Endreg/count(4) RFF0 0110` | yes |  |
+| FloadM | `1111 110A BD EA(6)` | `Reg-Dest(4) Count Repeat(4) RFF0 0101` | yes |  |
+| FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Count Repeat(4) RFF0 0110` | yes |  |
 | FADD (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1000` | yes |  |
 | FSUB (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1001` | yes |  |
 | FSUBR (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1010` | planned |  |

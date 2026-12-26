@@ -34,15 +34,13 @@ The integer opcodes of lines 1-3: MOVE and MOVEA, as decoded by development Core
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (8 forms)
+### Opcodes (6 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
 | MOVE.B (ea),(ea) | `0001 REG(3) Mode(3) EA(6)` |  | yes | yes |
-| MOVE.L (ea),Bn | `0001 REG(3) 0 01 EA(6)` |  | yes | yes |
-| MOVE.L Bn,(ea) | `0001 REG(3) Mode(3) 00 1 REG(3)` |  | yes | yes |
 | MOVE.W (ea),(ea) | `0011 REG(3) Mode(3) EA(6)` |  | yes | yes |
-| MOVI.W #im,(ea) | `0011 REG(3) Mode(3) 11 1101` | `16bit(16)` | yes | yes |
+| MOVI.W #im,(ea) | `0011 REG(3) Mode(3) 11 1101` | `16bit signextended to 32bit(16)` | yes | yes |
 | MOVEA.W (ea),An | `0011 REG(3) 0 01 EA(6)` |  | yes | yes |
 | MOVE.L (ea),(ea) | `0010 REG(3) Mode(3) EA(6)` |  | yes | yes |
 | MOVEA.L (ea),An | `0010 REG(3) 0 01 EA(6)` |  | yes | yes |
