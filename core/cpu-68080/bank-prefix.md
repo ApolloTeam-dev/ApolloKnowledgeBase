@@ -1,7 +1,7 @@
 ---
 title: "BANK prefix: D8-D31 in the old integer instructions"
 type: reference
-owner: WDrijver
+owner: TuKo1982
 status: draft
 origin: ai-assisted
 basis: [core-developer, official]

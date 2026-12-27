@@ -1,7 +1,7 @@
 ---
 title: Use fewer instructions, then the shortest encoding
 type: best-practice
-owner: TuKo1982
+owner: WDrijver
 status: draft
 origin: ai-assisted
 basis: [core-developer]

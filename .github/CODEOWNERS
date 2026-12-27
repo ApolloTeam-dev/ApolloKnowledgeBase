@@ -19,7 +19,7 @@
 /core/best-practices/close-loops-with-dbra.md @TuKo1982
 /core/best-practices/code-size-and-placement.md @TuKo1982
 /core/best-practices/compute-without-tables.md @WDrijver
-/core/best-practices/fewer-and-shorter-instructions.md @TuKo1982
+/core/best-practices/fewer-and-shorter-instructions.md @WDrijver
 /core/best-practices/independent-instruction-groups.md @TuKo1982
 /core/best-practices/keep-work-variables-in-registers.md @WDrijver
 /core/best-practices/memory-access-patterns.md @TuKo1982
@@ -28,11 +28,11 @@
 /core/best-practices/prefer-library-calls-for-saga-chips.md @WDrijver
 /core/best-practices/simple-1-cycle-instructions-first.md @WDrijver
 /core/best-practices/use-all-32-registers.md @WDrijver
-/core/cpu-68080/bank-prefix.md @WDrijver
-/core/cpu-68080/branches-and-prediction.md @WDrijver
-/core/cpu-68080/caches-and-memory.md @WDrijver
+/core/cpu-68080/bank-prefix.md @TuKo1982
+/core/cpu-68080/branches-and-prediction.md @TuKo1982
+/core/cpu-68080/caches-and-memory.md @TuKo1982
 /core/cpu-68080/coding-guidelines.md @WDrijver
-/core/cpu-68080/core-at-a-glance.md @WDrijver
+/core/cpu-68080/core-at-a-glance.md @TuKo1982
 /core/cpu-68080/decoder-reading-rules.md @WDrijver
 /core/cpu-68080/design-master.md @WDrijver
 /core/cpu-68080/execution-units.md @WDrijver
