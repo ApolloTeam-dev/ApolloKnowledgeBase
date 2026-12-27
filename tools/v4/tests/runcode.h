@@ -17,6 +17,7 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long u32;
+typedef u32 __attribute__((may_alias)) u32a;   /* a long in a byte buffer */
 
 static u16 code[128] __attribute__((aligned(16)));
 static u8 in[64] __attribute__((aligned(16)));      /* a0 */
@@ -72,8 +73,8 @@ static u32 run(void)
     return rc_trap;
 }
 
-static u32 g16(const u8 *p, int i) { return (u32)p[2 * i] << 8 | p[2 * i + 1]; }
-static void p16(u8 *p, int i, u32 v) { p[2 * i] = (u8)(v >> 8); p[2 * i + 1] = (u8)v; }
+static inline u32 g16(const u8 *p, int i) { return (u32)p[2 * i] << 8 | p[2 * i + 1]; }
+static inline void p16(u8 *p, int i, u32 v) { p[2 * i] = (u8)(v >> 8); p[2 * i + 1] = (u8)v; }
 
 static const char *hex(const u8 *p, int n)
 {

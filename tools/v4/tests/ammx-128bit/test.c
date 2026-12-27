@@ -115,7 +115,7 @@ static void lane_tests(void)
 static void bit_tests(void)
 {
     u32 t;
-    int i, k, h;
+    int i, k;
 
     for (i = 0; i < 16; i++) want[i] = (A[i] & B[i]) | (D[i] & ~B[i]);
     t = op3(0x0D);
@@ -135,11 +135,10 @@ static void bit_tests(void)
     begin(); W(0xFE02); W(0x044F); t = finish();
     check("P2C", t, out + 32, want, 16);
 
-    for (k = 0; k < 2; k++) {                       /* each 64-bit half by 1 */
-        for (h = 0; h < 16; h += 8)
-            for (i = 0; i < 8; i++)
-                want[h + i] = k ? A[h + i] << 1 | (i < 7 ? A[h + i + 1] >> 7 : 0)
-                                : A[h + i] >> 1 | (i ? A[h + i - 1] << 7 : 0);
+    for (k = 0; k < 2; k++) {                       /* all 128 bits by 1 */
+        for (i = 0; i < 16; i++)
+            want[i] = k ? A[i] << 1 | (i < 15 ? A[i + 1] >> 7 : 0)
+                        : A[i] >> 1 | (i ? A[i - 1] << 7 : 0);
         begin(); W(0xFE02); W(0x1470 | k); t = finish();
         check(k ? "VLSL1" : "VLSR1", t, out + 32, want, 16);
     }
@@ -180,6 +179,7 @@ static void colour_tests(void)
 static void pair_tests(void)
 {
     static const char *const name[] = { "MERGEB", "MERGEW", "MERGEL" };
+    u8 keep[32];
     u32 t;
     int k, i, j, sz;
 
@@ -193,13 +193,25 @@ static void pair_tests(void)
         t = op3(0x22 + k);
         check(name[k], t, out + 32, want, 32);
     }
-    AKB_INFO("a  %s", hex(A, 16));
-    AKB_INFO("b  %s", hex(B, 16));
-    AKB_INFO("d  %s", hex(D, 16));
+    for (i = 0; i < 16; i++) { want[2 * i] = 0; want[2 * i + 1] = A[i]; }
     t = op3(0x21);
-    AKB_INFO("UNPACKBUSW a,b,d:d+1 trap %lu %s", t, hex(out + 32, 32));
+    check("UNPACKBUSW", t, out + 32, want, 32);
+
+    /* packuswb v3,v4,(a2): the words of d first, then those of b */
+    memcpy(keep, B, 32);
+    for (i = 0; i < 8; i++) {
+        p16(D, i, i + 1); p16(B, i, i + 9);
+    }
+    p16(D, 2, 256); p16(D, 5, 0xFFFF); p16(B, 1, 0x7FFF); p16(B, 6, 0x8000);
+    for (i = 0; i < 16; i++) {
+        long v = (short)g16(i < 8 ? D : B, i & 7);
+        want[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
     begin(); W(0xFE12); W(0x3446); t = finish();
-    AKB_INFO("PACKUSWB b,d,(a2) trap %lu %s", t, hex(mem, 32));
+    check("PACKUSWB", t, mem, want, 16);
+    begin(); W(0xFE05); W(0x3446); t = finish();
+    AKB_INFO("PACKUSWB to v5 trap %lu %s", t, hex(out + 48, 16));
+    memcpy(B, keep, 32);
 }
 
 static void move_tests(void)
@@ -227,22 +239,42 @@ static void move_tests(void)
     t = finish();
     check("STOREMask", t, mem, want, 16);
 
-    /* DATASTM and DATALDM with StartReg d0, Count 3 */
-    for (k = 0; k < 2; k++) {
-        begin(); memset(mem, 0x55, 64); a2 = (u32)mem;
-        W(0x7011); W(0x7222); W(0x7433); W(0x7644);     /* moveq to d0-d3 */
-        W(0xFE1A); W(0x0300 | k << 6);                  /* datastm d0-d3,(a2)+ */
-        W(0x228A);                                      /* move.l a2,(a1) */
-        t = run();
-        AKB_INFO("DATASTM d0 count 3 bit6=%d trap %lu a2 +%ld %s %s", k, t,
-                 (long)(*(u32 *)out - a2), hex(mem, 32), hex(mem + 32, 16));
-        begin(); memcpy(mem, in, 64);
-        W(0xFE1A); W(0x0302 | k << 6);                  /* dataldm (a2)+,d0-d3 */
-        W(0x22C0); W(0x22C1); W(0x22C2); W(0x22C3); W(0x228A);
-        t = run();
-        AKB_INFO("DATALDM d0 count 3 bit6=%d trap %lu a2 +%ld %s", k, t,
-                 (long)(*(u32 *)(out + 16) - a2), hex(out, 16));
-    }
+    /* DATASTM and DATALDM with StartReg d0, Count 3 = 4 longs */
+    begin(); memset(mem, 0x55, 64); a2 = (u32)mem;
+    W(0x7011); W(0x7222); W(0x7433); W(0x7644);     /* moveq to d0-d3 */
+    W(0xFE1A); W(0x0300);                           /* datastm d0-d3,(a2)+ */
+    W(0x228A);                                      /* move.l a2,(a1) */
+    t = run();
+    memset(want, 0x55, 32); memset(want, 0, 16);
+    want[3] = 0x11; want[7] = 0x22; want[11] = 0x33; want[15] = 0x44;
+    check("DATASTM", t, mem, want, 32);
+    AKB_CHECK("DATASTM-pointer", *(u32a *)out - a2 == 16, "%lu", *(u32a *)out - a2);
+    begin(); memcpy(mem, in, 64);
+    W(0xFE1A); W(0x0302);                           /* dataldm (a2)+,d0-d3 */
+    W(0x22C0); W(0x22C1); W(0x22C2); W(0x22C3); W(0x228A);
+    t = run();
+    check("DATALDM", t, out, in, 16);
+    AKB_CHECK("DATALDM-pointer", *(u32a *)(out + 16) - a2 == 16, "%lu",
+              *(u32a *)(out + 16) - a2);
+    /* d8-d25, and SPLATL from d9: EA mode 001, register 1 */
+    begin(); memcpy(mem, in, 64); memcpy(mem + 64, in, 64);
+    W(0xFE5A); W(0x8102);                           /* dataldm (a2)+,d8-d25 */
+    W(0xFE09); W(0x8441);                           /* splatl d9,v4 */
+    W(0xFE5A); W(0x8100);                           /* datastm d8-d25,(a2)+ */
+    t = finish();
+    check("DATA-d8-d25", t, mem + 72, mem, 72);
+    for (i = 0; i < 16; i++) want[i] = in[4 + (i & 3)];
+    check("SPLATL-d9", t, out + 32, want, 16);
+
+    /* an immediate first operand: how many words does it take? The words are
+     * addq.l #1,d0, so what is left over is counted in d0. */
+    begin(); W(0x7000); W(0xFE3C); W(0x3448);
+    for (i = 0; i < 8; i++) W(0x5280);
+    W(0x2540); W(64);                               /* move.l d0,64(a2) */
+    t = finish();
+    AKB_INFO("VAND #imm trap %lu words left $%08lX v4 %s", t,
+             (u32)*(u32a *)(mem + 64), hex(out + 32, 16));
+    AKB_INFO("  b was %s", hex(B, 16));
 
     /* tex (a2,a3,a4*d0),d1 and rex: byte at X 3, Y 2 of a 16-wide map.
      * The decoder sheet has EA mode 101, the PRM 110: both are tried. */
@@ -255,8 +287,8 @@ static void move_tests(void)
         W(k ? 0xFE32 : 0xFE2A); W(0x013E); W(0xC00B);
         W(0x2281);                                      /* move.l d1,(a1) */
         t = run();
-        AKB_INFO("TEX mode %s trap %lu d1 $%08lX (want $00000023)",
-                 k ? "110" : "101", t, *(u32 *)out);
+        AKB_CHECK(k ? "TEX-mode-110" : "TEX-mode-101",
+                  !t && *(u32a *)out == 0x23, "trap %lu d1 $%08lX", t, (u32)*(u32a *)out);
         begin(); memset(mem, 0x55, 64);
         W(0x267C); W(3); W(0x8000);
         W(0x287C); W(2); W(0x4000);
@@ -264,8 +296,8 @@ static void move_tests(void)
         W(k ? 0xFE32 : 0xFE2A); W(0x013F); W(0xC00B);
         t = run();
         for (i = 0; i < 512 && mem[i] != 0x77; i++) ;
-        AKB_INFO("REX mode %s trap %lu byte written at %d (want 35)",
-                 k ? "110" : "101", t, i);
+        AKB_CHECK(k ? "REX-mode-110" : "REX-mode-101", !t && i == 35,
+                  "trap %lu byte written at %d", t, i);
     }
 }
 
@@ -282,6 +314,8 @@ int main(void)
         in[i] = (u8)(x >> 16);
     }
     A[4] = 0xFF;                                    /* one pixel with alpha 255 */
+    A[7] |= 1; A[8] |= 0x80;                        /* bits that a 128-bit shift moves
+                                                       from one half to the other */
     lane_tests();
     bit_tests();
     colour_tests();

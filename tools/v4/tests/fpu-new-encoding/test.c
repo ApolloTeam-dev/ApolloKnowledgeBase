@@ -28,7 +28,7 @@ static void rrr(u32 op, u32 a, u32 b, u32 d)
 /* fload.d (a0)+ to fp1, fp18 and fp7 */
 static void begin(u32 x, u32 y)
 {
-    u32 *p = (u32 *)in;
+    u32a *p = (u32a *)in;
 
     p[0] = x; p[1] = 0; p[2] = y; p[3] = 0; p[4] = D2; p[5] = 0;
     memset(mem, 0x55, 64);
@@ -59,7 +59,7 @@ static void flag(const char *name, u32 cc, u32 want)
     if (t)
         AKB_FAIL(name, "trap %lu", t);
     else
-        AKB_CHECK(name, *(u32 *)out == want, "condition %lu, want %lu", *(u32 *)out, want);
+        AKB_CHECK(name, *(u32a *)out == want, "condition %lu, want %lu", (u32)*(u32a *)out, want);
 }
 
 static void store(const char *name, u32 ext, u32 n)
@@ -100,7 +100,9 @@ int main(void)
         }
     }
     begin(D2, D9); rrr(0x0C, 1, 18, 20); expect("FDIV", 0x40120000);    /* 9 / 2 */
-    begin(D9, D16); rrr(0x0A, 1, 18, 20);
+    begin(D9, D16);
+    W(0xFC98); W(0x4041);                               /* fload.d (a0)+,fp20 */
+    rrr(0x0A, 1, 18, 20);
     W(0xFC91); W(0x4042); t = run();
     AKB_INFO("FSUBR (planned in the sheet) 9,16 trap %lu %s", t, hex(out, 8));
 
@@ -126,18 +128,31 @@ int main(void)
         AKB_INFO("FADD %s 9 in d0 + 16 trap %lu %s", sz[k], t, hex(out, 8));
     }
 
-    begin(D9, DM275); store("Fstore long -2.75 (R0 FF00)", 0x00, 8);
-    begin(D9, DM275); store("Fstore single -2.75 (R0 FF01)", 0x20, 8);
-    begin(D9, DM275); store("Fstore long -2.75 (R1 FF00)", 0x80, 8);
-    begin(D9, D16); store("Fstore unsigned 16 (R1 FF11)", 0xE0, 8);
-    begin(D9, DM275); store("Fstore unsigned -2.75 (R1 FF11)", 0xE0, 8);
+    for (i = 0; i < 4; i++) {                       /* 2.75, -2.75, 16, 3e9 */
+        static const u32 v[4] = { 0x40060000, DM275, D16, 0x41E65A0B };
+        static const struct { const char *name; u32 ext; } f[] = {
+            { "long", 0x00 }, { "single", 0x20 }, { "R1-FF00", 0x80 },
+            { "R1-FF01", 0xA0 }, { "R1-FF11", 0xE0 } };
+        for (k = 0; k < 5; k++) {
+            begin(D9, v[i]);
+            AKB_INFO("next: store the double $%08lX", v[i]);
+            store(f[k].name, f[k].ext, 8);
+            begin(D9, v[i]);
+            for (t = 0; t < 30; t++) W(0x4E71);     /* the load is finished */
+            store(f[k].name, f[k].ext, 8);
+        }
+        begin(D9, v[i]);
+        W(0x7200); W(0xFC81); W(0x2002); W(0x2281); /* fstore.l fp18,d1 */
+        t = run();
+        AKB_INFO("fstore long to d1 trap %lu %s", t, hex(out, 4));
+    }
 
     /* fstorem.d fp18-fp20 (Count 2) and floadm back into fp1-fp3 */
     begin(D9, D16); rrr(0x08, 1, 18, 20);
     W(0xFC9A); W(0x2246); W(0x228A);                    /* (a2)+; move.l a2,(a1) */
     t = run();
     AKB_INFO("FstoreM.d fp18 count 2 trap %lu a2 +%ld %s %s", t,
-             (long)(*(u32 *)out - (u32)mem), hex(mem, 32), hex(mem + 32, 8));
+             (long)(*(u32a *)out - (u32)mem), hex(mem, 32), hex(mem + 32, 8));
     begin(D9, D16);
     memcpy(mem, in, 24);
     W(0xFC1A); W(0x1245);                               /* floadm.d (a2)+,fp1-fp3 */
@@ -145,6 +160,6 @@ int main(void)
     W(0x228A);
     t = run();
     AKB_INFO("FloadM.d fp1 count 2 trap %lu a2 +%ld %s", t,
-             (long)(*(u32 *)(out + 24) - (u32)mem), hex(out, 24));
+             (long)(*(u32a *)(out + 24) - (u32)mem), hex(out, 24));
     return AKB_END();
 }
