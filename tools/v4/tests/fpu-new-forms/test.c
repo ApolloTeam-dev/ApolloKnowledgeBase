@@ -148,36 +148,68 @@ static void modes(void)
         }
 }
 
-/* the first operand in d0, d9, d17 and d25: EA modes 000/001 with A */
+/* The first operand in a register. Every register holds its own number: Dn =
+ * 64 + n, FPn = 512 + n, so the result tells which one an encoding reads. */
+static void registers(u32 k)
+{
+    u32a *d = (u32a *)(mem + 512), *p = (u32a *)(mem + 640);
+    u32 j;
+
+    begin(D9, D16);
+    for (j = 0; j < 32; j++) {
+        d[j] = k ? 0x42800000 + j * 0x20000 : 64 + j;
+        p[2 * j] = 0x40800000 + j * 0x800; p[2 * j + 1] = 0;
+    }
+    W(0x45EA); W(640); W(0xFC52); W(0x0F45);    /* floadm.d (a2),fp0-fp31 */
+    W(0x45EA); W((u32)-128);
+    W(0xFE52); W(0x0F02);                       /* dataldm (a2),d0-d31 */
+    W(0x45EA); W((u32)-512);
+}
+
 static void dataregs(void)
 {
-    static const u32 reg[] = { 0, 9, 17, 25 };
-    u32 i, k, r, ea;
+    static const u32 reg[] = { 0, 1, 7, 9, 17, 25 };
+    u32 i, k, r, ea, t;
 
-    for (i = 0; i < 4; i++)
-        for (k = 0; k < 2; k++) {
+    AKB_INFO("a1 is $%08lX", (u32)out);
+    for (k = 0; k < 2; k++)
+        for (i = 0; i < 6; i++) {
             r = reg[i];
             ea = (r >> 4) << 8 | (r & 15);
-            begin(D9, D16);
-            put(0, nine[k]);
-            W(0xFE12 | (r >> 4) << 7); W((r & 15) << 12 | 2);  /* dataldm (a2),dr */
-            W(0xFCC0 | ea); W(0x2408 | k << 5);
-            sprintf(name, "FADD.%s-d%lu", sz[k], r);
-            expect(name, D25);
-            begin(D16, D16);
-            put(0, nine[k]);
-            W(0xFE12 | (r >> 4) << 7); W((r & 15) << 12 | 2);
-            W(0xFC80 | ea); W(0x4001 | k << 5);                /* fload dr,fp20 */
-            sprintf(name, "Fload.%s-d%lu", sz[k], r);
-            expect(name, D9);
+            registers(k);
+            W(0xFC80 | ea); W(0x4001 | k << 5);             /* fload dr,fp20, R = 0 */
+            if (r < 8) {
+                sprintf(name, "Fload.%s-d%lu", sz[k], r);
+                expect(name, 0x40500000 + r * 0x4000);
+            } else {
+                W(0xFC91); W(0x4042);
+                t = run();
+                AKB_INFO("Fload.%s R0 field %lu trap %lu %s", sz[k], r, t, hex(out, 8));
+            }
+            registers(k);
+            W(0xFC80 | ea); W(0x4081 | k << 5);             /* the same with R = 1 */
+            W(0xFC91); W(0x4042);
+            t = run();
+            AKB_INFO("Fload.%s R1 field %lu trap %lu %s", sz[k], r, t, hex(out, 8));
+            registers(k);
+            W(0xFCC0 | ea); W(0x2488 | k << 5);             /* fadd ..,fp18,fp20, R = 1 */
+            W(0xFC91); W(0x4042);
+            t = run();
+            AKB_INFO("FADD.%s R1 field %lu + 530 trap %lu %s", sz[k], r, t, hex(out, 8));
         }
-    /* register to register: fload fp1,fp20 (R = 1, FF = 11) */
-    begin(D9, D16);
-    W(0xFC92); W(0x4041);                       /* fp20 = pattern first */
+    /* fstore.l fp18 to field 17: d17 or d1? */
+    registers(0);
+    W(0xFD81); W(0x2002);
+    W(0xFE52); W(0x0F00);                       /* datastm d0-d31,(a2) */
+    t = run();
+    AKB_INFO("Fstore.l fp18 to field 17 trap %lu d1 %s d17 %s", t, hex(mem + 4, 4), hex(mem + 68, 4));
+    /* register to register: fload fp1,fp20 and fp31,fp20 (R = 1, FF = 11) */
+    registers(0);
     W(0xFC81); W(0x40E1);
-    W(0xFC91); W(0x4042);
-    r = run();
-    AKB_INFO("Fload fp1,fp20 (R1 FF11) trap %lu %s", r, hex(out, 8));
+    expect("Fload-fp1-fp20", 0x40800800);
+    registers(0);
+    W(0xFD8F); W(0x40E1);
+    expect("Fload-fp31-fp20", 0x40800000 + 31 * 0x800);
 }
 
 static void flags(void)
@@ -185,12 +217,12 @@ static void flags(void)
     static const struct { const char *name; u32 w1, w2; } f[] = {
         { "FSUB fp1,fp18 = -7", 0xFCC1, 0x24E9 }, { "FNEG fp1", 0xFC41, 0x14ED },
         { "Fload.d (a2) = -2.75", 0xFC92, 0x4041 },
-        { "FMUL (a2),fp18", 0xFCD2, 0x244B }, { "Fstore.d fp1,(a1)", 0xFC11, 0x1042 } };
+        { "FMUL (a2),fp18", 0xFCD2, 0x244B }, { "Fstore.d fp18,(a1) = -7, after a load of 16", 0xFC91, 0x2042 } };
     static const u32 neg[2] = { DM275, 0 };
     u32 i, t, r;
 
     for (i = 0; i < 5; i++) {
-        begin(D16, D9);
+        begin(D16, i == 4 ? 0xC01C0000 : D9);
         put(0, neg);
         W(0xFC01); W(0x40ED);                   /* ftst fp1: not negative */
         W(f[i].w1); W(f[i].w2);
@@ -310,7 +342,7 @@ static void fdbcc(void)
     W(0xF248); W(0); W(0xFFFB);                 /* fdbf.l d0,loop */
     W(0x2281);
     t = run();
-    AKB_INFO("FDBF.L from $10002: trap %lu, %lu rounds (long 65539, word 3)", t, *(u32a *)out);
+    AKB_INFO("FDBF.L from $10002: trap %lu, %lu rounds (long 65539, word 3)", t, (u32)*(u32a *)out);
 }
 
 int main(void)
