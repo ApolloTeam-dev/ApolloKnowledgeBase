@@ -6,12 +6,13 @@ status: reviewed
 origin: ai-assisted
 components: [cpu-68080]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 related:
   - core/cpu-68080/prm/index.md
 sources:
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update okt 2026)"
+  - "Gunnar (core developer), decoder sheet and coding guidelines (sources/official/)"
 ---
 
 ## Summary
@@ -33,25 +34,22 @@ SIMD extension. Its instruction reference is in
 | AMMX: V registers, format, every instruction | [prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) |
 | Floating point unit | [prm/fpu-unit.md](prm/fpu-unit.md) |
 | Apollo bit (SR bit 11) | [prm/apollo-bit.md](prm/apollo-bit.md) |
-| Condition codes; address modes `<ea>`, `<nea>`, `<vea>` | [prm/condition-codes.md](prm/condition-codes.md), [prm/address-modes.md](prm/address-modes.md) |
+| Condition codes; address modes `<ea>`, `<nea>`, `<vea>` | [prm/integer-unit.md](prm/integer-unit.md), [prm/address-modes.md](prm/address-modes.md) |
 | Instruction fusing, cycle counts | [prm/instruction-fusing.md](prm/instruction-fusing.md), [prm/instruction-timing.md](prm/instruction-timing.md) |
 
-### From the core developer and measured on V4 cores (rank above the PRM when they disagree)
+### From the core developer (ranks above the PRM)
 
 | Topic | File |
 |---|---|
-| The leading design principles of the 68080 (Gunnar's Design Master) and where today's cores stand | [design-master.md](design-master.md) |
-| Key numbers: clock, pipes, caches, AttnFlags | [core-at-a-glance.md](core-at-a-glance.md) |
-| The real 15-stage pipeline | [pipeline-15-stages.md](pipeline-15-stages.md) |
-| Execution units (branch path, EA units, ALUs), 16-byte instruction groups | [execution-units.md](execution-units.md) |
-| Second pipe, pairing, learning | [superscalar-issue.md](superscalar-issue.md) |
-| Branch costs, prediction, predication | [branches-and-prediction.md](branches-and-prediction.md) |
+| The leading design principles of the 68080 (Gunnar's Design Master) and what the core has of them | [design-master.md](design-master.md) |
+| Key facts: registers, clock, caches, detection | [core-at-a-glance.md](core-at-a-glance.md) |
+| Execution units, instruction groups, second pipe, pipeline | [execution-units.md](execution-units.md) |
+| Fast and slow branches | [branches-and-prediction.md](branches-and-prediction.md) |
 | FPU performance model | [fpu-performance-model.md](fpu-performance-model.md) |
 | Cache lines, streaming, misses, alignment | [caches-and-memory.md](caches-and-memory.md) |
 | BANK prefix, D8-D31 and A8-A15 | [bank-prefix.md](bank-prefix.md) |
 | Coding style with 32 data, FPU and vector registers: when BANK is needed, which instructions save and restore them | [use-all-32-registers.md](../best-practices/use-all-32-registers.md) |
-| ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
-| CCC and IEP counters | [performance-counters.md](performance-counters.md) |
+| Cycle counter | [performance-counters.md](performance-counters.md) |
 | Decoder map of the current core: every opcode form, implemented or planned, 2nd/3rd pipe | [decoder/index.md](decoder/index.md) (generated from `sources/official/cpu-decoder/`) |
 
 Best practices and pitfalls for the 68080 are in `core/best-practices/` and
@@ -72,9 +70,7 @@ next to `prm/` in this folder.
 
 ### For contributors
 
-Check the ApolloCrossDev `Docs/` folder (`AMMX/`, `FPU/`, `Integer/`) and the
-68080 coding pages on apollo-core.com. Start new files from
-`templates/files/reference.md`.
+Start new files from `templates/files/reference.md`.
 
 ## Differences from AmigaOS / AROS / 68060
 

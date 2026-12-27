@@ -25,7 +25,6 @@ HAND = [
     ("Registers", "programming-model.md"),
     ("Integer unit: how to reach D8-D31", "integer-unit.md"),
     ("Address modes `<ea>`, `<nea>`, `<vea>`", "address-modes.md"),
-    ("Condition codes", "condition-codes.md"),
     ("Apollo bit (SR bit 11)", "apollo-bit.md"),
     ("Cycles per instruction", "instruction-timing.md"),
     ("Instruction fusing", "instruction-fusing.md"),

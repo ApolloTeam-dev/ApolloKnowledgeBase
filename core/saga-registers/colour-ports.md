@@ -2,13 +2,14 @@
 title: "SAGA colour ports (24-bit palettes)"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [core-developer, official, source-code]
 components: [saga-video-isabelle]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, isabelle, palette, colour, registers]
 related:
   - core/saga-registers/index.md
@@ -17,6 +18,8 @@ sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)"
   - "Gunnar (core developer, BigGun), Apollo chat, 2026-11-04 (relayed by WDrijver)"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, SAGA part (core/cpu-68080/coding-guidelines.md)"
+  - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -78,6 +81,10 @@ Each port is one 32-bit register (the original lists its high and low word, H an
 - With the SAGA bit set, the Copper can write every SAGA register, up to Arne at `$DFF4FF`, with 16-bit and 32-bit moves (G, 2026-11-04).
 
 A classic Copper MOVE is two words (register, 16-bit value). Read the classic way, `$8380` would be COLOR00 (`$180`), and the third word the start of the next instruction.
+
+### What is confirmed for Core 12991
+
+The chunky port: ApolloOS R10 runs with it (SRC). The Copper rules: the core developer (G). The other ports come from the original and ApolloLib only.
 
 ## Differences from AmigaOS / AROS / 68060
 

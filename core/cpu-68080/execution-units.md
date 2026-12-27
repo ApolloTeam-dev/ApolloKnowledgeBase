@@ -1,111 +1,102 @@
 ---
-title: 68080 execution units and instruction groups
+title: 68080 execution units, instruction groups and pipes
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: ai-assisted
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
-tags: [68080, superscalar, groups, ea-unit, alu, branches, decoders]
+confirmed_on: "Core 12991"
+tags: [68080, superscalar, groups, pairing, pipes, pipeline, ea-unit, alu, branches, decoders]
 related:
-  - core/cpu-68080/superscalar-issue.md
-  - core/cpu-68080/pipeline-15-stages.md
+  - core/cpu-68080/decoder/index.md
   - core/cpu-68080/branches-and-prediction.md
+  - core/cpu-68080/prm/instruction-fusing.md
   - core/pitfalls/alu-to-ea-bubble.md
-  - core/cpu-68080/prm/programming-model.md
+  - core/best-practices/independent-instruction-groups.md
 sources:
-  - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
-  - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
-  - "Gunnar (core developer), Simply 68080 coding guidelines, version of 2026-11-23"
-  - "Gunnar (core developer), answers on the guidelines, 2026-11-24"
-  - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver)"
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
+  - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods (core/cpu-68080/decoder/index.md)"
+  - "Gunnar (core developer), on the decoder sheet: the cpu-decoder is leading for the 2nd pipe, 2026-12-02 (relayed by WDrijver)"
 ---
 
 ## Summary
 
-The 68080 executes instructions in groups of up to 16 bytes that run in the
-same cycle. Three kinds of units do the work: the branch path in the I-cache
-and branch target cache, two EA units that own the address registers, and
-the ALUs that own the data registers. Most cores run 2 pipes; 3 are planned.
+The 68080 runs instructions in groups: 1 to 6 instructions, at most 16 bytes,
+in the same cycle (G). The EA units own the address registers, the ALUs own the
+data registers, and most branches are done early in the pipeline.
 
 ## Details
 
-### Instruction groups (G)
+### Instruction groups (G, coding guidelines)
 
-- The I-cache reads instructions in 64-byte lines and feeds the decoders
-  16 bytes per cycle.
-- The core identifies groups of instructions that can run in the same cycle,
-  and fetches and executes each group together. A group is at most 16 bytes
-  (some I-cache variants allow 18).
-- A group holds 1 to 6 instructions: independent instructions, or fused pairs
-  (see [prm/instruction-fusing.md](prm/instruction-fusing.md)).
-- Depending on the core, 2 or 3 decoders are enabled, so 2 or 3 operations
-  run per cycle. With fusing, a 3-decoder core peaks at 6 instructions per
-  cycle. Most cores today have 2 pipes active; 3 are planned (G, 2026-11-03).
-  Gunnar will update these guidelines when cores with 3 pipes are produced.
+- A core has 2 or 3 decoders enabled, so it does up to 2 or 3 operations per
+  cycle. Two instructions can also fuse into one operation. The peak is 6
+  instructions per cycle.
+- A group is at most 16 bytes long. A BANK prefix counts: it adds 2 bytes to its
+  instruction.
+- The instructions of a group are fully independent, or they form a valid fusing
+  pair ([instruction-fusing.md](prm/instruction-fusing.md)).
+
+### Which instruction can run in the second pipe
+
+The [decoder sheet](decoder/index.md) says it for every opcode form, in the
+column "2nd/3rd pipe". It is leading (G, 2026-12-02). In short:
+
+| Second pipe | First pipe only |
+|---|---|
+| MOVE, MOVEA, MOVEQ, MOVS, MOVZ, LEA, PEA, CLR, TST, EXT, SWAP | MOVEM, MOVE16, CLR8, CLR16 |
+| ADD, SUB, AND, OR, EOR, CMP and their immediate forms, the shifts | ADDX, SUBX, NEGX, the bit field instructions |
+| BRA, JMP, DBF | BSR, JSR, RTS, Bcc, the other DBcc forms |
+| | MUL, DIV |
+
+Look up the exact form before you count on it.
+
+### The pipeline, simplified (G, coding guidelines)
+
+About 10 stages:
+
+1. Instruction cache and branch target cache, with branch prediction.
+2. Decoders.
+3. EA units: compute the address of the memory access.
+4. Data cache: 1 read per cycle, up to 16 bytes.
+5. ALUs.
+6. Write back to a register, the data cache and memory.
+
+The EA units come before the ALUs. That is why an address that depends on an ALU
+result or on a load has to wait ([alu-to-ea-bubble.md](../pitfalls/alu-to-ea-bubble.md)),
+and why the result of a load can go straight into an ALU operation.
 
 ### The units (G)
 
 | Unit | Owns | Executes | Inputs | Writes |
 |---|---|---|---|---|
-| Branch path (I-cache and branch target cache), early in the pipeline | | `bra`, `bsr`, `bcc`, `dbra`, `jsr $abs`, `jsr d16(pc)`, `jmp $abs`, `jmp d16(pc)`, `rts`, `rtd` | | The program counter |
-| Two EA units | The 16 address registers (A0–A7 and B0–B7) | `lea (ea),An`, `adda.w #imm,An`, `suba.l An/Dn,An`, `addq #n,An`, `subq #n,An`, `movea #imm,An`; the updates of `(An)+` and `-(An)` | An, Dn, `#imm` | Only An, and the address of the memory access |
-| ALUs (most instructions) | The data registers | Everything else | Registers, `#imm`, memory | Dn or memory |
+| Branch path, early in the pipeline | | `bra`, `bsr`, `dbra`, `jsr $abs`, `jsr d16(pc)`, `jmp $abs`, `jmp d16(pc)`, `rts`, `rtd` | | The program counter |
+| EA units | Address registers | `lea (ea),An`, `adda.w #imm,An`, `suba.l An/Dn,An`, `addq #n,An`, `subq #n,An`, `movea #imm,An`, the updates of `(An)+` and `-(An)` | An, Dn, `#imm` | An, and the address of the memory access |
+| ALUs | Data registers | Most other instructions | Registers, `#imm`, memory | Dn or memory |
 
-- `bra.s`, `bra.w` and `bra.l` (8-, 16- and 32-bit PC distance) are never
-  mispredicted, typically take 1 cycle, and can be the last instruction of a
-  group, so they run together with other instructions (G, 2026-11-23).
-- `bsr.s`, `bsr.w` and `bsr.l` typically take 1 cycle (G, 2026-11-23).
-- `dbra.w` (16-bit counter) and `dbra.l` (32-bit counter) take a single
-  cycle and can be the last instruction of a group (G, 2026-11-23). The
-  counter can be any data register D0–D31 (G, 2026-11-23): all ALU
-  (integer) instructions can use the 32 data registers D0–D31, in byte,
-  word and long size (G, 2026-11-24). See [bank-prefix.md](bank-prefix.md)
-  for D8–D31 = E0–E23 and how they are encoded. See
-  [close-loops-with-dbra.md](../best-practices/close-loops-with-dbra.md).
-- `jmp (An)` is computed by the EA unit and takes much longer than the
-  branches in the first row.
-- The core does some EA updates for free each clock: `(An)+` and `-(An)` cost
-  nothing extra and encode short.
-- A data register that the ALU writes and an EA unit then reads costs a
-  bubble (see [alu-to-ea-bubble.md](../pitfalls/alu-to-ea-bubble.md)).
-
-### Memory per cycle (G, 2026-11-03)
-
-- The register file takes 4 to 6 writes and 8 to 12 reads per cycle, the
-  data cache only 1 read and 1 write (G, 2026-12-11). Hence: always keep
-  work variables in registers (see
-  [keep-work-variables-in-registers.md](../best-practices/keep-work-variables-in-registers.md)).
-- The data cache does one read and one write per cycle. A loop of
-  `add.l #1,memcounter` + `dbra` should run about 100 million times a second
-  at 100 MHz: 100 million reads and 100 million writes, here to the same
-  address.
-- One memory address is computed per cycle (one EAMEM in
-  [pipeline-15-stages.md](pipeline-15-stages.md)). An instruction with two
-  memory operands, such as `move.l (a0)+,(a1)+`, needs two addresses. A
-  second memory EA unit, which would run it in 1 cycle, is a proposed
-  extension, not part of current cores.
+- The design is three ALUs that read 6 registers and write 3 in each cycle (G,
+  2026-12-26).
+- The core does some EA updates for free each cycle: `(An)+` and `-(An)` cost
+  nothing extra and are short.
+- `jmp (An)` and other calculated targets go through the EA unit and take over
+  4 cycles ([branches-and-prediction.md](branches-and-prediction.md)).
+- The data cache does one read and one write per cycle. So keep work variables in
+  registers
+  ([keep-work-variables-in-registers.md](../best-practices/keep-work-variables-in-registers.md)).
 
 ## Differences from AmigaOS / AROS / 68060
 
-- The 68060 has no B registers and no 16-byte group issue; its pipes are not
-  a model for the 68080 (see
-  [pipeline-15-stages.md](pipeline-15-stages.md)).
-- The 68080 resolves `jsr`/`jmp` to absolute and PC-relative targets in the
-  branch path, but `jmp (An)` in the EA unit.
+- The 68060 has two pipes and other pairing rules. Don't reuse its tables.
 
 ## Do / Don't
 
-- DO keep pointers and indexes in address registers, and work variables,
-  loop counters and arithmetic in data registers (G, 2026-12-11; see
-  [pointers-and-indexes-in-address-registers.md](../best-practices/pointers-and-indexes-in-address-registers.md)).
-- DO keep work variables in registers, not in memory (G, 2026-12-11; see
-  [keep-work-variables-in-registers.md](../best-practices/keep-work-variables-in-registers.md)).
-- DO update pointers with EA instructions (`addq`, `adda`, `lea`) or with
-  `(An)+`, not with the ALU.
-- DO call and jump through absolute or PC-relative targets in hot code, not
-  through `(An)`.
-- DON'T overwrite return addresses on the stack.
+- DO keep pointers and indexes in address registers, and work variables and loop
+  counters in data registers (G).
+- DO update pointers with `(An)+`, `addq`, `adda` or `lea`.
+- DO look up the second pipe in the decoder sheet, not in the PRM.
+- DON'T plan for two data reads in one cycle.

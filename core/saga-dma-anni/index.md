@@ -6,8 +6,9 @@ status: reviewed
 origin: ai-assisted
 components: [saga-dma-anni]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 sources:
   - "Not yet collected"
 ---

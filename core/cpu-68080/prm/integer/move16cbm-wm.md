@@ -33,7 +33,7 @@ Masked move of less than 16 bytes: the rest of a line of game graphics. The manu
 | Syntax | Result |
 |---|---|
 | `MOVE16CBM Dn,<nea>,<nea>` | writes the bytes below the count that are not 0 |
-| `MOVE16CWM Dn,<nea>,<nea>` | writes the bytes below the count whose word is not $F18F |
+| `MOVE16CWM Dn,<nea>,<nea>` | writes the bytes below the count whose word is not $F81F |
 
 The condition codes do not change.
 

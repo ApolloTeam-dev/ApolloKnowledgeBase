@@ -2,13 +2,14 @@
 title: "SAGA chunky plane: GFXMODE, pointer and modulo"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official, source-code]
 components: [saga-video-isabelle]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, isabelle, gfxmode, chunky, registers]
 related:
   - core/saga-registers/index.md
@@ -17,6 +18,8 @@ sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)"
   - "maggie.library samples, see os/libraries/maggie-library.md"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, SAGA part (core/cpu-68080/coding-guidelines.md)"
+  - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -101,6 +104,10 @@ Values `$08`–`$0B` are Atari planar formats (ApolloLib names them APOLLO_ATARI
 ### Reading the current mode back
 
 Every write-only register at `$DFF000`–`$DFF1FF` reads back at the same offset in `$DFE000`–`$DFE1FF` (WDrijver, 2026-11-04): GFXMODE at `$DFE1F4`, the chunky pointer at `$DFE1EC`, the modulo at `$DFE1E6`. maggie.library's samples save the mode and frame pointer this way (SRC, see [maggie-library.md](../../os/libraries/maggie-library.md)).
+
+### What is confirmed for Core 12991
+
+GFXMODE with its two tables and the pointer: the coding guidelines (G). The modulo: ApolloOS R10 runs with it (SRC).
 
 ## Differences from AmigaOS / AROS / 68060
 

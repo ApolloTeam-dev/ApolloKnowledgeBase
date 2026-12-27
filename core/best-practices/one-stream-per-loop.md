@@ -7,8 +7,9 @@ origin: ai-assisted
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [68080, loops, streaming, prefetch, memclr, memcpy, clr16, move16, gunnar]
 related:
   - core/cpu-68080/coding-guidelines.md
@@ -90,10 +91,10 @@ memory clears", guidelines for AI, item 6).
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| One stream per loop, loops one after the other | Recommended | any | Statement (G, 2026-12-13) |
-| Several streams in one loop | Can confuse the memory streaming unit | any | Statement (G, coding rule 9) |
+| Claim | Source |
+|---|---|
+| One stream per loop, the loops one after the other | (G, 2026-12-13) |
+| Several streams at once can confuse the memory streaming unit | (G) coding guidelines, rule 9 |
 
 Not measured on a V4 yet.
 

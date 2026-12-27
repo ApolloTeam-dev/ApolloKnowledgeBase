@@ -19,6 +19,8 @@ sources:
   - "ApolloOS R10 ApolloControllerTest, sys/Tools/ApolloControllerTest/input.c"
 ---
 
+**Not confirmed for Core 12991**: measured on an earlier core.
+
 ## Symptom
 
 - Code that reads `$DFF20A`/`$DFF20C` to see only the DB9 ports gets 0.

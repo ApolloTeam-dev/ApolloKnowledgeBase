@@ -1,52 +1,53 @@
 ---
-title: Keep code small and hot code together; don't unroll by default
+title: Keep hot code small and in one place
 type: best-practice
 owner: TuKo1982
-status: reviewed
+status: draft
 origin: ai-assisted
 basis: [core-developer]
-components: [cpu-68080, toolchain]
+components: [cpu-68080]
 applies_to:
-  core: "Core 12841"
+  core: alpha-beta
   os: [any]
-tags: [68080, icache, unrolling, code-size, link-order, placement]
+confirmed_on: "Core 12991"
+tags: [68080, icache, unrolling, code-size, placement]
 related:
-  - core/cpu-68080/core-at-a-glance.md
+  - core/cpu-68080/caches-and-memory.md
   - core/best-practices/close-loops-with-dbra.md
+  - core/best-practices/fewer-and-shorter-instructions.md
 sources:
-  - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rules 14-15), 5.3 and 12"
-  - "Gunnar (core developer), statements on unrolling and padding, 2026-10-29 and 2026-10-30"
-  - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
 ---
 
 ## Goal
 
-Speed of the whole program: hot code that stays in the I-cache. Fat code
-evicts other code.
+Speed of the whole program: small code fills fewer groups and stays in the
+instruction cache.
 
 ## Technique
 
-- **Don't unroll by default** (G): "DBRA is fast and nearly free." "If you
-  can loop 512 times, loop 512 times." "10 lines made into 6 KB = big
-  mistake."
-- **Unroll copies only a little** (G): 4 x `move.l (a0)+,(a1)+` (16 bytes) or
-  2 x `move16 (a0)+,(a1)+` (32 bytes) per loop turn, and not much more.
-- **Share code** instead of duplicating variants.
-- **Keep code and data apart** (G). Code and read-only constants may share a
-  4 KB page, in two blocks: 2 KB code, then 2 KB constants is fine. Finely
-  interleaved code and constants (20 bytes of code, 16 bytes of constants,
-  50 bytes of code, ...) is bad. Never put writable data in a code page.
-- **Read memory in address order through `(An)+`** (G). Re-lay tables in the
-  order you read them instead of keeping a C layout; `d16(An)` everywhere
-  makes code fat.
-- **Don't pad code to move it in the I-cache** (G: "a terrible idea"). Tune
-  the code for size; if it still does not fit, raise it with the Apollo team
-  (for example more I-cache ways in the release core).
+- **Don't unroll integer loops** (G). Most integer instructions take one cycle and
+  `dbra` is nearly free, so there is no latency to hide.
+- **For big copies, unroll a little at most** (G): 4 x `move.l (a0)+,(a1)+`
+  (16 bytes) or 2 x `move16 (a0)+,(a1)+` (32 bytes) per turn, and not much more.
+- **FPU loops are the exception** (G): unroll them to cover the latency
+  ([fpu-performance-model.md](../cpu-68080/fpu-performance-model.md)).
+- **Keep code and data apart** (G). Code and read-only constants may share a 4 KB
+  page in two blocks, such as 2 KB of code and then 2 KB of constants. Many small
+  pieces in turn are bad.
+- **Never put writable data in a code page** (G).
+- **Walk memory with `(An)+`** instead of `d16(An)` where you can: it is shorter
+  and moves the pointer for free (G).
 
 ## Evidence
 
-No evidence beyond the core developer's statements above.
+| Claim | Source |
+|---|---|
+| No unrolling, limited unrolling for copies | (G) coding guidelines, rule 4 |
+| Code and constants in two blocks, no writable data in a code page | (G) coding guidelines, rule 5 |
+| Unroll FPU code | (G) coding guidelines, rule 8 (FPU) |
+| `(An)+` instead of `d16(An)` | (G) coding guidelines, rule 2 |
 
 ## When not to use
 
-No limits known beyond the core developer's statements above.
+FPU loops, see above.

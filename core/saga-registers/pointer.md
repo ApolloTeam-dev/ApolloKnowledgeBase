@@ -4,12 +4,12 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, measured, official, source-code]
-measured_on: "Core 12969"
+basis: [core-developer, official, source-code]
 components: [saga-video-isabelle]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, isabelle, pointer, sprite, registers]
 related:
   - core/saga-registers/index.md
@@ -17,11 +17,11 @@ related:
 sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)"
-  - "ApolloLib, older copy in ApolloClaude docs/toolchain/_ApolloLib (ApolloCrossDev_Defines.h), 2026-11-04"
   - "Example ApolloPointer.c, github.com/WDrijver/ApolloCrossDev Projects/ApolloPointer, commit ad7f0b4 (2026-11-04)"
   - "WDrijver (maintainer), answers on the SAGA register documentation, 2026-11-04"
-  - "Gunnar von Boehn (core developer), pointer sprite registers from Core 12969, relayed by WDrijver, 2026-12-26"
-  - "Measurements on an Apollo V4, Core 12969, test programs and video captures, 2026-12-26"
+  - "Gunnar von Boehn (core developer), pointer sprite registers, relayed by WDrijver, 2026-12-26"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, SAGA part (core/cpu-68080/coding-guidelines.md)"
+  - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -29,21 +29,11 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-SAGA has a hardware mouse pointer, positioned through `$DFF1D0`/`$DFF1D2`. From Core 12500 it is a 32x32 sprite with an 8-bit colour index, a 256-colour palette and 50 % semi-transparency; before that it was a 16x16 planar pointer. From Core 12969 its image is loaded through an address and a data register instead of the window at `$DFD000`. The original documents only the position and the old pointer's colours; the 32x32 sprite comes from ApolloLib.
+SAGA has a hardware mouse pointer: a sprite of 32 x 32 pixels with its own 256 colours and 50 % semi-transparency. `$DFF1D0`/`$DFF1D2` set the position, `$DFF390`/`$DFF394` load the image and `$DFF3A8`/`$DFF3AA` set the palette.
 
 ## Details
 
-### Pointer generations
-
-| Cores | Pointer |
-|---|---|
-| Core 12969 and later | The same 32x32 sprite; the image goes through an address and a data register |
-| Core 12500 up to 12969 | 32x32, 8-bit colour index, 256-colour palette, 50 % semi-transparency; the image is a memory window at `$DFD000` |
-| Before Core 12500 | 16x16 planar, 12-bit colours |
-
-From Core 12500 the 32x32 sprite replaces the 16x16 pointer (WDrijver, 2026-11-04). The position registers are the same for both.
-
-### Position (original and SRC)
+### Position
 
 | Address | Name | Access | Description (original) |
 |---|---|---|---|
@@ -56,32 +46,23 @@ From Core 12500 the 32x32 sprite replaces the 16x16 pointer (WDrijver, 2026-11-0
 - Write X to `$DFF1D0` and Y to `$DFF1D2`; read them back at `$DFE1D0` and `$DFE1D2`, as every write-only register up to `$DFF1FF` (WDrijver, 2026-11-04; ApolloLib does this, SRC).
 - ApolloLib writes the mouse position + 16 (X) and + 8 (Y) (SRC).
 
-### 32x32 pointer sprite, Core 12500 and later (SRC, not in the original)
+### Image and palette (not in the original)
 
-From the current ApolloLib and the ApolloPointer example:
+| Address | Size | Use |
+|---|---|---|
+| `$DFF390` | W | Start address of the image load, in longs: 0-511; 1 long = 2 pixels, 16 longs = 1 row |
+| `$DFF394` | L | Image data; the address goes up by itself after each long and wraps after 512 |
+| `$DFF3A8` | W | Palette index: write the entry number first |
+| `$DFF3AA` | L | Palette colour (R8G8B8) of that entry |
 
-| Address | Use |
-|---|---|
-| `$DFD000` | Image, **only before Core 12969**: 32 x 32 pixels, 2 bytes per pixel (colour index, transparency byte), 2048 bytes, row by row |
-| `$DFF3A8` | Palette index (word): write the entry number first |
-| `$DFF3AA` | Palette colour (long, R8G8B8) for the entry selected at `$DFF3A8` |
-
+- The image is 32 x 32 pixels, row by row, 2 bytes per pixel: the colour index and a transparency byte. That is 2048 bytes.
 - Colour index 0 is fully transparent.
 - The second byte is not a real alpha: a pixel is either opaque or 50 % semi-transparent (WDrijver, 2026-11-04). ApolloLib writes `$FF` for opaque and `$00` for semi-transparent (SRC).
 - To set the palette, write the index to `$DFF3A8`, then the colour to `$DFF3AA`, for each of the 256 entries.
 
-### Loading the image, Core 12969 and later (G, M)
+**Open question:** the core developer named `$DFF392` as the address register (G, 2026-12-26). In a test only `$DFF390` worked, and ApolloOS R10 uses `$DFF390` (SRC). Keep the address in one define until he has answered.
 
-The window at `$DFD000` is gone: writes to it do nothing, so programs that use it show no pointer (M). The core developer's reasons: one way for Amiga and Atari, and no 64 KB of address space for writes (G).
-
-| Address | Use |
-|---|---|
-| `$DFF390` | Start address (word), in longs: 0-511; 1 long = 2 pixels, 16 longs = 1 row |
-| `$DFF394` | Image data (long), same pixel format as before; the address goes up by itself after each long and wraps after 512 |
-
-**Open point:** the core developer named `$DFF392` as the address register (G). On Core 12969 a word written to `$DFF392` is ignored and a word written to `$DFF390` sets the address (M): 200 landed on row 12, pixel 16. The original also documents a long register SCREENMODE ADJUST at `$DFF390` ([display-control.md](display-control.md)); whether Core 12969 still has it there is not known. Writing 0 to `$DFF390` left the 1280x720 screen as it was (M). The answer of the core team is pending, so keep the address in one define.
-
-Palette, pixel format, semi-transparency and position are unchanged (M).
+### Loading the image
 
 ```asm
         lea     image,a0                ; 2048 bytes
@@ -93,32 +74,24 @@ Palette, pixel format, semi-transparency and position are unchanged (M).
 .start: dbra.l  d0,.loop
 ```
 
-Always write the start address first: after an incomplete load the next image is shifted (M).
+Always write the start address first: after an incomplete load the next image would be shifted.
 
-### 16x16 pointer, before Core 12500
+### What is confirmed for Core 12991
 
-The original lists three 12-bit colours of this pointer:
-
-| Address | Name | Access | Description (original) |
-|---|---|---|---|
-| `$DFF3A2` | Sprite Col1 | W | Word register RGB (11..0) |
-| `$DFF3A4` | Sprite Col2 | W | Word register RGB (11..0) |
-| `$DFF3A6` | Sprite Col3 | W | Word register RGB (11..0) |
-
-These rows have no page in the original. An older ApolloLib copy adds colour 0 at `$DFF3A0` and the 16x16 planar image at `$DFF800` (SRC).
+ApolloOS R10 shows its mouse pointer with these registers (SRC). The coding guidelines name the size, the 256 colours and the 50 % transparency (G).
 
 ## Differences from AmigaOS / AROS / 68060
 
 - On ECS, `$DFF1D0`/`$DFF1D2` are SPRHSTRT/SPRHSTOP (UHRES sprite vertical start and stop). On SAGA they position the pointer.
-- Classic sprites are 16 pixels wide with 3 colours, fetched by DMA from Chip RAM. The SAGA pointer sprite is written by the CPU, through `$DFF390`/`$DFF394` from Core 12969 and to `$DFD000` before it.
+- Classic sprites are 16 pixels wide with 3 colours, fetched by DMA from Chip RAM. The CPU writes the SAGA pointer into the core.
 
 ## Do / Don't
 
 - DO prefer the library calls (ApolloLib) to direct access to these registers: a best practice, not a forced rule (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
-- DO write the palette through `$DFF3A8` (index) and `$DFF3AA` (colour).
-- DO write the start address before every image load on Core 12969 and later.
-- DON'T copy the image with a memory copy routine on Core 12969 and later: the destination register stays the same for every long.
-- DON'T use `$DFD000` on Core 12969 and later: nothing is there.
+- DO use this sprite as the mouse pointer of a game, instead of drawing a pointer with the CPU (G, coding guidelines).
+- DO write the start address before every image load.
+- DON'T copy the image with a memory copy routine: the destination register stays the same for every long.
+- DON'T use the image window at `$DFD000` that older code writes to: nothing is there (G).
+- DON'T use the colour registers `$DFF3A2`-`$DFF3A6` of the original: they belong to a pointer that no longer exists.
 - DO keep colour index 0 for transparent pixels.
 - DON'T expect real alpha blending: a pixel is opaque or 50 % semi-transparent.
-- DON'T use `$DFF800` or `$DFF3A0`–`$DFF3A6` on Core 12500 and later: they belong to the old 16x16 pointer.

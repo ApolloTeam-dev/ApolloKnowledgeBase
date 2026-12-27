@@ -42,7 +42,6 @@ The instructions that the 68080 adds to the 68000 family, one page per instructi
 | Registers | [programming-model.md](programming-model.md) |
 | Integer unit: how to reach D8-D31 | [integer-unit.md](integer-unit.md) |
 | Address modes `<ea>`, `<nea>`, `<vea>` | [address-modes.md](address-modes.md) |
-| Condition codes | [condition-codes.md](condition-codes.md) |
 | Apollo bit (SR bit 11) | [apollo-bit.md](apollo-bit.md) |
 | Cycles per instruction | [instruction-timing.md](instruction-timing.md) |
 | Instruction fusing | [instruction-fusing.md](instruction-fusing.md) |
@@ -88,10 +87,10 @@ The instructions that the 68080 adds to the 68000 family, one page per instructi
 | `MOVE8 <nea>,<nea>` | 8 bytes | [move16.md](integer/move16.md) |
 | `MOVE16 <nea>,<nea>` | 16 bytes | [move16.md](integer/move16.md) |
 | `MOVE16BM <nea>,<nea>` | writes every byte that is not 0 | [move16bm-wm.md](integer/move16bm-wm.md) |
-| `MOVE16WM <nea>,<nea>` | writes every word that is not $F18F | [move16bm-wm.md](integer/move16bm-wm.md) |
+| `MOVE16WM <nea>,<nea>` | writes every word that is not $F81F | [move16bm-wm.md](integer/move16bm-wm.md) |
 | `MOVE16C Dn,<nea>,<nea>` | Dn bytes | [move16c.md](integer/move16c.md) |
 | `MOVE16CBM Dn,<nea>,<nea>` | writes the bytes below the count that are not 0 | [move16cbm-wm.md](integer/move16cbm-wm.md) |
-| `MOVE16CWM Dn,<nea>,<nea>` | writes the bytes below the count whose word is not $F18F | [move16cbm-wm.md](integer/move16cbm-wm.md) |
+| `MOVE16CWM Dn,<nea>,<nea>` | writes the bytes below the count whose word is not $F81F | [move16cbm-wm.md](integer/move16cbm-wm.md) |
 | `MOVE2.B <nea>,Rb:Rc`, `MOVE2.B Rb:Rc,<nea>` | 2 bytes | [move2.md](integer/move2.md) |
 | `MOVE2.W <nea>,Rb:Rc`, `MOVE2.W Rb:Rc,<nea>` | 2 words | [move2.md](integer/move2.md) |
 | `MOVE2.L <nea>,Rb:Rc`, `MOVE2.L Rb:Rc,<nea>` | 2 longs | [move2.md](integer/move2.md) |

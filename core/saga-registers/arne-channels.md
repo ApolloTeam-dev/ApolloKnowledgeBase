@@ -2,17 +2,17 @@
 title: "SAGA Arne audio channel registers"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [core-developer, official, source-code]
 components: [saga-audio-arne]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, arne, audio, registers]
 related:
   - core/saga-registers/index.md
-  - core/saga-audio-arne/registers.md
   - core/saga-registers/arne-dma-and-interrupts.md
   - core/best-practices/prefer-library-calls-for-saga-chips.md
 sources:
@@ -20,6 +20,7 @@ sources:
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)"
   - "WDrijver (maintainer), answers on the SAGA register documentation, 2026-11-04"
   - "Gunnar (core developer, BigGun), Apollo chat, 2026-11-04 (relayed by WDrijver)"
+  - "Gunnar (core developer), Simply 68080 coding guidelines, SAGA part (core/cpu-68080/coding-guidelines.md)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -67,6 +68,8 @@ Sample formats (original):
 
 ApolloLib writes `$0005` (16-bit stereo, looping) and `$0007` (16-bit stereo, one-shot) (SRC). The other bits are not described.
 
+**Open question:** the examples in the coding guidelines (G) write `$04` for 16-bit stereo and `$01` for 8-bit one-shot. That does not fit this table, where bit 0 is 16-bit and bit 1 is one-shot. playsid.library of ApolloOS R10 writes `$01` for 16-bit mono (SRC), as in the table.
+
 ### AUDxLEN
 
 The count is in pairs of samples (original). For 16-bit stereo, ApolloLib writes the size in bytes / 8: one count is two stereo frames of 2 × 16 bits (SRC).
@@ -88,6 +91,10 @@ The period coding is compatible with Paula: Arne runs at the same clock as Paula
 - The HDMI audio output resamples down, for compatibility with all monitors (G, 2026-11-04).
 - For games, use 44.1 kHz (period 80), the CD standard (G, 2026-11-04).
 
+### What is confirmed for Core 12991
+
+16 channels, the addresses, the three sample formats, the two play modes and period 80 for 44.1 kHz: the coding guidelines (G). See the open question at AUDxCTRL.
+
 ## Differences from AmigaOS / AROS / 68060
 
 - Paula has 4 channels, 8-bit samples, 6-bit volume and Chip RAM only. Arne channels 0–3 are those same channels, with the extra registers at `$DFF400`.
@@ -99,5 +106,6 @@ The period coding is compatible with Paula: Arne runs at the same clock as Paula
 - DO use 44.1 kHz (period 80) for game audio (G).
 - DO keep the period at 65 or higher, as the original says; above about 60 kHz nothing is gained (G).
 - DO give AUDxLEN in sample pairs.
+- DO play every sound with its own DMA channel: no mixing with the CPU, no AHI, no SDL mixer (G, coding guidelines).
 - DO start channels 0–3 with DMACON and channels 4–15 with DMACON2.
 - DON'T program channel 0–3 through both register sets at the same time.

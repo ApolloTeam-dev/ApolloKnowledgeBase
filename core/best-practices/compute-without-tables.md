@@ -7,8 +7,9 @@ origin: ai-assisted
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12900+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [68080, tables, lookup-table, code-size, ammx, red-flag, gunnar]
 related:
   - core/cpu-68080/coding-guidelines.md
@@ -31,9 +32,7 @@ faster and uses no new tables.
 
 Gunnar's text is in
 [coding-guidelines.md](../cpu-68080/coding-guidelines.md), under "Additions
-relayed by WDrijver". It leads over every other page here, including the
-older table advice in
-[memory-access-patterns.md](memory-access-patterns.md).
+relayed by WDrijver".
 
 1. **As few instructions as possible.** Don't stop at the first version
    that works: rework it until the code is minimal and clean (G).
@@ -64,10 +63,10 @@ file) is not a table in this sense.
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| Instructions only against a table in memory | Instructions only is the rule; a table is a red flag | Core 12900+ | Statement (G, 2026-12-26) |
-| SIN in hardware against a 2000-entry table | About 500 LE and 100 cycles against 10-16 cycles: the table wins | any | Statement (G, 2026-12-26) |
+| Claim | Source |
+|---|---|
+| Instructions only is the rule; a table is a red flag | (G, 2026-12-26) |
+| SIN in hardware costs about 500 LE and 100 cycles, a 2000-entry table 10-16 cycles: the table wins | (G, 2026-12-26) |
 
 No measurement in the knowledge base yet.
 

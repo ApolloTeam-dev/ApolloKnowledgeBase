@@ -17,6 +17,7 @@ CORRECTIONS. Facts that the original lacks come from ADDITIONS, each with
 its source tag. Both lists are printed in core/saga-registers/index.md.
 """
 import html
+import json
 import os
 import re
 import sys
@@ -26,7 +27,36 @@ SRCDIR = "sources/official/saga-registers"
 SOURCE = f"{SRCDIR}/index.htm"
 OUTDIR = "core/saga-registers"
 OWNER = "WDrijver"
-CORE = "Core 12000+"
+with open(os.path.join(ROOT, "tools/cores.json"), encoding="utf-8") as _f:
+    _CORES = json.load(_f)
+LABEL = "alpha-beta" if _CORES["test"] else "official"
+CORE = (_CORES["test"] or _CORES["official"])["core"]
+R10 = "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
+GUIDE = "Gunnar (core developer), Simply 68080 coding guidelines, SAGA part (core/cpu-68080/coding-guidelines.md)"
+# What confirms each page for the covered core. A page without an entry is not
+# confirmed yet: it must be in tools/cores_unconfirmed.txt.
+CONFIRMED_BY = {
+    "index.md": None,
+    "chunky-plane.md": "GFXMODE with its two tables and the pointer: the coding "
+        "guidelines (G). The modulo: ApolloOS R10 runs with it (SRC).",
+    "colour-ports.md": "The chunky port: ApolloOS R10 runs with it (SRC). The Copper "
+        "rules: the core developer (G). The other ports come from the original and "
+        "ApolloLib only.",
+    "pip.md": "The PIP 2 registers, the two 16-bit formats, their transparent colours "
+        "and the row length as switch: ApolloOS R10 drags windows with them (SRC). PIP 1 "
+        "comes from the original and ApolloLib only.",
+    "pointer.md": "ApolloOS R10 shows its mouse pointer with these registers (SRC). The "
+        "coding guidelines name the size, the 256 colours and the 50 % transparency (G).",
+    "display-control.md": "The use of both registers: WDrijver, 2026-11-04. The ROM's "
+        "boot screens of ApolloOS R10 use them (SRC).",
+    "arne-channels.md": "16 channels, the addresses, the three sample formats, the two "
+        "play modes and period 80 for 44.1 kHz: the coding guidelines (G). See the open "
+        "question at AUDxCTRL.",
+    "input.md": "The joypad and wheel registers: lowlevel.library and "
+        "ApolloControllerTest of ApolloOS R10 use them (SRC).",
+    "system.md": "`$DFF3FC` and `$DFF3EA`: ApolloOS R10 shows clock and core number "
+        "from them (SRC). The other registers come from the original only.",
+}
 SOURCE_NAME = "SAGA register documentation, sources/official/saga-registers/ (HTML)"
 WD = "WDrijver (maintainer), answers on the SAGA register documentation, 2026-11-04"
 WDS = "WDrijver, 2026-11-04"
@@ -34,8 +64,6 @@ BIGGUN = "Gunnar (core developer, BigGun), Apollo chat, 2026-11-04 (relayed by W
 BGS = "G, 2026-11-04"
 APOLLOLIB = ("ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib "
              "(ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)")
-APOLLOLIB_OLD = ("ApolloLib, older copy in ApolloClaude docs/toolchain/_ApolloLib "
-                 "(ApolloCrossDev_Defines.h), 2026-11-04")
 EX_PIP = ("Example ApolloPiP.c (formerly SAGAPiP), github.com/WDrijver/ApolloCrossDev "
           "Projects/ApolloPiP, commit ad7f0b4 (2026-11-04)")
 EX_POINTER = ("Example ApolloPointer.c, github.com/WDrijver/ApolloCrossDev "
@@ -263,12 +291,15 @@ def reg_table(rows):
 
 # ------------------------------------------------------------ output files
 
-def frontmatter(title, components, tags, related, sources, basis):
+def frontmatter(title, components, tags, related, sources, basis, confirmed):
     lines = ["---", f'title: "{title}"', "type: reference", f"owner: {OWNER}",
              "status: draft", "origin: official", f"basis: [{', '.join(basis)}]",
              f"components: [{', '.join(components)}]",
-             "applies_to:", f'  core: "{CORE}"', "  os: [any]",
-             f"tags: [{', '.join(tags)}]"]
+             "applies_to:", f"  core: {LABEL}" if confirmed else '  core: "any"',
+             "  os: [any]"]
+    if confirmed:
+        lines.append(f'confirmed_on: "{CORE}"')
+    lines.append(f"tags: [{', '.join(tags)}]")
     if related:
         lines.append("related:")
         lines += [f"  - {r}" for r in related]
@@ -301,6 +332,12 @@ def library_rule(name, components):
     libs = sorted({LIBRARY[c] for c in components if c in LIBRARY})
     if name == "input.md":
         libs = ["ApolloLib"]
+    if name == "pip.md":
+        return ["DON'T program the PIP registers in a program: \"Never code pip directly "
+                "- Always use Library\" (G, coding guidelines). They are listed here for "
+                "work on the library and the OS (see "
+                "[prefer-library-calls-for-saga-chips.md]"
+                "(../best-practices/prefer-library-calls-for-saga-chips.md))."]
     if not libs:
         return []
     if libs == ["maggie.library"]:
@@ -325,15 +362,21 @@ def library_rule(name, components):
 
 
 def doc(name, title, components, tags, summary, details, diff, rules,
-        sources=(), basis=("official",), related=(), measured_on=None):
+        sources=(), basis=("official",), related=()):
     rules = library_rule(name, components) + list(rules)
     rel = ([] if name == "index.md" else [f"{OUTDIR}/index.md"]) + list(related)
     if library_rule(name, components):
         rel.append(BEST_PRACTICE)
-    lines = frontmatter(title, components, tags, rel, list(sources), basis)
-    if measured_on:
-        at = next(i for i, ln in enumerate(lines) if ln.startswith("basis:"))
-        lines.insert(at + 1, f'measured_on: "{measured_on}"')
+    sources = list(sources)
+    by = CONFIRMED_BY.get(name)
+    if by:
+        details = details + ["", f"### What is confirmed for {CORE}", "", by]
+        sources += [s for tag, s in (("(G)", GUIDE), ("(SRC)", R10)) if tag in by]
+    elif name not in CONFIRMED_BY:
+        details = [f"**Not confirmed for {CORE}.** This page comes from the register "
+                   "documentation and library source code only.", ""] + details
+    lines = frontmatter(title, components, tags, rel, sources, basis,
+                        name in CONFIRMED_BY)
     lines += ["## Summary", "", summary, "", "## Details", ""] + details
     lines += ["", "## Differences from AmigaOS / AROS / 68060", ""] + diff
     lines += ["", "## Do / Don't", ""] + [f"- {r}" for r in rules]
@@ -473,8 +516,7 @@ def pip(rows):
                 "PIP 2 has the same layout as PIP 1, `$20` lower (ApolloLib):", "",
                 "| Address | Register | Same as PIP 1 |", "|---|---|---|"]
     details += [f"| `${a}` | {n} | `${addr(a) + 0x20:06X}` |" for a, n in PIP2]
-    details += ["", "Its colour port is `$DFF37C` (see [colour-ports.md](colour-ports.md)). "
-                "The ApolloPiP example says two PIPs exist from Core 11900 (SRC).", "",
+    details += ["", "Its colour port is `$DFF37C` (see [colour-ports.md](colour-ports.md)).", "",
                 "### Register meanings (SRC)", "",
                 "| Register | Meaning |", "|---|---|",
                 "| X/Y start, X/Y stop | Window position in screen pixels. The example "
@@ -512,7 +554,8 @@ def pip(rows):
                "SAGA overlays up to two picture-in-picture windows (PIP) on the main "
                "screen, each with its own bitmap, format, position and colour key. The "
                "original documents PIP 1 only; PIP 2 and the register meanings come "
-               "from ApolloLib.",
+               "from ApolloLib. **Programs use a library for PIP, never these registers** "
+               "(G).",
                details,
                ["- Classic Amiga chipsets have no PIP. Dual playfield is the nearest "
                 "classic feature, and it is limited to planar bitmaps in Chip RAM."],
@@ -525,62 +568,38 @@ def pip(rows):
                related=[f"{OUTDIR}/colour-ports.md", f"{OUTDIR}/chunky-plane.md"])
 
 
-# The pointer image from Core 12969: Gunnar (BigGun) 2026-12-26, relayed by
-# WDrijver, and measurements on a V4 (Core 12969) the same day.
-G_SPR = "Gunnar von Boehn (core developer), pointer sprite registers from Core 12969, relayed by WDrijver, 2026-12-26"
-M_SPR = "Measurements on an Apollo V4, Core 12969, test programs and video captures, 2026-12-26"
+G_SPR = ("Gunnar von Boehn (core developer), pointer sprite registers, relayed by "
+         "WDrijver, 2026-12-26")
 
 
 def pointer(rows):
     pos = [by_addr(rows, "DFF1D0"), by_addr(rows, "DFF1D2")]
-    cols = pick(rows, 0xDFF3A2, 0xDFF3A6)
-    details = ["### Pointer generations", "",
-               "| Cores | Pointer |", "|---|---|",
-               "| Core 12969 and later | The same 32x32 sprite; the image goes through "
-               "an address and a data register |",
-               "| Core 12500 up to 12969 | 32x32, 8-bit colour index, 256-colour palette, "
-               "50 % semi-transparency; the image is a memory window at `$DFD000` |",
-               "| Before Core 12500 | 16x16 planar, 12-bit colours |", "",
-               f"From Core 12500 the 32x32 sprite replaces the 16x16 pointer ({WDS}). The "
-               "position registers are the same for both.", "",
-               "### Position (original and SRC)", ""] + reg_table(pos)
+    details = ["### Position", ""] + reg_table(pos)
     details += ["", "- Write X to `$DFF1D0` and Y to `$DFF1D2`; read them back at "
                 f"`$DFE1D0` and `$DFE1D2`, as every write-only register up to `$DFF1FF` "
                 f"({WDS}; ApolloLib does this, SRC).",
                 "- ApolloLib writes the mouse position + 16 (X) and + 8 (Y) (SRC).", "",
-                "### 32x32 pointer sprite, Core 12500 and later (SRC, not in the original)", "",
-                "From the current ApolloLib and the ApolloPointer example:", "",
-                "| Address | Use |", "|---|---|",
-                "| `$DFD000` | Image, **only before Core 12969**: 32 x 32 pixels, 2 bytes "
-                "per pixel (colour index, transparency byte), 2048 bytes, row by row |",
-                "| `$DFF3A8` | Palette index (word): write the entry number first |",
-                "| `$DFF3AA` | Palette colour (long, R8G8B8) for the entry selected at "
-                "`$DFF3A8` |", "",
+                "### Image and palette (not in the original)", "",
+                "| Address | Size | Use |", "|---|---|---|",
+                "| `$DFF390` | W | Start address of the image load, in longs: 0-511; 1 long "
+                "= 2 pixels, 16 longs = 1 row |",
+                "| `$DFF394` | L | Image data; the address goes up by itself after each "
+                "long and wraps after 512 |",
+                "| `$DFF3A8` | W | Palette index: write the entry number first |",
+                "| `$DFF3AA` | L | Palette colour (R8G8B8) of that entry |", "",
+                "- The image is 32 x 32 pixels, row by row, 2 bytes per pixel: the colour "
+                "index and a transparency byte. That is 2048 bytes.",
                 "- Colour index 0 is fully transparent.",
                 f"- The second byte is not a real alpha: a pixel is either opaque or 50 % "
                 f"semi-transparent ({WDS}). ApolloLib writes `$FF` for opaque and `$00` for "
                 "semi-transparent (SRC).",
                 "- To set the palette, write the index to `$DFF3A8`, then the colour to "
                 "`$DFF3AA`, for each of the 256 entries.", "",
-                "### Loading the image, Core 12969 and later (G, M)", "",
-                "The window at `$DFD000` is gone: writes to it do nothing, so programs "
-                "that use it show no pointer (M). The core developer's reasons: one way "
-                "for Amiga and Atari, and no 64 KB of address space for writes (G).", "",
-                "| Address | Use |", "|---|---|",
-                "| `$DFF390` | Start address (word), in longs: 0-511; 1 long = 2 pixels, "
-                "16 longs = 1 row |",
-                "| `$DFF394` | Image data (long), same pixel format as before; the address "
-                "goes up by itself after each long and wraps after 512 |", "",
-                "**Open point:** the core developer named `$DFF392` as the address "
-                "register (G). On Core 12969 a word written to `$DFF392` is ignored and a "
-                "word written to `$DFF390` sets the address (M): 200 landed on row 12, "
-                "pixel 16. The original also documents a long register SCREENMODE ADJUST at "
-                "`$DFF390` ([display-control.md](display-control.md)); whether Core 12969 "
-                "still has it there is not known. Writing 0 to `$DFF390` left the "
-                "1280x720 screen as it was (M). The answer of the core team is pending, "
-                "so keep the address in one define.", "",
-                "Palette, pixel format, semi-transparency and position are unchanged (M).",
-                "", "```asm",
+                "**Open question:** the core developer named `$DFF392` as the address "
+                "register (G, 2026-12-26). In a test only `$DFF390` worked, and ApolloOS "
+                "R10 uses `$DFF390` (SRC). Keep the address in one define until he has "
+                "answered.", "",
+                "### Loading the image", "", "```asm",
                 "        lea     image,a0                ; 2048 bytes",
                 "        lea     $dff394,a1",
                 "        move.w  #0,$dff390              ; start at the first pixel",
@@ -590,50 +609,40 @@ def pointer(rows):
                 ".start: dbra.l  d0,.loop",
                 "```", "",
                 "Always write the start address first: after an incomplete load the next "
-                "image is shifted (M).", "",
-                "### 16x16 pointer, before Core 12500", "",
-                "The original lists three 12-bit colours of this pointer:", ""] + reg_table(cols)
-    details += ["", "These rows have no page in the original. An older ApolloLib copy "
-                "adds colour 0 at `$DFF3A0` and the 16x16 planar image at `$DFF800` (SRC)."]
+                "image would be shifted."]
     return doc("pointer.md", "SAGA hardware sprite pointer",
                ["saga-video-isabelle"], ["saga", "isabelle", "pointer", "sprite", "registers"],
-               "SAGA has a hardware mouse pointer, positioned through `$DFF1D0`/`$DFF1D2`. "
-               "From Core 12500 it is a 32x32 sprite with an 8-bit colour index, a "
-               "256-colour palette and 50 % semi-transparency; before that it was a "
-               "16x16 planar pointer. From Core 12969 its image is loaded through an address "
-               "and a data register instead of the window at `$DFD000`. The original "
-               "documents only the position and the old pointer's colours; the 32x32 "
-               "sprite comes from ApolloLib.",
+               "SAGA has a hardware mouse pointer: a sprite of 32 x 32 pixels with its own "
+               "256 colours and 50 % semi-transparency. `$DFF1D0`/`$DFF1D2` set the "
+               "position, `$DFF390`/`$DFF394` load the image and `$DFF3A8`/`$DFF3AA` set "
+               "the palette.",
                details,
                ["- On ECS, `$DFF1D0`/`$DFF1D2` are SPRHSTRT/SPRHSTOP (UHRES sprite "
                 "vertical start and stop). On SAGA they position the pointer.",
                 "- Classic sprites are 16 pixels wide with 3 colours, fetched by DMA "
-                "from Chip RAM. The SAGA pointer sprite is written by the CPU, through "
-                "`$DFF390`/`$DFF394` from Core 12969 and to `$DFD000` before it."],
-               ["DO write the palette through `$DFF3A8` (index) and `$DFF3AA` (colour).",
-                "DO write the start address before every image load on Core 12969 and "
-                "later.",
-                "DON'T copy the image with a memory copy routine on Core 12969 and later: "
-                "the destination register stays the same for every long.",
-                "DON'T use `$DFD000` on Core 12969 and later: nothing is there.",
+                "from Chip RAM. The CPU writes the SAGA pointer into the core."],
+               ["DO use this sprite as the mouse pointer of a game, instead of drawing a "
+                "pointer with the CPU (G, coding guidelines).",
+                "DO write the start address before every image load.",
+                "DON'T copy the image with a memory copy routine: the destination "
+                "register stays the same for every long.",
+                "DON'T use the image window at `$DFD000` that older code writes to: "
+                "nothing is there (G).",
+                "DON'T use the colour registers `$DFF3A2`-`$DFF3A6` of the original: they "
+                "belong to a pointer that no longer exists.",
                 "DO keep colour index 0 for transparent pixels.",
                 "DON'T expect real alpha blending: a pixel is opaque or 50 % "
-                "semi-transparent.",
-                "DON'T use `$DFF800` or `$DFF3A0`–`$DFF3A6` on Core 12500 and later: "
-                "they belong to the old 16x16 pointer."],
-               sources=[APOLLOLIB, APOLLOLIB_OLD, EX_POINTER, WD, G_SPR, M_SPR],
-               basis=["core-developer", "measured", "official", "source-code"],
-               measured_on="Core 12969")
+                "semi-transparent."],
+               sources=[APOLLOLIB, EX_POINTER, WD, G_SPR],
+               basis=["core-developer", "official", "source-code"])
 
 
 def display_control(rows):
     sc = box_table(page("sagacontrol.htm"))
     sh = box_table(page("shiftdown.htm"))
-    adj = box_table(page("screenadjust.htm"))
     ex = [re.sub(r"\s+", " ", ln.replace("Examples:", "")).strip()
           for ln in page("sagacontrol.htm") if "apoke" in ln]
-    details = ["### Registers", ""] + reg_table(pick(rows, 0xDFF390, 0xDFF392) +
-                                                pick(rows, 0xDFF3EC, 0xDFF3EE))
+    details = ["### Registers", ""] + reg_table(pick(rows, 0xDFF3EC, 0xDFF3EE))
     details += ["", "### SAGA CONTROL (`$DFF3EC`, write-only)", "",
                 f"SAGA Control 1: OCS mode, PAL zoom, zoom mode and scanlines ({WDS}).", "",
                 "Bit 15 is SET/CLR, as in DMACON: bits written as 1 are set when bit "
@@ -645,15 +654,15 @@ def display_control(rows):
                 "content is the screen shift:", ""] + bits_md(sh)
     details += ["", f"SAGA Control 2: the zoom shift. Read and write; X and Y are in "
                 f"pixels, positive integers ({WDS}). The original marks it R.", "",
-                "### SCREENMODE ADJUST (`$DFF390`)", ""] + bits_md(adj)
-    details += ["", "The original's example on this page is the one of the planar "
-                "colour port (it sets colour 0 to red) and is left out."]
-    return doc("display-control.md", "SAGA display control, screen shift and screen mode adjust",
+                "### SCREENMODE ADJUST", "",
+                "The original has this register at `$DFF390`. That address now loads the "
+                "image of the mouse pointer ([pointer.md](pointer.md)), so don't use it "
+                "to adjust the screen mode."]
+    return doc("display-control.md", "SAGA display control and screen shift",
                ["saga-video-isabelle"], ["saga", "isabelle", "scanlines", "zoom", "registers"],
                "SAGA CONTROL (`$DFF3EC`, write-only) switches scanlines, zoom and a "
                "forced OCS mode; SCREEN SHIFT (`$DFF3EE`, read and write) shifts the "
-               "zoomed screen in pixels; SCREENMODE ADJUST (`$DFF390`) enlarges the "
-               "SAGA screen modes.",
+               "zoomed screen in pixels.",
                details,
                ["- Classic Amiga chipsets have none of these registers: scanlines and "
                 "zoom are features of the SAGA video output."],
@@ -728,6 +737,10 @@ def arne_channels(rows):
     details += ["", "Sample formats (original):", ""] + [f"- {f}" for f in fmt]
     details += ["", "ApolloLib writes `$0005` (16-bit stereo, looping) and `$0007` "
                 "(16-bit stereo, one-shot) (SRC). The other bits are not described.", "",
+                "**Open question:** the examples in the coding guidelines (G) write `$04` "
+                "for 16-bit stereo and `$01` for 8-bit one-shot. That does not fit this "
+                "table, where bit 0 is 16-bit and bit 1 is one-shot. playsid.library of "
+                "ApolloOS R10 writes `$01` for 16-bit mono (SRC), as in the table.", "",
                 "### AUDxLEN", "",
                 "The count is in pairs of samples (original). For 16-bit stereo, "
                 "ApolloLib writes the size in bytes / 8: one count is two stereo frames "
@@ -762,11 +775,12 @@ def arne_channels(rows):
                 "DO keep the period at 65 or higher, as the original says; above about "
                 "60 kHz nothing is gained (G).",
                 "DO give AUDxLEN in sample pairs.",
+                "DO play every sound with its own DMA channel: no mixing with the CPU, no AHI, "
+                "no SDL mixer (G, coding guidelines).",
                 "DO start channels 0–3 with DMACON and channels 4–15 with DMACON2.",
                 "DON'T program channel 0–3 through both register sets at the same time."],
                sources=[APOLLOLIB, WD, BIGGUN], basis=["core-developer", "official", "source-code"],
-               related=["core/saga-audio-arne/registers.md",
-                        f"{OUTDIR}/arne-dma-and-interrupts.md"])
+               related=[f"{OUTDIR}/arne-dma-and-interrupts.md"])
 
 
 def arne_dma(rows):
@@ -802,8 +816,7 @@ def arne_dma(rows):
 def maggie(rows):
     t = pick(rows, 0xDFF250, 0xDFF28C)
     details = ["### Registers", ""] + reg_table(t)
-    details += ["", "Offsets from `$DFF250`, for comparison with the layout "
-                "in [registers.md](../saga-3d-maggie/registers.md):", "",
+    details += ["", "Offsets from `$DFF250`:", "",
                 "| Offset | Name (original) |", "|---|---|"]
     details += [f"| {addr(r['addr']) - 0xDFF250} | {md(r['name'])} |" for r in t]
     details += ["", "### Performance counters at `$DFF300` (SRC, not in the original)",
@@ -814,13 +827,18 @@ def maggie(rows):
                 "| `$DFF308` | L | R | Destination fetches |",
                 "| `$DFF30C` | L | R | Pixels started, including pixels the depth test "
                 "or alpha later kills |", "",
-                "The library describes them as free-running."]
+                "The library describes them as free-running.", "",
+                "### How maggie.library drives it (SRC)", "",
+                "- Textures are DXT1, with a mip chain. U, V and their deltas are 8:24, "
+                "light is 8:8, depth is 16:16.",
+                "- Per polygon it sets the deltas, mode, texture and size; per span the "
+                "destination, U, V and light, and TEXSTRT last.",
+                "- The quadratic registers (TEXdd...) keep old values: it clears them once."]
     return doc("maggie-3d.md", "SAGA Maggie 3D registers (official names)",
                ["saga-3d-maggie"], ["saga", "maggie", "3d", "texture", "registers"],
                "Maggie, the SAGA texture-mapping unit, is programmed through registers at "
                "`$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. "
-               "This file gives the official names; the behaviour "
-               "is in core/saga-3d-maggie/registers.md. **Programs use "
+               "**Programs use "
                "maggie.library, never these registers** (WDrijver, 2026-12-21): "
                "the layout can change in any future core. They are listed here "
                "for work on maggie.library itself.",
@@ -828,11 +846,10 @@ def maggie(rows):
                ["- Classic Amiga chipsets have no texture-mapping unit."],
                ["DO write TEXSTRT (`$DFF25E`) last: it starts the span (library "
                 "work only).",
-                "DO check core/saga-3d-maggie/registers.md and its pitfalls for the "
-                "behaviour."],
+                "DO read [maggie-span-usage.md](../pitfalls/maggie-span-usage.md) before "
+                "the CPU reads what Maggie has drawn."],
                sources=[MAGGIE_SRC, MAGGIE_RULE], basis=["official", "source-code"],
-               related=["core/saga-3d-maggie/registers.md",
-                        "core/pitfalls/maggie-span-usage.md"])
+               related=["core/pitfalls/maggie-span-usage.md"])
 
 
 def inputs(rows):
@@ -877,19 +894,17 @@ def inputs(rows):
                 "DO treat the wheel counter as signed and use the difference between "
                 "two reads.",
                 "DON'T use `$DFF20A`/`$DFF20C` to tell DB9 devices from USB devices: "
-                "they stayed 0 in a test on Core 12900 (see "
+                "they stayed 0 in a test (see "
                 "[usb-and-db9-input-share-registers.md]"
                 "(../pitfalls/usb-and-db9-input-share-registers.md))."],
                sources=[APOLLOLIB], basis=["official", "source-code"],
                related=["core/pitfalls/usb-and-db9-input-share-registers.md"])
 
 
-BOARDS = [("$01", "V2-V600 (legacy)", "ApolloOS"), ("$02", "V2-V500 (legacy)", "ApolloOS"),
-          ("$03", "V4 Firebird (A500); also Salamander (Firebird on an A2000 adapter) "
+BOARDS = [("$03", "V4 Firebird (A500); also Salamander (Firebird on an A2000 adapter) "
            "and Phoenix (Firebird on an A1000 adapter)", "WDrijver, original"),
           ("$04", "V4 IceDrake (A1200)", "WDrijver, original"),
           ("$05", "V4 Standalone", "WDrijver, original"),
-          ("$06", "V2-V1200 (legacy)", "ApolloOS"),
           ("$07", "V4 Manticore (A600)", "WDrijver, original"),
           ("$08", "V4 UniCorn (A6000)", "WDrijver, ApolloOS")]
 
@@ -900,14 +915,16 @@ def system(rows):
     details += ["", "### VAMPIRE VERSION / board ID (`$DFF3FC`)", "",
                 "Bits 15–8: board (card) ID. Bits 7–0: CPU clock multiplier.", ""]
     details += table(["ID", "Board", "Source"], BOARDS)
-    details += ["", "The original's list says 1 = V600, 2 = V500, 6 = V1200 without "
-                "\"V2\", and lacks `$08`. ApolloOS marks `$09` as future.", "",
+    details += ["", "The original's list lacks `$08`. Other IDs are not V4 boards.", "",
                 "All V4 boards run the same core: the board ID tells the board, not "
                 "different SAGA features (see [hardware/index.md](../../hardware/index.md)).",
                 "", "### Other registers", "",
-                "CORE REVISION, CHIP ID and the SPI registers have no description in "
-                "the original. SPI WRITE (`$DFF3F8`) is marked R there, which is "
-                "unlikely for a write register."]
+                "- CORE REVISION (`$DFF3EA`): the number of the running core, as a word "
+                "(SRC). It can differ from the number in the file name of the core.",
+                "- The CPU clock is the multiplier times 7.09379 MHz (SRC): x14 is 99.3 MHz.",
+                "- CHIP ID and the SPI registers have no description in the original. SPI "
+                "WRITE (`$DFF3F8`) is marked R there, which is unlikely for a write "
+                "register."]
     return doc("system.md", "SAGA system registers: board ID, core revision, chip ID, SPI",
                ["general"], ["saga", "board-id", "version", "registers"],
                "`$DFF3FC` gives the V4 board ID and the CPU clock multiplier. Core "
@@ -926,7 +943,7 @@ FILES = [("chunky-plane.md", "Chunky plane: GFXMODE, pointer, modulo"),
          ("colour-ports.md", "24-bit colour ports"),
          ("pip.md", "Picture in picture (PIP 1 and 2)"),
          ("pointer.md", "Hardware sprite pointer"),
-         ("display-control.md", "SAGA control, screen shift, screen mode adjust"),
+         ("display-control.md", "SAGA control, screen shift"),
          ("sprite-collision.md", "Detailed sprite collision"),
          ("arne-channels.md", "Arne audio channels"),
          ("arne-dma-and-interrupts.md", "DMACON2, INTENA2, INTREQ2"),
@@ -934,9 +951,15 @@ FILES = [("chunky-plane.md", "Chunky plane: GFXMODE, pointer, modulo"),
          ("input.md", "USB joypads, mouse wheel, DB9"),
          ("system.md", "Board ID, core revision, chip ID, SPI")]
 
+# Rows of the original that no longer hold: the pointer sprite took their place.
+REPLACED = {"DFF390/92", "DFF3A2", "DFF3A4", "DFF3A6"}
+
 OPEN = [
     "\"IRQ $48\" (Ethernet) and \"IRQ $50\" (Arne channels 4–15): vector offsets or "
     "vector numbers, and at which interrupt level.",
+    "The address register of the pointer image: `$DFF390` or `$DFF392` "
+    "([pointer.md](pointer.md)).",
+    "The bits of AUDxCTRL ([arne-channels.md](arne-channels.md)).",
 ]
 
 
@@ -966,12 +989,18 @@ def index(rows, keep, applied):
         raise SystemExit(f"rows without a file: {missing}")
     groups = {}
     for r in sorted(keep, key=lambda r: addr(r["addr"])):
+        if r["addr"] in REPLACED:
+            continue
         groups.setdefault(where[r["addr"]], []).append(r)
     details = ["### About the original", "",
                f"- Original: [`{SRCDIR}/`](../../{SRCDIR}/), an HTML register table "
                "(`index.htm`) with one page per register. It is leading; these files "
                "are generated from it by `tools/intake/sagaregs.py`.",
-               f"- Valid for {CORE} ({WDS}).",
+               "- It names no core. Each page says at its end what is confirmed for the "
+               f"covered core ({CORE}). Three pages are not confirmed: "
+               "[sprite-collision.md](sprite-collision.md), "
+               "[arne-dma-and-interrupts.md](arne-dma-and-interrupts.md) and "
+               "[maggie-3d.md](maggie-3d.md).",
                "- `index.htm` is the current table. `saga.htm` is an older table with "
                "another audio and sprite layout; it is not used.",
                "- The Atari section of `index.htm` is skipped.", "",
@@ -1017,8 +1046,11 @@ def index(rows, keep, applied):
                            f"[{f}]({f}) |")
     details += ["", "Not in the original, added from ApolloLib (SRC): PIP 2 at "
                 "`$DFF3B0`–`$DFF3C2` and its colour port `$DFF37C` ([pip.md](pip.md)); "
-                "the pointer sprite at `$DFD000` (from Core 12969 `$DFF390` and `$DFF394`), `$DFF3A8` and `$DFF3AA` "
+                "the image and palette of the pointer sprite at `$DFF390`, `$DFF394`, `$DFF3A8` and "
+                "`$DFF3AA` "
                 "([pointer.md](pointer.md)).", "",
+                "Left out: SCREENMODE ADJUST (`$DFF390`) and the three Sprite Col registers "
+                "(`$DFF3A2`-`$DFF3A6`). The pointer sprite took their place.", "",
                 "### Corrections to the original", "",
                 "Applied by the converter; the original should be fixed the same way.", "",
                 "| Address | Field | Original | Corrected | Why |", "|---|---|---|---|---|"]
@@ -1039,7 +1071,8 @@ def index(rows, keep, applied):
                "registers. Classic OCS/ECS/AGA registers are not repeated here. "
                "Maggie is programmed only through maggie.library: its registers "
                "are listed for work on the library itself and may change in any "
-               "future core. For Arne and Isabelle, prefer the library calls "
+               "future core. The same holds for PIP. For Arne and the rest of Isabelle, "
+               "prefer the library calls "
                "(ApolloLib) to direct register access: a best practice, not a "
                "forced rule.",
                details,

@@ -11,7 +11,7 @@ applies_to:
   os: [any]
 tags: [vasm, bank, ammx, encoding, branches, listing]
 related:
-  - core/pitfalls/bank-prefix-pitfalls.md
+  - core/cpu-68080/bank-prefix.md
   - toolchain/vasm-assembler.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 9.4"
@@ -45,7 +45,7 @@ differently from the core:
 ## Right
 
 - Hand-encode BANK single-operand and `#imm,Rn` forms with AA = BB (see
-  [bank-prefix-pitfalls.md](../../core/pitfalls/bank-prefix-pitfalls.md)).
+  [bank-prefix.md](../../core/cpu-68080/bank-prefix.md)).
 - Write `.w` for a branch beyond -128 to +126 bytes, so that vasm never makes
   a `.s+`.
 - Decode every hand-encoded `dc.w` back with an 080-aware disassembler and

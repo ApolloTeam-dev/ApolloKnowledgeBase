@@ -19,7 +19,6 @@ related:
   - core/cpu-68080/design-master.md
   - core/cpu-68080/fpu-performance-model.md
   - core/best-practices/keep-work-variables-in-registers.md
-  - core/pitfalls/bank-prefix-pitfalls.md
 sources:
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods of 2026-12-26 (core/cpu-68080/decoder/index.md)"
@@ -62,8 +61,8 @@ The Design Master names 16 address registers; integer code has 8 "today"
 - **D8-D31, any other (old) integer instruction:** put BANK in front of it.
 
 BANK costs no speed, only size: one 16-bit word per instruction. That word
-counts towards the size limits for pairing
-([superscalar-issue.md](../cpu-68080/superscalar-issue.md)).
+counts towards the 16 bytes of a group
+([execution-units.md](../cpu-68080/execution-units.md)).
 
 BANK can also make a third operand. Don't use that yet: it is not fully
 tested in this release (G, 2026-12-26).
@@ -112,7 +111,6 @@ them from there (G, 2026-12-26):
 
 ## When not to use
 
-- Code that must also run on a core without these instructions, or on a
-  68000-68060.
+- Code that must also run on a 68000-68060.
 - Address modes: the PRM marks banked address modes as not implemented, so
   don't use D8-D31 as an index register.

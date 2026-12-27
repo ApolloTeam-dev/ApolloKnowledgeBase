@@ -1,14 +1,15 @@
 ---
-title: Use fewer instructions, then shorter encodings
+title: Use fewer instructions, then the shortest encoding
 type: best-practice
 owner: WDrijver
-status: reviewed
+status: draft
 origin: ai-assisted
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [68080, code-size, encoding, immediates, addressing-modes]
 related:
   - core/cpu-68080/execution-units.md
@@ -17,62 +18,56 @@ related:
   - core/cpu-68080/prm/integer/addiw.md
   - core/cpu-68080/prm/integer/cmpiw.md
 sources:
-  - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03), coding rules 1 and 2"
-  - "Gunnar (core developer), Simply 68080 coding guidelines, version of 2026-11-23, coding rules 1 and 2"
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
 ---
 
 ## Goal
 
-Speed and code size: each instruction takes a slot in a group, and a group
-is at most 16 bytes. Fewer instructions fill fewer slots; shorter encodings
-fit more instructions in a group and in the I-cache.
+Speed and code size. A group is at most 16 bytes, so short instructions fit more
+work in a cycle.
 
 ## Technique
 
-1. **Do it with fewer instructions, even if one is longer** (G).
+1. **Use fewer instructions, even if one is longer** (G).
 
    ```asm
        add.l   #9,d0           ; good: one instruction
-   ```
 
-   is better than
-
-   ```asm
-       addq.l  #8,d0           ; two dependent instructions
+       addq.l  #8,d0           ; not good: two dependent instructions
        addq.l  #1,d0
    ```
 
-2. **Then use the shortest encoding available** (G):
+2. **Then use the shortest encoding** (G):
 
-   | Instruction | Size | Immediate range | Destination |
+   | Instruction | Size | Immediate | Destination |
    |---|---|---|---|
    | `move.l #imm,<ea>` | 6 bytes | any 32-bit value | any |
-   | `moviw.l #imm,<ea>` | 4 bytes | sign-extended 16-bit | any |
-   | `moveq #imm,Dn` | 2 bytes | sign-extended 8-bit | data registers only |
+   | `moviw.l #imm,<ea>` | 4 bytes | sign-extended 16 bits | any |
+   | `moveq #imm,Dn` | 2 bytes | sign-extended 8 bits | data register |
+   | `clr.l <ea>` | 2 bytes | 0 | any |
    | `addi.l #imm,<ea>` | 6 bytes | any 32-bit value | any |
-   | `addiw.l #imm,<ea>` | 4 bytes | sign-extended 16-bit | any |
-   | `addq.l #imm,<ea>` | 2 bytes | 1–8 | any |
+   | `addiw.l #imm,<ea>` | 4 bytes | sign-extended 16 bits | any |
+   | `addq.l #imm,<ea>` | 2 bytes | 1-8 | any |
    | `cmpi.l #imm,<ea>` | 6 bytes | any 32-bit value | any |
-   | `cmpiw.l #imm,<ea>` | 4 bytes | sign-extended 16-bit | any |
+   | `cmpiw.l #imm,<ea>` | 4 bytes | sign-extended 16 bits | any |
 
-   Walking memory: `(An)+` is often better than `d16(An)`.
+   Sizes are for a register or `(An)`-type destination.
 
-   `(An)+` is shorter, and the EA unit updates the pointer for free.
+3. **Walk memory with `(An)+`** instead of `d16(An)`: it is shorter and steps the
+   pointer for free (G).
 
-See [prm/integer/moviw.md](../cpu-68080/prm/integer/moviw.md) (from core
-12870), [prm/integer/addiw.md](../cpu-68080/prm/integer/addiw.md)
-and [prm/integer/cmpiw.md](../cpu-68080/prm/integer/cmpiw.md).
+The core developer's list of instructions to use when possible: ADDIW.L, CMPIW.L,
+MOVIW.L, MOVS, MOVZ and MOVE2 (G, guidelines for AI).
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| `add.l #9,d0` against `addq.l #8,d0` + `addq.l #1,d0` | The single instruction is better | any | Statement (G) |
-
-No measurement in the knowledge base yet.
+| Claim | Source |
+|---|---|
+| One long instruction is better than two short ones | (G) coding guidelines, rule 1 |
+| Take the shortest instruction that does the job | (G) coding guidelines, rule 2 |
 
 ## When not to use
 
-- When the shorter form needs an extra instruction (rule 1 comes first).
-- `(An)+` changes the pointer: when the code reads the same fields again,
-  `d16(An)` can be the better choice.
+- When the shorter form needs an extra instruction: rule 1 comes first.
+- When the code reads the same field again, `d16(An)` can be better than moving the
+  pointer.

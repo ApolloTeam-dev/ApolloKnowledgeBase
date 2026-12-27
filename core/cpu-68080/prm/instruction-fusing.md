@@ -11,8 +11,8 @@ applies_to:
   os: [any]
 tags: [68080, fusing, optimizing]
 related:
-  - core/cpu-68080/superscalar-issue.md
-  - core/best-practices/use-fusable-pairs.md
+  - core/cpu-68080/execution-units.md
+  - core/best-practices/independent-instruction-groups.md
 sources:
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 ---
@@ -48,6 +48,39 @@ is not confirmed for Core 12991.
 
 The triple is `move.l dm,dn` + `ext.w dn` + `ext.l dn`.
 
+That the core fuses pairs, and that the two instructions belong next to each other,
+is confirmed (G, coding guidelines rule 3). The list of pairs is not.
+
+### Copies that overlap
+
+Two fused `move.l (an)+,(am)+` read 8 bytes before they write (G). A forward copy
+to an address less than 8 bytes after its source gives another result than two
+separate moves:
+
+```asm
+; wrong: meant to repeat the long at (a0)
+    lea     4(a0),a1
+    move.l  (a0)+,(a1)+
+    move.l  (a0)+,(a1)+     ; fused: takes the old second long
+
+; right
+    move.l  (a0),d1
+    move.l  d1,(a1)+
+    move.l  d1,(a1)+
+```
+
+### A short branch over one instruction
+
+The manual says that the core runs `bcc.s` over exactly one instruction as a
+conditional instruction, without a branch:
+
+```asm
+    cmp.l   d1,d0
+    bge.s   .skip
+    move.l  d1,d0           ; only when d0 < d1
+.skip:
+```
+
 ## Differences from AmigaOS / AROS / 68060
 
 - The 68000-68060 do not fuse instructions.
@@ -55,5 +88,6 @@ The triple is `move.l dm,dn` + `ext.w dn` + `ext.l dn`.
 ## Do / Don't
 
 - DO write the two instructions of a pair back to back.
+- DON'T copy forward over less than 8 bytes with pairs of `move.l`.
 - DO prefer one new instruction (CLR8, MOVE16, MOVZ, MOVS, DBF.L) over a pair: it
   is shorter and does not depend on fusing.

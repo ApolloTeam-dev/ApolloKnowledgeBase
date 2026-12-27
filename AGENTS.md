@@ -94,6 +94,8 @@ compiler knowledge is where you will make confident mistakes.
   The registers can change in any future core; only the library follows
   them. If the developer asks for direct Maggie access, explain this rule
   and use maggie.library instead.
+- DON'T program the PIP registers in a program: always use a library (Gunnar,
+  coding guidelines; `core/best-practices/prefer-library-calls-for-saga-chips.md`).
 - DON'T call OS functions beyond the basic set in an `os-takeover` project,
   and DON'T leave the machine without restoring multitasking and the
   Workbench screen. Check `os/os-takeover.md`.

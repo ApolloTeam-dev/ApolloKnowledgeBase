@@ -2,12 +2,12 @@
 title: "SAGA DMACON2, INTENA2 and INTREQ2"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [saga-audio-arne]
 applies_to:
-  core: "Core 12000+"
+  core: "any"
   os: [any]
 tags: [saga, arne, audio, dma, interrupts, ethernet, registers]
 related:
@@ -26,6 +26,8 @@ generated_from: sources/official/saga-registers/index.htm
 DMACON2, INTENA2 and INTREQ2 control DMA and interrupts of Arne audio channels 4–15 and of the Ethernet. Bit n is channel n + 4; bit 13 is Ethernet.
 
 ## Details
+
+**Not confirmed for Core 12991.** This page comes from the register documentation and library source code only.
 
 ### Registers
 

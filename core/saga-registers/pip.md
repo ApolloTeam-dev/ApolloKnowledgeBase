@@ -2,13 +2,14 @@
 title: "SAGA picture in picture (PIP 1 and PIP 2)"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official, source-code]
 components: [saga-video-isabelle]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, isabelle, pip, overlay, registers]
 related:
   - core/saga-registers/index.md
@@ -20,6 +21,7 @@ sources:
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)"
   - "Example ApolloPiP.c (formerly SAGAPiP), github.com/WDrijver/ApolloCrossDev Projects/ApolloPiP, commit ad7f0b4 (2026-11-04)"
   - "WDrijver (maintainer), answers on the SAGA register documentation, 2026-11-04"
+  - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -27,7 +29,7 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-SAGA overlays up to two picture-in-picture windows (PIP) on the main screen, each with its own bitmap, format, position and colour key. The original documents PIP 1 only; PIP 2 and the register meanings come from ApolloLib.
+SAGA overlays up to two picture-in-picture windows (PIP) on the main screen, each with its own bitmap, format, position and colour key. The original documents PIP 1 only; PIP 2 and the register meanings come from ApolloLib. **Programs use a library for PIP, never these registers** (G).
 
 ## Details
 
@@ -63,7 +65,7 @@ PIP 2 has the same layout as PIP 1, `$20` lower (ApolloLib):
 | `$DFF3C0` | PIP2 colour key | `$DFF3E0` |
 | `$DFF3C2` | PIP2 DMA row length | `$DFF3E2` |
 
-Its colour port is `$DFF37C` (see [colour-ports.md](colour-ports.md)). The ApolloPiP example says two PIPs exist from Core 11900 (SRC).
+Its colour port is `$DFF37C` (see [colour-ports.md](colour-ports.md)).
 
 ### Register meanings (SRC)
 
@@ -95,13 +97,17 @@ Formats and transparent colours: WDrijver, 2026-11-04. The transparent colour is
 - **Overlay:** colour key 0. The PIP is in front of the main screen; with format bit 8 set, pixels in the transparent colour of the format are transparent.
 - **Chroma key:** colour key with bit 15 set, for example `$8F0F` (purple). The PIP is behind the main screen and shows only where the main screen has the key colour.
 
+### What is confirmed for Core 12991
+
+The PIP 2 registers, the two 16-bit formats, their transparent colours and the row length as switch: ApolloOS R10 drags windows with them (SRC). PIP 1 comes from the original and ApolloLib only.
+
 ## Differences from AmigaOS / AROS / 68060
 
 - Classic Amiga chipsets have no PIP. Dual playfield is the nearest classic feature, and it is limited to planar bitmaps in Chip RAM.
 
 ## Do / Don't
 
-- DO prefer the library calls (ApolloLib) to direct access to these registers: a best practice, not a forced rule (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
+- DON'T program the PIP registers in a program: "Never code pip directly - Always use Library" (G, coding guidelines). They are listed here for work on the library and the OS (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
 - DO set the DMA row length last: it switches the PIP on.
 - DO write 0 to the DMA row length to switch a PIP off.
 - DON'T use the 24- or 32-bit formats (`$04`, `$05`) for a PIP.
