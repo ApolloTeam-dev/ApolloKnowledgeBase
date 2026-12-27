@@ -49,7 +49,7 @@ Template (version 2.31): `ROMIMAGE/A,EXTROM/K,FORCE/S`.
   ROM in flash.
 - `ApolloFlash <rom>` flashes a **ROM only**: the 1 MB Kickstart (main ROM
   at `$F80000`, extended ROM at `$E00000`; flash `$750000`-`$7FFFFF`), for
-  example ApolloOS R10's `SYS:ApolloUpdate/ROM/ROM`. A ROM in flash boots
+  example ApolloOS R10's `S:ApolloUpdate/ROM/ROM`. A ROM in flash boots
   without a soft-kick.
 
 Flashing a core, as measured with version 2.31:
@@ -86,7 +86,7 @@ Template (version 2.31): `ROMIMAGE/A,EXTROM/K,FORCE/S`.
 `ApolloMap <rom>` maps a ROM image over the ROM in flash and restarts into
 it (a soft-kick), so a ROM can be tried without flashing it. ApolloOS R10's
 ReadMe: "To try the ROM without flashing, start it with
-`ApolloMap SYS:ApolloUpdate/ROM/ROM`". ApolloOS R10's development cards
+`ApolloMap S:ApolloUpdate/ROM/ROM`". ApolloOS R10's development cards
 run ApolloMap from S:Startup-Sequence, right after `ApolloControl ID=2`;
 when the mapped ROM already runs, ApolloMap does nothing, so the boot
 continues.
