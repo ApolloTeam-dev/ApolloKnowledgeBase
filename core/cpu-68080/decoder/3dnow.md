@@ -64,4 +64,4 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 - DO check the core: `planned` forms do not exist in Core 12991 (beta), and a form that is not listed does not exist.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
-- DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).
+- DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md)).

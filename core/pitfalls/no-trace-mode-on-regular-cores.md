@@ -11,11 +11,10 @@ applies_to:
   os: [any]
 tags: [68080, trace, t1, debugging, single-step, debugger, breakpoint, exception]
 related:
-  - core/cpu-68080/prm/trace.md
   - core/cpu-68080/prm/apollo-bit.md
 sources:
   - "Gunnar (core developer): trace mode is not supported in regular development cores, only in a specially compiled trace-enabled core, relayed by WDrijver, 2026-12-06"
-  - "Apollo 68080 Programmer's Reference Manual, trace support (core/cpu-68080/prm/trace.md)"
+  - "Apollo 68080 Programmer's Reference Manual, trace support"
 ---
 
 ## Symptom
@@ -28,10 +27,8 @@ sources:
 ## Cause
 
 Trace mode is not built into the regular development cores. It exists only
-in a specially compiled "trace-enabled" core (G, 2026-12-06). The PRM page
-[prm/trace.md](../cpu-68080/prm/trace.md) describes trace on the 68080 and
-the instructions that do not trace as expected; on a regular core none
-trace at all.
+in a specially compiled "trace-enabled" core (G, 2026-12-06). The
+PRM describes trace on the 68080; on a regular core no instruction traces.
 
 ## Wrong
 

@@ -54,7 +54,7 @@ See [coding-guidelines.md](coding-guidelines.md), "Fast instructions" and
 ### Predication
 
 A `bcc.s` over **one** instruction is executed as a conditional instruction
-(official, see [prm/optimizing.md](prm/optimizing.md)).
+(official).
 
 ### 080 branch sizes
 

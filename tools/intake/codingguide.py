@@ -123,7 +123,7 @@ def build():
              f'  core: "{CORE}"', "  os: [any]",
              "tags: [68080, coding-guidelines, optimisation, gunnar]", "related:",
              "  - core/cpu-68080/index.md", "  - core/cpu-68080/decoder/index.md",
-             "  - core/cpu-68080/new-instructions-core-12883.md",
+             "  - core/cpu-68080/prm/index.md",
              "  - core/best-practices/one-stream-per-loop.md",
              "  - core/best-practices/use-all-32-registers.md",
              "sources:", f'  - "{src}"']
@@ -147,7 +147,7 @@ def build():
              "headings are added for navigation; each part's text is in a text block.",
              "- The text names no core. Instructions it recommends may not exist "
              "in every core: check [decoder/index.md](decoder/index.md) (implemented "
-             "or planned) and [new-instructions-core-12883.md](new-instructions-core-12883.md).",
+             "or planned) and [prm/index.md](prm/index.md).",
              f"- Gunnar's additions that are not in the published text yet are in "
              f"`{ADDITIONS}`, relayed by WDrijver. They follow the original, under "
              "\"Additions relayed by WDrijver\".",

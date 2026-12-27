@@ -12,7 +12,6 @@ applies_to:
 tags: [68080, branches, predication, conditional]
 related:
   - core/cpu-68080/branches-and-prediction.md
-  - core/cpu-68080/prm/optimizing.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 5) and 2.6"
 ---
@@ -25,8 +24,7 @@ Speed: a faster way to execute a single instruction that follows a `bcc.s`
 ## Technique
 
 Branch with `bcc.s` over exactly one instruction. The 68080 executes the pair
-as a conditional instruction (official, see
-[prm/optimizing.md](../cpu-68080/prm/optimizing.md)).
+as a conditional instruction (official).
 
 ```asm
     cmp.l   d1,d0

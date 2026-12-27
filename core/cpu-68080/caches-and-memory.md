@@ -11,9 +11,7 @@ applies_to:
   os: [any]
 tags: [68080, cache, line-size, prefetch, alignment, miss]
 related:
-  - core/cpu-68080/prm/specs.md
   - core/best-practices/memory-access-patterns.md
-  - core/pitfalls/touch-misuse.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 5.1 and 5.2"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"

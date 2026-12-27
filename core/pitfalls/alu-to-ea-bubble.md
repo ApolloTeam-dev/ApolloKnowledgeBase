@@ -12,7 +12,7 @@ applies_to:
 tags: [68080, pipeline, addressing, latency, index]
 related:
   - core/cpu-68080/pipeline-15-stages.md
-  - core/cpu-68080/prm/pipeline.md
+  - core/cpu-68080/pipeline-15-stages.md
   - core/best-practices/close-loops-with-dbra.md
   - core/best-practices/pointers-and-indexes-in-address-registers.md
 sources:

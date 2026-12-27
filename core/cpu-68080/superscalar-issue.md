@@ -11,7 +11,6 @@ applies_to:
   os: [any]
 tags: [68080, superscalar, pairing, pipes, fusing, learning]
 related:
-  - core/cpu-68080/prm/superscalar.md
   - core/cpu-68080/prm/instruction-fusing.md
   - core/cpu-68080/pipeline-15-stages.md
   - core/best-practices/use-fusable-pairs.md
@@ -70,7 +69,7 @@ only starts on the second pass over the code.
 
 ## Differences from AmigaOS / AROS / 68060
 
-- The PRM ([prm/superscalar.md](prm/superscalar.md)) describes three pipes
+- The PRM describes three pipes
   (Anton, Bruno, Cesar).
 - Unlike the 68060, the 68080 pairs only after it has seen the code once.
 

@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/coding-guidelines.md
   - core/best-practices/memory-access-patterns.md
   - core/best-practices/close-loops-with-dbra.md
-  - core/cpu-68080/new-instructions-core-12893.md
+  - core/cpu-68080/prm/integer/clr8.md
 sources:
   - "Gunnar (core developer), addition to the coding guidelines: Optimise code for streaming, relayed by WDrijver, 2026-12-13 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt from http://apollo-core.com/coding.txt, retrieved 2026-12-04, coding rules 4 and 9"
@@ -83,7 +83,7 @@ loop.
 
 CLR16 is written as `dc.w` because the assemblers do not know it yet:
 `$0E58,$081E` is `clr16 (a0)+` and `$0E59,$081E` is `clr16 (a1)+`
-([new-instructions-core-12893.md](../cpu-68080/new-instructions-core-12893.md)).
+([prm/integer/clr8.md](../cpu-68080/prm/integer/clr8.md)).
 CLR16 clears 16 bytes at any alignment and leaves the CCR alone. It is the
 guidelines' recommended memory clear ("use CLR8 and CLR16 instructions for
 memory clears", guidelines for AI, item 6).

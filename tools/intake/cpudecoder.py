@@ -511,8 +511,7 @@ def doc(name, title, tags, summary, details, related=(), wide=False, dos=()):
               "pipe-1-only instructions in a row cannot pair.", *dos,
               "- DON'T take encodings from here without the instruction's "
               "description: the sheet gives encodings, not semantics (see "
-              "[../prm/index.md](../prm/index.md) and "
-              "[../new-instructions-core-12883.md](../new-instructions-core-12883.md))."]
+              "[../prm/index.md](../prm/index.md))."]
     return name, tidy(lines)
 
 
@@ -584,8 +583,7 @@ def build():
          "(WDrijver, 2026-12-05).",
          "- The sheet gives encodings and the two colour marks, no descriptions "
          "or cycle counts. What the new instructions do: "
-         "[../new-instructions-core-12883.md](../new-instructions-core-12883.md) "
-         "and the PRM ([../prm/index.md](../prm/index.md)).",
+         "[../prm/index.md](../prm/index.md).",
          *([] if fpu_columns else [
          "- The FPU sheet has one green cell, at FMOVECR, outside any column with "
          "a stated meaning; it is not used here."]),

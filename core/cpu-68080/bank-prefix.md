@@ -12,7 +12,7 @@ applies_to:
 tags: [68080, bank, e-registers, b-registers, encoding]
 related:
   - core/cpu-68080/prm/integer/bank.md
-  - core/cpu-68080/prm/b-registers.md
+  - core/cpu-68080/prm/programming-model.md
   - core/pitfalls/bank-prefix-pitfalls.md
   - core/best-practices/use-all-32-registers.md
 sources:

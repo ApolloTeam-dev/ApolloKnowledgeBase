@@ -13,7 +13,6 @@ tags: [68080, icache, unrolling, code-size, link-order, placement]
 related:
   - core/cpu-68080/core-at-a-glance.md
   - core/best-practices/close-loops-with-dbra.md
-  - core/cpu-68080/prm/optimizing.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rules 14-15), 5.3 and 12"
   - "Gunnar (core developer), statements on unrolling and padding, 2026-10-29 and 2026-10-30"

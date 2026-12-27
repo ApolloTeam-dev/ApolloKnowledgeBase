@@ -15,7 +15,7 @@ related:
   - core/best-practices/use-fusable-pairs.md
   - core/best-practices/close-loops-with-dbra.md
   - core/cpu-68080/superscalar-issue.md
-  - core/cpu-68080/new-instructions-core-12883.md
+  - core/cpu-68080/prm/index.md
 sources:
   - "Gunnar (core developer), best practice for 68080 code, 2026-12-02 (relayed by WDrijver)"
   - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), guidelines for AI 2, 4, 6 and 7"

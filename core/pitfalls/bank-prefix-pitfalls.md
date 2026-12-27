@@ -13,7 +13,7 @@ tags: [68080, bank, e-registers, b-registers, vasm, encoding, fpu]
 related:
   - core/cpu-68080/bank-prefix.md
   - core/cpu-68080/prm/integer/bank.md
-  - core/cpu-68080/prm/b-registers.md
+  - core/cpu-68080/prm/programming-model.md
   - core/cpu-68080/decoder/3dnow.md
   - core/best-practices/use-all-32-registers.md
 sources:
