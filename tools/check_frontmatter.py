@@ -8,8 +8,8 @@ import sys
 
 import yaml
 
-from kblib import (CORES, HANDLE_RE, ROOT, SCHEMA, content_files, expected_type,
-                   frontmatter, maintainers, read, report)
+from kblib import (CORES, HANDLE_RE, ROOT, SCHEMA, STATEMENT_RE, content_files,
+                   core_statement, expected_type, frontmatter, maintainers, read, report)
 
 # The allowed values and patterns come from tools/schema.json, which the
 # ApolloKnowledgeBase-Manager wizard reads too.
@@ -279,10 +279,10 @@ def check_guides():
     unconfirmed files holds only files that exist."""
     errs = []
     for name in ("AGENTS.md", "README.md"):
-        text = read(name)
-        for c in (CORES["official"], CORES["test"]):
-            if c and c["core"] not in text:
-                errs.append((name, f"does not name {c['core']} (tools/cores.json)"))
+        m = STATEMENT_RE.search(read(name))
+        if not m or m.group(0) != m.group(1) + core_statement(CORES) + m.group(2):
+            errs.append((name, "the text about the covered cores does not match "
+                               "tools/cores.json: run tools/newcore.py --statement"))
     for p in sorted(UNCONFIRMED):
         if not os.path.isfile(os.path.join(ROOT, p)):
             errs.append((UNCONFIRMED_FILE, f"lists missing file '{p}'"))

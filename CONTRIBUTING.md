@@ -254,8 +254,8 @@ Rules:
   until the next alpha.
 - Files from before this rule that are not confirmed yet are listed in
   `tools/cores_unconfirmed.txt` and keep the old notation (`any`, `Core 12841`,
-  `Core 12830-12840`, `Core 12841+`). The list only gets shorter: confirm a file, label it
-  and take it off, or remove the file (section 9). Never add a new file.
+  `Core 12830-12840`, `Core 12841+`). Confirm a file, label it and
+  take it off, or remove the file. Only `tools/newcore.py` adds files (section 9).
 
 `check_frontmatter.py` enforces the labels, `confirmed_on`, and that no file
 outside the list names a core that isn't covered.
@@ -432,6 +432,20 @@ holds. No page is kept as history.
 - For a page generated from an official document, change its converter so that
   it leaves the part out (for example
   `tools/intake/integerpages.py`).
+- When WDrijver declares a new test core, a maintainer runs
+  `tools/newcore.py` with the core, its level and its decoder sheet. It changes
+  the core everywhere, generates the pages again, removes the pages of
+  instructions that are gone, and marks every page that a change touches as not
+  confirmed (`tools/cores_unconfirmed.txt`). Pages that nothing touches stay.
+  Name with `--changed` what the sheet doesn't show, such as a register or a
+  changed result. `--official` turns the test core into the official release.
+  `--help` has the details.
+- The result is one pull request with the tool's report as its description.
+  Removals and the new core number need no further approval; new or rewritten
+  text does (WDrijver, 2026-12-27).
+- `tested` in `tools/cores.json` is the core on which the tests in
+  `tools/v4/tests/` last passed. Until they pass on the new core, the generated
+  pages say that the behaviour is not tested there.
 - `status: deprecated` with `superseded_by` is only for a page that is still
   right but whose topic moved to another page.
 

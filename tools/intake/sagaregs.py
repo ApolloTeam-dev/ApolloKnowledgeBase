@@ -17,20 +17,16 @@ CORRECTIONS. Facts that the original lacks come from ADDITIONS, each with
 its source tag. Both lists are printed in core/saga-registers/index.md.
 """
 import html
-import json
 import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+from covered_core import CORE, LABEL, ROOT, TESTED, finish
+
 SRCDIR = "sources/official/saga-registers"
 SOURCE = f"{SRCDIR}/index.htm"
 OUTDIR = "core/saga-registers"
 OWNER = "WDrijver"
-with open(os.path.join(ROOT, "tools/cores.json"), encoding="utf-8") as _f:
-    _CORES = json.load(_f)
-LABEL = "alpha-beta" if _CORES["test"] else "official"
-CORE = (_CORES["test"] or _CORES["official"])["core"]
 R10 = "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 GUIDE = "Gunnar (core developer), Simply 68080 coding guidelines, SAGA part (core/cpu-68080/coding-guidelines.md)"
 # What confirms each page for the covered core. A page without an entry is not
@@ -298,7 +294,7 @@ def frontmatter(title, components, tags, related, sources, basis, confirmed):
              "applies_to:", f"  core: {LABEL}" if confirmed else '  core: "any"',
              "  os: [any]"]
     if confirmed:
-        lines.append(f'confirmed_on: "{CORE}"')
+        lines.append(f'confirmed_on: "{TESTED["saga"]}"')
     lines.append(f"tags: [{', '.join(tags)}]")
     if related:
         lines.append("related:")
@@ -370,7 +366,7 @@ def doc(name, title, components, tags, summary, details, diff, rules,
     sources = list(sources)
     by = CONFIRMED_BY.get(name)
     if by:
-        details = details + ["", f"### What is confirmed for {CORE}", "", by]
+        details = details + ["", "### What is confirmed", "", by]
         sources += [s for tag, s in (("(G)", GUIDE), ("(SRC)", R10)) if tag in by]
     elif name not in CONFIRMED_BY:
         details = [f"**Not confirmed for {CORE}.** This page comes from the register "
@@ -380,7 +376,7 @@ def doc(name, title, components, tags, summary, details, diff, rules,
     lines += ["## Summary", "", summary, "", "## Details", ""] + details
     lines += ["", "## Differences from AmigaOS / AROS / 68060", ""] + diff
     lines += ["", "## Do / Don't", ""] + [f"- {r}" for r in rules]
-    return name, tidy(lines)
+    return name, finish(f"{OUTDIR}/{name}", tidy(lines))
 
 
 def pick(rows, lo, hi):
@@ -996,8 +992,8 @@ def index(rows, keep, applied):
                f"- Original: [`{SRCDIR}/`](../../{SRCDIR}/), an HTML register table "
                "(`index.htm`) with one page per register. It is leading; these files "
                "are generated from it by `tools/intake/sagaregs.py`.",
-               "- It names no core. Each page says at its end what is confirmed for the "
-               f"covered core ({CORE}). Three pages are not confirmed: "
+               "- It names no core. Each page says what is confirmed; `confirmed_on` in "
+               "the frontmatter names the core. Three pages are not confirmed: "
                "[sprite-collision.md](sprite-collision.md), "
                "[arne-dma-and-interrupts.md](arne-dma-and-interrupts.md) and "
                "[maggie-3d.md](maggie-3d.md).",

@@ -19,11 +19,12 @@ import os
 import re
 
 from ammxpages import CORE, LABEL, OUT, ROOT, SHEET_ODS, tidy
+from covered_core import TESTED
 
 SHEET = "core/cpu-68080/decoder/3dnow.md"
 TESTS = "`tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`"
-# The core the tests last ran on. Change it only after a new run.
-MEASURED = "Core 12991"
+# The core the tests last passed on.
+MEASURED = TESTED["fpu"]
 SIZES = {"l": 0x00, "s": 0x20, "d": 0x40, "r": 0xE0}
 
 SOURCES = [

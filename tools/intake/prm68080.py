@@ -20,6 +20,7 @@ import ammxpages
 import fpupages
 import integerpages
 from ammxpages import CORE, LABEL, OUT, ROOT, SHEET_ODS, tidy
+from covered_core import finish
 
 HAND = [
     ("Registers", "programming-model.md"),
@@ -86,9 +87,9 @@ def render_index():
 
 def build():
     files = {}
-    files.update(ammxpages.files())
-    files.update(fpupages.files())
-    files.update(integerpages.files())
+    for key, pages in (("ammx", ammxpages), ("fpu", fpupages), ("integer", integerpages)):
+        files.update({rel: finish(f"{OUT}/{rel}", text, key)
+                      for rel, text in pages.files().items()})
     files["index.md"] = render_index()
     return files
 

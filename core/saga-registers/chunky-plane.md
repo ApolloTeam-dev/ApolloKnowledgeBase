@@ -105,7 +105,7 @@ Values `$08`–`$0B` are Atari planar formats (ApolloLib names them APOLLO_ATARI
 
 Every write-only register at `$DFF000`–`$DFF1FF` reads back at the same offset in `$DFE000`–`$DFE1FF` (WDrijver, 2026-11-04): GFXMODE at `$DFE1F4`, the chunky pointer at `$DFE1EC`, the modulo at `$DFE1E6`. maggie.library's samples save the mode and frame pointer this way (SRC, see [maggie-library.md](../../os/libraries/maggie-library.md)).
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 GFXMODE with its two tables and the pointer: the coding guidelines (G). The modulo: ApolloOS R10 runs with it (SRC).
 

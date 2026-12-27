@@ -13,9 +13,13 @@ the platform correctly and to its full potential.
 
 ## What's inside
 
-It describes one core only: the latest one, **Core 12991 (beta)**. There is no
-official core release yet. Information that a newer core makes outdated is
-removed.
+<!-- cores: written by tools/newcore.py -->
+The latest test release is **Core 12991 (beta)**.
+There is **no official core release yet**.
+This knowledge base describes that core and no other.
+<!-- /cores -->
+
+Information that a newer core makes outdated is removed.
 
 Four pillars of knowledge, each with reference files, best practices and
 pitfalls:

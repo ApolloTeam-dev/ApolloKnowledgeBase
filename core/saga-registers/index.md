@@ -32,7 +32,7 @@ The SAGA-specific chipset registers of the Apollo V4, converted from the officia
 ### About the original
 
 - Original: [`sources/official/saga-registers/`](../../sources/official/saga-registers/), an HTML register table (`index.htm`) with one page per register. It is leading; these files are generated from it by `tools/intake/sagaregs.py`.
-- It names no core. Each page says at its end what is confirmed for the covered core (Core 12991). Three pages are not confirmed: [sprite-collision.md](sprite-collision.md), [arne-dma-and-interrupts.md](arne-dma-and-interrupts.md) and [maggie-3d.md](maggie-3d.md).
+- It names no core. Each page says what is confirmed; `confirmed_on` in the frontmatter names the core. Three pages are not confirmed: [sprite-collision.md](sprite-collision.md), [arne-dma-and-interrupts.md](arne-dma-and-interrupts.md) and [maggie-3d.md](maggie-3d.md).
 - `index.htm` is the current table. `saga.htm` is an older table with another audio and sprite layout; it is not used.
 - The Atari section of `index.htm` is skipped.
 

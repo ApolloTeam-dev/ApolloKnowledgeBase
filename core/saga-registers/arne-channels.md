@@ -91,7 +91,7 @@ The period coding is compatible with Paula: Arne runs at the same clock as Paula
 - The HDMI audio output resamples down, for compatibility with all monitors (G, 2026-11-04).
 - For games, use 44.1 kHz (period 80), the CD standard (G, 2026-11-04).
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 16 channels, the addresses, the three sample formats, the two play modes and period 80 for 44.1 kHz: the coding guidelines (G). See the open question at AUDxCTRL.
 

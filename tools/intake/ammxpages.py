@@ -16,23 +16,16 @@ its page, and a page without instructions disappears. An instruction of the
 sheet that no page describes stops the converter: add it to PAGES.
 The examples are calculated by the models below, which are the same as those
 of the hardware test."""
-import json
 import os
 import re
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+from covered_core import CORE, LABEL, ROOT, TESTED
+
 SHEET = "core/cpu-68080/decoder/ammx.md"
 SHEET_ODS = "sources/official/cpu-decoder/decoder_cpu.ods"
 TEST = "tools/v4/tests/ammx-128bit"
 OUT = "core/cpu-68080/prm"
-# The core the test last ran on. Change it only after a new run.
-MEASURED = "Core 12991"
-
-with open(os.path.join(ROOT, "tools/cores.json"), encoding="utf-8") as _f:
-    _CORES = json.load(_f)
-_SLOT = "test" if _CORES["test"] else "official"
-CORE = _CORES[_SLOT]["core"]
-LABEL = "alpha-beta" if _SLOT == "test" else "official"
+MEASURED = TESTED["ammx"]       # the core the test last passed on
 
 SOURCES = [
     f"Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods ({SHEET})",

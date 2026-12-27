@@ -82,7 +82,7 @@ Each port is one 32-bit register (the original lists its high and low word, H an
 
 A classic Copper MOVE is two words (register, 16-bit value). Read the classic way, `$8380` would be COLOR00 (`$180`), and the third word the start of the next instruction.
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 The chunky port: ApolloOS R10 runs with it (SRC). The Copper rules: the core developer (G). The other ports come from the original and ApolloLib only.
 

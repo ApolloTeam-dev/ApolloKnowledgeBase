@@ -24,9 +24,10 @@ import os
 import re
 
 from ammxpages import CORE, LABEL, OUT, ROOT, SHEET_ODS, tidy
+from covered_core import TESTED
 
 SHEETS = "core/cpu-68080/decoder/int-*.md"
-MEASURED = "Core 12991"
+MEASURED = TESTED["integer"]
 
 SOURCES = [
     "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods "
