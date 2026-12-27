@@ -13,7 +13,6 @@ tags: [68080, branches, prediction, btc, rts, predication]
 related:
   - core/best-practices/predicated-bcc-over-one-instruction.md
   - core/best-practices/close-loops-with-dbra.md
-  - core/cpu-68080/prm/integer/bcc-s-plus.md
   - core/cpu-68080/prm/integer/dbcc-l.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 2.6"
@@ -25,7 +24,7 @@ sources:
 
 A branch misprediction is detected after the ALU stage (G). A `bcc.s` over
 one instruction is executed as a conditional instruction (official). The 080
-adds the branch sizes `bcc.s+` and `dbcc.l`.
+adds `dbcc.l`, with a 32-bit counter.
 
 ## Details
 
@@ -54,13 +53,13 @@ See [coding-guidelines.md](coding-guidelines.md), "Fast instructions" and
 ### Predication
 
 A `bcc.s` over **one** instruction is executed as a conditional instruction
-(official, see [prm/optimizing.md](prm/optimizing.md)).
+(official).
 
 ### 080 branch sizes
 
-- `bcc.s+`: an odd displacement byte gives +128..+254 and −256..−132. −130 is
-  impossible (`$FF` means `.l`). Byte = displacement − 127 forward, and
-  displacement + 129 backward.
+- Older texts have a `bcc.s+` with an odd displacement byte. The decoder sheet
+  does not have it, and the sheet is leading (WDrijver, 2026-12-27): use
+  `bcc.w` beyond -128 to +126.
 - `dbcc.l`: an odd displacement word means a 32-bit counter (displacement
   word = displacement + 1).
 

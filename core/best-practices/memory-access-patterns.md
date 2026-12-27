@@ -12,7 +12,6 @@ applies_to:
 tags: [68080, cache, prefetch, tables, random-access]
 related:
   - core/cpu-68080/caches-and-memory.md
-  - core/pitfalls/touch-misuse.md
   - core/pitfalls/alu-to-ea-bubble.md
   - core/best-practices/one-stream-per-loop.md
   - core/best-practices/compute-without-tables.md
@@ -50,9 +49,7 @@ random access is very bad (G).
   you do use small and hot: a typical table miss costs about 16 cycles of
   stall (G, 2026-11-24), so 10 cycles of arithmetic can beat a table
   access (G, 2026-11-23).
-- Use `touch d8(An,Dn)` only for random accesses, never on a sequential
-  stream, and only on a core that has TOUCH: development Core 12889 does not
-  (see [touch-misuse.md](../pitfalls/touch-misuse.md)).
+- There is no TOUCH: the decoder sheet of Core 12991 marks it as planned (G).
 - A loop that keeps its counter or accumulator in memory with
   read-modify-write: Gunnar expects it to run at about 1 iteration per cycle
   (G).

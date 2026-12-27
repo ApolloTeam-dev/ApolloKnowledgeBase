@@ -13,7 +13,7 @@ tags: [68080, coding-guidelines, optimisation, gunnar]
 related:
   - core/cpu-68080/index.md
   - core/cpu-68080/decoder/index.md
-  - core/cpu-68080/new-instructions-core-12883.md
+  - core/cpu-68080/prm/index.md
   - core/best-practices/one-stream-per-loop.md
   - core/best-practices/use-all-32-registers.md
 sources:
@@ -37,7 +37,7 @@ The core developer's own coding guidelines for the 68080, "Simply 68080 coding g
 
 - Original: `sources/official/coding-guidelines/coding.txt`, published by Gunnar at <http://apollo-core.com/coding.txt> and retrieved 2026-12-23. It is leading; this file is generated from it by `tools/intake/codingguide.py`, and a nightly check proposes an update as a pull request when the published text changes.
 - Gunnar's wording is kept as it is, including typing errors. The headings are added for navigation; each part's text is in a text block.
-- The text names no core. Instructions it recommends may not exist in every core: check [decoder/index.md](decoder/index.md) (implemented or planned) and [new-instructions-core-12883.md](new-instructions-core-12883.md).
+- The text names no core. Instructions it recommends may not exist in every core: check [decoder/index.md](decoder/index.md) (implemented or planned) and [prm/index.md](prm/index.md).
 - Gunnar's additions that are not in the published text yet are in `sources/official/coding-guidelines/additions.txt`, relayed by WDrijver. They follow the original, under "Additions relayed by WDrijver".
 
 ### Introduction

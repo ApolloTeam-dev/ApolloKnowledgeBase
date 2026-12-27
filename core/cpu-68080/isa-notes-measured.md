@@ -29,14 +29,10 @@ integer form, and 68060-style exception frames.
 
 - **New instructions in the PRM** ([prm/index.md](prm/index.md)):
   `addiw.l` (no subiw: use a negative value), `cmpiw.l`, `moviw.l`,
-  `extub.l`/`extuw.l`, `move2`/`movz2 <ea>,Da:Db` (memory only; movz2 is not
-  on the V2), `movex`, `moveh`, `perm`, `touch`, `bcc.s+`, `dbcc.l`, `tex`,
-  `rex`.
-- **LineA instructions** (`clr.q`, `mov3q`, `movs`, `movz`) are not yet
-  implemented in any released core: don't use them. The manual lists them
-  for cores 10280–10904 (official); those were a few unreleased test
-  cores, for test purposes only (WDrijver). Use the fused pairs instead
-  (`moveq #0` + `move.b`, `move.w` + `ext.l`).
+  `extub.l`/`extuw.l`, `movs`, `movz`, `move2 <ea>,Da:Db` (memory only),
+  `movex`, `moveh`, `perm`, `dbcc.l`, `clr8`, `clr16`, `move16`.
+- **There are no LineA instructions.** Older texts have `clr.q`, `mov3q`,
+  `movs` and `movz` there. MOVS and MOVZ have another encoding now.
 - **No 64-bit integer arithmetic.** The "quad" add/sub described on the
   website does not exist. For 64-bit work, use AMMX or the 64-bit multiply.
 - **No explicit 3-operand integer form yet.** You get 3-operand behaviour

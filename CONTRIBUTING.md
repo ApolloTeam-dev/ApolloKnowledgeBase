@@ -430,8 +430,8 @@ holds. No page is kept as history.
   the core and the reason. The archive is for internal reference only. It is
   not linked from here, and AI agents and the question page don't use it.
 - For a page generated from an official document, change its converter so that
-  it leaves the part out (for example `REMOVED` in
-  `tools/intake/prm68080.py`).
+  it leaves the part out (for example
+  `tools/intake/integerpages.py`).
 - `status: deprecated` with `superseded_by` is only for a page that is still
   right but whose topic moved to another page.
 

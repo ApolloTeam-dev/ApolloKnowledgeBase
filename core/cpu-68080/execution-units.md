@@ -15,7 +15,7 @@ related:
   - core/cpu-68080/pipeline-15-stages.md
   - core/cpu-68080/branches-and-prediction.md
   - core/pitfalls/alu-to-ea-bubble.md
-  - core/cpu-68080/prm/b-registers.md
+  - core/cpu-68080/prm/programming-model.md
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
   - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"

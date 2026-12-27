@@ -17,8 +17,8 @@ sources:
 ## Summary
 
 The Apollo 68080 CPU, successor of the Motorola 68000 family, with the AMMX
-SIMD extension. Its reference is the 68080 Programmer's Reference Manual,
-converted in [prm/](prm/index.md).
+SIMD extension. Its instruction reference is in
+[prm/](prm/index.md).
 
 ## Details
 
@@ -28,15 +28,13 @@ converted in [prm/](prm/index.md).
 |---|---|
 | The core developer's coding guidelines (prevail over the rest) | [coding-guidelines.md](coding-guidelines.md) |
 | Any 68080 instruction, by mnemonic | [prm/index.md](prm/index.md) |
-| Registers (D, A, B, E, FP) | [prm/programming-model.md](prm/programming-model.md) |
-| Integer unit, BANK prefix, 3 operands | [prm/integer-unit.md](prm/integer-unit.md) |
+| Registers: A0-A15, D0-D31, FP0-FP31, V0-V31 | [prm/programming-model.md](prm/programming-model.md) |
+| Integer unit, BANK prefix | [prm/integer-unit.md](prm/integer-unit.md) |
 | AMMX: V registers, format, every instruction | [prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) |
 | Floating point unit | [prm/fpu-unit.md](prm/fpu-unit.md) |
 | Apollo bit (SR bit 11) | [prm/apollo-bit.md](prm/apollo-bit.md) |
 | Condition codes; address modes `<ea>`, `<nea>`, `<vea>` | [prm/condition-codes.md](prm/condition-codes.md), [prm/address-modes.md](prm/address-modes.md) |
-| Superscalar pipes, fusing, pipeline | [prm/superscalar.md](prm/superscalar.md), [prm/instruction-fusing.md](prm/instruction-fusing.md), [prm/pipeline.md](prm/pipeline.md) |
-| Cycle counts, benchmark, optimizing | [prm/instruction-timing.md](prm/instruction-timing.md), [prm/instruction-efficiency.md](prm/instruction-efficiency.md), [prm/optimizing.md](prm/optimizing.md) |
-| Caches, bus, trace | [prm/specs.md](prm/specs.md), [prm/trace.md](prm/trace.md) |
+| Instruction fusing, cycle counts | [prm/instruction-fusing.md](prm/instruction-fusing.md), [prm/instruction-timing.md](prm/instruction-timing.md) |
 
 ### From the core developer and measured on V4 cores (rank above the PRM when they disagree)
 
@@ -50,19 +48,17 @@ converted in [prm/](prm/index.md).
 | Branch costs, prediction, predication | [branches-and-prediction.md](branches-and-prediction.md) |
 | FPU performance model | [fpu-performance-model.md](fpu-performance-model.md) |
 | Cache lines, streaming, misses, alignment | [caches-and-memory.md](caches-and-memory.md) |
-| BANK prefix, E and B registers | [bank-prefix.md](bank-prefix.md) |
+| BANK prefix, D8-D31 and A8-A15 | [bank-prefix.md](bank-prefix.md) |
 | Coding style with 32 data, FPU and vector registers: when BANK is needed, which instructions save and restore them | [use-all-32-registers.md](../best-practices/use-all-32-registers.md) |
 | ISA notes beyond the PRM | [isa-notes-measured.md](isa-notes-measured.md) |
 | CCC and IEP counters | [performance-counters.md](performance-counters.md) |
-| Decoder map of Core 12883+: every opcode form, implemented or planned, 2nd/3rd pipe | [decoder/index.md](decoder/index.md) (generated from `sources/official/cpu-decoder/`) |
-| New and changed instructions in Core 12883+ | [new-instructions-core-12883.md](new-instructions-core-12883.md) |
-| The core developer's notes on the new instructions of Cores 12889-12899: field meanings, MOVE16/MOVE8 (AMMX) modes and V registers, acknowledged faults | [new-instructions-core-12893.md](new-instructions-core-12893.md) |
+| Decoder map of the current core: every opcode form, implemented or planned, 2nd/3rd pipe | [decoder/index.md](decoder/index.md) (generated from `sources/official/cpu-decoder/`) |
 
 Best practices and pitfalls for the 68080 are in `core/best-practices/` and
 `core/pitfalls/`.
 
-The files in `prm/` are generated from the original manual in
-`sources/official/` and are never edited by hand. Other 68080 content goes
+The instruction pages in `prm/` are generated from the decoder sheet by
+`tools/intake/prm68080.py` and are never edited by hand. Other 68080 content goes
 next to `prm/` in this folder.
 
 ### Not covered yet

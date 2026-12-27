@@ -11,7 +11,6 @@ applies_to:
   os: [any]
 tags: [68080, pipeline, stages, hazards, latency]
 related:
-  - core/cpu-68080/prm/pipeline.md
   - core/pitfalls/alu-to-ea-bubble.md
   - core/cpu-68080/superscalar-issue.md
 sources:
@@ -89,7 +88,7 @@ hazard unit, the D-cache read and the write FIFO.
 
 ## Differences from AmigaOS / AROS / 68060
 
-- The PRM ([prm/pipeline.md](prm/pipeline.md)) lists 7 stages and a 2-cycle
+- The PRM lists 7 stages and a 2-cycle
   ALU-to-EA bubble. The diagram shows 15 stages. Gunnar counts the bubble as
   2 cycles and says it may grow in future cores (G, 2026-11-03).
 - The 68060's pipelines are not a model for the 68080: its EA and ALU stages

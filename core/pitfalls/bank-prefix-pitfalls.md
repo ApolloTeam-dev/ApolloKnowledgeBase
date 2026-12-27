@@ -13,7 +13,7 @@ tags: [68080, bank, e-registers, b-registers, vasm, encoding, fpu]
 related:
   - core/cpu-68080/bank-prefix.md
   - core/cpu-68080/prm/integer/bank.md
-  - core/cpu-68080/prm/b-registers.md
+  - core/cpu-68080/prm/programming-model.md
   - core/cpu-68080/decoder/3dnow.md
   - core/best-practices/use-all-32-registers.md
 sources:
@@ -64,9 +64,9 @@ exception.**
 - Do arithmetic and compares in a plain Dn: move the E register into a Dn,
   operate, move it back.
 - For FPU code, use the new FPU encoding: FP0-FP31 and three operands, no
-  BANK ([decoder/3dnow.md](../cpu-68080/decoder/3dnow.md)). For example,
+  BANK ([fpu-format.md](../cpu-68080/prm/fpu/fpu-format.md)). For example,
   Fload.s (a0)+,FP8 is `$FC18 $8021`, and FADD FP0,FP1,FP2 is
-  `$FC00 $12E8`. On a core without it, use FP0-FP7 and two operands.
+  `$FC00 $12E8`.
 
 ## Detection
 

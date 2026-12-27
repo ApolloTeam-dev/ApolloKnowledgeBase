@@ -11,7 +11,7 @@ applies_to:
   os: [any]
 tags: [68080, fpu, fmovem, context-switch, precision, double]
 related:
-  - core/cpu-68080/prm/fpu/fmovem.md
+  - core/cpu-68080/prm/fpu/floadm.md
   - core/best-practices/use-all-32-registers.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 11) and 4.2"
@@ -30,8 +30,7 @@ occasional wrong results.
 
 Task switches and interrupts save the FP registers with `fmovem.x`, which
 stores the Apollo extended format: about 48 mantissa bits. Values that need
-more bits lose them when the registers are restored. The PRM documents the
-Apollo extended layout ([prm/fpu/fmovem.md](../cpu-68080/prm/fpu/fmovem.md)).
+more bits lose them when the registers are restored.
 
 ## Wrong
 
@@ -51,9 +50,9 @@ Gunnar (G, 2026-10-30): a new `FMOVEM` in the 3-operand encoding will save
 and restore all 32 FPU registers in 64 bits, and only that one is to be used
 in the future. The PRM says newer cores will use the normal extended format.
 
-That instruction pair is FstoreM and FloadM: "Never use FMOVEM again" (G,
-2026-12-26). On Core 12900 they are still planned, see
-[use-all-32-registers.md](../best-practices/use-all-32-registers.md).
+That instruction pair is FstoreM and FloadM
+([floadm.md](../cpu-68080/prm/fpu/floadm.md)): "Never use FMOVEM again" (G,
+2026-12-26).
 
 ## Detection
 

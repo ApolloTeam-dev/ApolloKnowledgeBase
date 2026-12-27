@@ -12,7 +12,7 @@ applies_to:
 tags: [68080, bank, e-registers, b-registers, encoding]
 related:
   - core/cpu-68080/prm/integer/bank.md
-  - core/cpu-68080/prm/b-registers.md
+  - core/cpu-68080/prm/programming-model.md
   - core/pitfalls/bank-prefix-pitfalls.md
   - core/best-practices/use-all-32-registers.md
 sources:
@@ -67,10 +67,10 @@ for example `$7105`, `$710A`, `$710F` (official).
 
 ### B registers
 
-- Supported forms: `movea.l <ea>,Bn`, `move.l Bn,<ea>` (ea not An/Bn),
-  `lea <ea>,Bn`, `lea (Bn),An`, `addq/subq #,Bn` (CCR unchanged) and
+- Supported forms: `lea <ea>,Bn`, `lea (Bn),An`, `addq/subq #,Bn` (CCR unchanged) and
   `cmp.l Bn,Dn`. B registers are fully usable as AMMX address registers.
-- `add.l Bn,Dn` and `move.l An,Bn` are not supported.
+- `add.l Bn,Dn`, `move.l An,Bn`, `movea.l <ea>,Bn` and `move.l Bn,<ea>` are not
+  in the decoder sheet, which is leading: don't use them.
 
 ### Task switches
 

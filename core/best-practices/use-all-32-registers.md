@@ -4,11 +4,13 @@ type: best-practice
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 12991"
 components: [cpu-68080]
 applies_to:
-  core: "Core 12900+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [68080, registers, bank, fpu, ammx, datastm, dataldm, fstorem, floadm, vstorem, vloadm, fmovem, gunnar]
 related:
   - core/cpu-68080/coding-guidelines.md
@@ -21,7 +23,7 @@ related:
 sources:
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods of 2026-12-26 (core/cpu-68080/decoder/index.md)"
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12900, retrieved 2026-12-19 (replaced; see the git history of core/cpu-68080/decoder/)"
+  - "Hardware tests ammx-128bit, fpu-new-encoding and fpu-new-forms (tools/v4/tests) on a V4 UniCorn"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (BANK)"
 ---
 
@@ -87,22 +89,15 @@ them from there (G, 2026-12-26):
 | STOREMask ("storewithbitmask") | the bit mask |
 | VMOVE16Count | the count |
 
-### Check the core first
+### Count and encoding
 
-The guideline describes the newest cores. Core 12900 does not have all of it.
-The [decoder map](../cpu-68080/decoder/index.md) shows the sheet of
-2026-12-26, labelled Core 12969, not Core 12900:
-
-| Instructions | Sheet for Core 12900 (2026-12-19) | Sheet of 2026-12-26 |
-|---|---|---|
-| Fload, Fstore, FloadM, FstoreM | planned | available |
-| VLOADM, VSTOREM | not listed | available |
-| DATASTM, DATALDM | not listed | listed (`$FExx`, low byte `$00` and `$02`) |
-
-- On Core 12900, FstoreM and FloadM can't replace FMOVEM yet. Say so in the
-  code when you have to use FMOVEM there.
-- DATASTM and DATALDM count like VSTOREM and VLOADM: Count is the number of
-  registers minus 1 ([datastm.md](../cpu-68080/prm/ammx/datastm.md)).
+- Count of DATASTM, DATALDM, FstoreM, FloadM, VSTOREM and VLOADM is the number
+  of registers minus 1: see [datastm.md](../cpu-68080/prm/ammx/datastm.md),
+  [floadm.md](../cpu-68080/prm/fpu/floadm.md) and
+  [vloadm.md](../cpu-68080/prm/ammx/vloadm.md).
+- An FPU instruction can take D0-D7 as its first operand, but not D8-D31: move
+  the value to D0-D7 first
+  ([fpu-format.md](../cpu-68080/prm/fpu/fpu-format.md)).
 - Before you encode any of these by hand, read
   [decoder-reading-rules.md](../cpu-68080/decoder-reading-rules.md).
 
@@ -110,9 +105,9 @@ The [decoder map](../cpu-68080/decoder/index.md) shows the sheet of
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| Register use, BANK rules, save and restore instructions, no FMOVEM, BANK costs no speed | (G) | newest cores | Addition to the coding guidelines, 2026-12-26 |
-| BANK works with "ANY integer instruction" and is "not allowed" on instructions that reach 32 registers by themselves | (G) | newest cores | Note in the decoder sheet of 2026-12-26 |
-| Fload, Fstore, FloadM and FstoreM are planned | (G) | 12900 | Decoder sheet retrieved 2026-12-19 (git history) |
+| Register use, BANK rules, save and restore instructions, no FMOVEM, BANK costs no speed | (G) | 12991 | Addition to the coding guidelines, 2026-12-26 |
+| BANK works with "ANY integer instruction" and is "not allowed" on instructions that reach 32 registers by themselves | (G) | 12991 | Note in the decoder sheet of 2026-12-26 |
+| DATASTM, DATALDM, FstoreM, FloadM, VSTOREM and VLOADM move 32 registers; the FPU reads D0-D7 only | (M) | 12991 | `tools/v4/tests/ammx-128bit`, `fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 | BANK is a prefix word for legacy instructions | (official) | any | PRM, [bank.md](../cpu-68080/prm/integer/bank.md) |
 
 ## When not to use
