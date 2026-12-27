@@ -108,6 +108,27 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | TEX | Dn = byte at An + X + Y x Dm | [tex.md](ammx/tex.md) |
 | REX | byte at An + X + Y x Dm = Dn | [tex.md](ammx/tex.md) |
 
+### Floating point instructions
+
+| Instruction | Result | Page |
+|---|---|---|
+| Fload | FPd = the long, single or double at (ea) | [fload.md](fpu/fload.md) |
+| Fstore | (ea) = FPb as a long, single or double | [fload.md](fpu/fload.md) |
+| FloadM | Count + 1 registers from the first one on = memory | [floadm.md](fpu/floadm.md) |
+| FstoreM | memory = Count + 1 registers from the first one on | [floadm.md](fpu/floadm.md) |
+| FADD | FPd = FPb + (ea) | [fadd.md](fpu/fadd.md) |
+| FSUB | FPd = FPb - (ea) | [fadd.md](fpu/fadd.md) |
+| FMUL | FPd = FPb x (ea) | [fmul.md](fpu/fmul.md) |
+| FDIV | FPd = FPb / (ea) | [fmul.md](fpu/fmul.md) |
+| FSQRT | FPd = square root of (ea) | [fsqrt.md](fpu/fsqrt.md) |
+| FNEG | FPd = -(ea) | [fneg.md](fpu/fneg.md) |
+| FABS | FPd = (ea) without its sign | [fneg.md](fpu/fneg.md) |
+| FINT | FPd = (ea) rounded to the nearest whole number | [fint.md](fpu/fint.md) |
+| FINTRZ | FPd = (ea) without its fraction (rounded to zero) | [fint.md](fpu/fint.md) |
+| FCMP | flags of FPb - (ea) | [fcmp.md](fpu/fcmp.md) |
+| FTST | flags of (ea) | [fcmp.md](fpu/fcmp.md) |
+| FDBcc.L | loop until the FP condition is true or Dn runs out | [fdbcc-l.md](fpu/fdbcc-l.md) |
+
 ### Integer instructions
 
 | Mnemonic | Name | Short | File |
@@ -147,30 +168,11 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | SUBQ | Sub Quick | Subtracts data from destination. | [integer/subq-bn.md](integer/subq-bn.md) |
 | TOUCH | Touch data | Preload data cache. | [integer/touch.md](integer/touch.md) |
 
-### Floating point instructions
-
-| Mnemonic | Name | Short | File |
-|---|---|---|---|
-| FDBcc | Floating-point Test Decrement & Branch Conditional | Decrement Dn & conditional jump to label. | [fpu/fdbcc-l.md](fpu/fdbcc-l.md) |
-| FMOVE | Floating point convert and Move |  | [fpu/fmove-dn.md](fpu/fmove-dn.md) |
-| FMOVERZ | Floating point Round to Zero, convert & Move (as Unsigned) |  | [fpu/fmoverz.md](fpu/fmoverz.md) |
-| FMOVEM | Move muliple float registers from/to memory |  | [fpu/fmovem.md](fpu/fmovem.md) |
-| FPU | Apollo FPU |  | [fpu/fpu-format.md](fpu/fpu-format.md) |
-| FADD | Floating point Add |  | [fpu/fadd-3op.md](fpu/fadd-3op.md) |
-| FDIV | Floating point Divide |  | [fpu/fdiv-3op.md](fpu/fdiv-3op.md) |
-| FMUL | Floating point Multiply |  | [fpu/fmul-3op.md](fpu/fmul-3op.md) |
-| FSUB | Floating point Subtract |  | [fpu/fsub-3op.md](fpu/fsub-3op.md) |
-| FSQRT | Floating point Square Root |  | [fpu/fsqrt-3op.md](fpu/fsqrt-3op.md) |
-| FNEG | Floating point Negate |  | [fpu/fneg-vea.md](fpu/fneg-vea.md) |
-| FABS | Floating point Absolute |  | [fpu/fabs-vea.md](fpu/fabs-vea.md) |
-| FCMP | Floating point Compare |  | [fpu/fcmp-vea.md](fpu/fcmp-vea.md) |
-
 ### Instruction lists of the original
 
-The original lists the instructions per unit. Its AMMX list is left out: it names the removed 64-bit unit. Flag `p`: reading is not privileged on the 68080.
+The original lists the instructions per unit. Its AMMX and FPU lists are left out: they name the removed 64-bit unit and the old FPU instructions. Flag `p`: reading is not privileged on the 68080.
 
 - Integer Instructions: addiw.l, addq bn, bank, bcc.s+, bra.s+, bsr.s+, clr, cmp bn, cmpiw.l, dbcc.l, div, extub/w, lea bn, mac, move, movea bn, move sr p, move2, move8/ 16/32, move8/ 16/32 bm/wm, move16, mov16c, move16cwm, movec p, moveh, movex, moviw.l, movs, movz, movz2, mul, perm, subq bn, touch
-- Floating Point Instructions: fdbcc.l, fmove fstorei (grayed out) floadi (grayed out), fmove(u)rz, fmovem, fadd, fdiv, fmul, fsub, fsqrt
 
 ## Differences from AmigaOS / AROS / 68060
 

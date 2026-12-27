@@ -13,7 +13,6 @@ core/best-practices/pointers-and-indexes-in-address-registers.md
 core/best-practices/predicated-bcc-over-one-instruction.md
 core/best-practices/prefer-library-calls-for-saga-chips.md
 core/best-practices/simple-1-cycle-instructions-first.md
-core/best-practices/use-all-32-registers.md
 core/best-practices/use-fusable-pairs.md
 core/cpu-68080/bank-prefix.md
 core/cpu-68080/branches-and-prediction.md
@@ -34,20 +33,6 @@ core/cpu-68080/prm/address-modes.md
 core/cpu-68080/prm/apollo-bit.md
 core/cpu-68080/prm/b-registers.md
 core/cpu-68080/prm/condition-codes.md
-core/cpu-68080/prm/fpu-unit.md
-core/cpu-68080/prm/fpu/fabs-vea.md
-core/cpu-68080/prm/fpu/fadd-3op.md
-core/cpu-68080/prm/fpu/fcmp-vea.md
-core/cpu-68080/prm/fpu/fdbcc-l.md
-core/cpu-68080/prm/fpu/fdiv-3op.md
-core/cpu-68080/prm/fpu/fmove-dn.md
-core/cpu-68080/prm/fpu/fmovem.md
-core/cpu-68080/prm/fpu/fmoverz.md
-core/cpu-68080/prm/fpu/fmul-3op.md
-core/cpu-68080/prm/fpu/fneg-vea.md
-core/cpu-68080/prm/fpu/fpu-format.md
-core/cpu-68080/prm/fpu/fsqrt-3op.md
-core/cpu-68080/prm/fpu/fsub-3op.md
 core/cpu-68080/prm/index.md
 core/cpu-68080/prm/instruction-efficiency.md
 core/cpu-68080/prm/instruction-fusing.md
@@ -98,7 +83,6 @@ core/pitfalls/alu-to-ea-bubble.md
 core/pitfalls/bank-prefix-pitfalls.md
 core/pitfalls/double-memory-indirect.md
 core/pitfalls/fpu-47-bit-context-save.md
-core/pitfalls/fpu-precision-and-rounding.md
 core/pitfalls/fused-copy-overlap.md
 core/pitfalls/maggie-span-usage.md
 core/pitfalls/no-trace-mode-on-regular-cores.md

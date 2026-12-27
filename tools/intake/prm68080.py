@@ -23,6 +23,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 import ammxpages
+import fpupages
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = "sources/official/AC68080PRM.odt"
@@ -452,47 +453,6 @@ def render_grid(t):
     return out + [""]
 
 
-def render_format(t, label=None):
-    """A 32-bit memory format table (FMOVEM): bit 31 first, one row per
-    long word. Runs of the same letter, of empty boxes, and of consecutive
-    numbers become one row."""
-    lines = []
-    if label:
-        lines += [f"{md(label.rstrip(':'))}:", ""]
-    lines += ["| Long word | Bits | Content |", "|---|---|---|"]
-    for w, row in enumerate(t.rows[1:], start=1):
-        vals = [c.text for c in row if not c.covered][:32]
-        vals += [""] * (32 - len(vals))
-        runs = []
-        for k, v in enumerate(vals):
-            bit = 31 - k
-            last = runs[-1] if runs else None
-            num = v.isdigit()
-            if last and ((num and last[3] and int(v) == last[4] + 1) or
-                         (not num and not last[3] and v == last[2])):
-                last[1] = bit
-                if num:
-                    last[4] = int(v)
-                continue
-            runs.append([bit, bit, v, num, int(v) if num else None])
-        for hi, lo, v, num, end in runs:
-            bits = f"{hi}" if hi == lo else f"{hi}–{lo}"
-            if num:
-                content = (f"box numbered {v}" if hi == lo else
-                           f"boxes numbered {v}–{end}")
-            elif v == "":
-                content = "(empty in the original)"
-            else:
-                content = md(v) if hi == lo else f"{md(v)} ({hi - lo + 1} bits)"
-            lines.append(f"| {w} | {bits} | {content} |")
-    return lines + [""]
-
-
-def is_format(t):
-    return is_bit_header(t.rows[0]) and \
-        len([c for c in t.rows[0] if not c.covered]) == 32
-
-
 # ------------------------------------------------------------- segmenting
 
 BACK_SECTIONS = {
@@ -703,8 +663,7 @@ def render_fields(page):
             out.append(f"| {key} | {md(' '.join(field_text(lines)))} |")
     if page["cc_text"] is not None:
         txt = page["cc_text"] or "see table"
-        label = "FP condition codes" if page.get("fp") else "Condition codes"
-        out.append(f"| {label} | {md(txt)} |")
+        out.append(f"| Condition codes | {md(txt)} |")
     return out + [""]
 
 
@@ -731,7 +690,6 @@ class Body:
         self.sec = {"encoding": [], "example": [], "notes": []}
         self.state = "encoding"
         self.has_encoding = False
-        self.has_format = False
         self.buf_kind, self.buf = None, []
 
     def flush(self):
@@ -803,11 +761,7 @@ def render_body(blocks):
         if isinstance(b, Table):
             label = clean(pending) if pending else ""
             pending = None
-            if is_format(b):
-                r.flush()
-                r.has_format = True
-                r.out.extend(render_format(b, label))
-            elif is_encoding(b) and r.state == "encoding":
+            if is_encoding(b) and r.state == "encoding":
                 r.flush()
                 r.has_encoding = True
                 r.out.extend(render_encoding(b, label))
@@ -908,8 +862,7 @@ def render_body(blocks):
                     lines[j + 1] and not lines[j + 1].startswith("- "):
                 fixed.append("")
         r.sec[k] = fixed
-    heading = "Encoding" if r.has_encoding else \
-        ("Memory formats" if r.has_format else "More details")
+    heading = "Encoding" if r.has_encoding else "More details"
     return r.sec, heading
 
 
@@ -953,20 +906,6 @@ META = {
     "PERM": ("perm", "new", None),
     "SUBQ": ("subq-bn", "SUBQ", "SUBQ with a B address register as destination"),
     "TOUCH": ("touch", "new", None),
-    # fpu
-    "FDBcc": ("fdbcc-l", "FDBcc", "FDBcc.L with a 32-bit loop counter"),
-    "FMOVE": ("fmove-dn", "FMOVE", "double and extended format to and from data registers, and FSTOREI/FLOADI for E registers"),
-    "FMOVERZ": ("fmoverz", "new", None),
-    "FMOVEM": ("fmovem", "FMOVEM", "a different extended format layout in memory"),
-    "FPU": ("fpu-format", "new", None),
-    "FADD": ("fadd-3op", "FADD", "a 3-operand form (Apollo FPU, line-F id 6)"),
-    "FDIV": ("fdiv-3op", "FDIV", "a 3-operand form (Apollo FPU, line-F id 6)"),
-    "FMUL": ("fmul-3op", "FMUL", "a 3-operand form (Apollo FPU, line-F id 6)"),
-    "FSUB": ("fsub-3op", "FSUB", "a 3-operand form (Apollo FPU, line-F id 6)"),
-    "FSQRT": ("fsqrt-3op", "FSQRT", "a 3-operand form (Apollo FPU, line-F id 6)"),
-    "FNEG": ("fneg-vea", "FNEG", "a form with a <vea> source (Apollo FPU encoding)"),
-    "FABS": ("fabs-vea", "FABS", "a form with a <vea> source (Apollo FPU encoding)"),
-    "FCMP": ("fcmp-vea", "FCMP", "a form with a <vea> source (Apollo FPU encoding)"),
 }
 
 # Rules the manual states explicitly, as DO / DON'T.
@@ -992,9 +931,6 @@ RULES = {
     "MOVIW": ["DO check the core: MOVIW.L is available from core 12870. On an unsupported core it stops the CPU completely."],
     "MOVEH": ["DO check the core: direction d=0 from core 12860, the A and B extension bits from core 12898. Not on V2."],
     "MOVEX": ["DO check the core: the A and B extension bits are available from core 12898."],
-    "FNEG": ["DON'T rely on the Apollo FPU encoding yet: the manual says it is not validated and gives a LineF exception."],
-    "FABS": ["DON'T rely on the Apollo FPU encoding yet: the manual says it is not validated and gives a LineF exception."],
-    "FCMP": ["DON'T rely on the Apollo FPU encoding yet: the manual says it is not validated and gives a LineF exception."],
     "ADDIW": ["DON'T look for SUBIW.L: it does not exist. Use ADDIW.L with a negative value."],
     "CMPIW": ["DON'T look for SUBIW.L: it does not exist."],
     "LEA": ["DON'T write LEA (Bn),Bm or MOVEA.L Bn,Bm: B to B is not supported."],
@@ -1010,10 +946,6 @@ RULES = {
               "DO use only mode 6 (address register indirect with index, brief extension, no multiplier)."],
     "MOVE sr": ["DO use `ori #$800,sr` / `andi #$f7ff,sr` to set or clear the Apollo bit in user mode; other SR bits stay privileged."],
     "MOVEC": ["DON'T write control registers in user mode: MOVEC Rn,Rc is supervisor only. Reading is allowed."],
-    "FMOVERZ": ["DON'T use FMOVERZ/FMOVEURZ on V2 cores."],
-    "FMOVE": ["DO use FLOADI (D to FP) and FSTOREI (FP to D) when an E register is both operands, so the direction is unambiguous."],
-    "FMOVEM": ["DON'T depend on the Motorola extended layout in memory: the 68080 layout differs. Use FMOVE.D to get all bits of a value.",
-               "DON'T use FMOVEM in new code: the core developer's rule is FstoreM and FloadM (G, 2026-12-26). Check the core first, see [use-all-32-registers.md](../../../best-practices/use-all-32-registers.md)."],
     "BANK": ["DON'T use banked address modes (AA/BB = 10 or 11 for the ea): the manual marks them not implemented yet."],
     "PERM": ["DON'T bank address registers in PERM: they show up as En."],
 }
@@ -1048,9 +980,6 @@ EXTRA_DIFF = {
               "68080 has no alignment restriction.",
     "MOVE sr": "On the 68010–68060, MOVE from SR is privileged. On the "
                "68000 and the 68080, user mode may read SR.",
-    "FMOVEM": "The 68080 stores extended precision in memory in its own "
-              "layout (see the formats above). Code that reads the stored "
-              "bytes directly may be affected.",
 }
 
 
@@ -1171,8 +1100,6 @@ def render_entry(unit, mnemonic, pages):
     title = f"{mnemonic}: {name}" if name else mnemonic
     tags = ["68080", unit, mnemonic.lower().replace(" ", "-")]
     related = [f"{OUTDIR}/index.md"]
-    if unit == "fpu" and mnemonic in ("FADD", "FDIV", "FMUL", "FSUB", "FSQRT"):
-        related.append(f"{OUTDIR}/fpu/fpu-format.md")
     lines = frontmatter(title, tags, related)
     short = ""
     for key, vals in main["fields"]:
@@ -1195,7 +1122,6 @@ def render_entry(unit, mnemonic, pages):
         multi = len(variants) > 1
         h = "#### " if multi else "### "
         for page in pages:
-            page["fp"] = unit == "fpu"
             n = variants.index(page) if page in variants else None
             if multi and n is not None:
                 head = " ".join(page["name"])
@@ -1206,8 +1132,7 @@ def render_entry(unit, mnemonic, pages):
                           + (f" ({variant})" if variant else ""), ""]
             lines += render_fields(page)
             if page["cc"] is not None:
-                lines += [h + ("FP condition codes" if unit == "fpu"
-                               else "Condition codes"), ""]
+                lines += [h + "Condition codes", ""]
                 lines += render_cc(page["cc"])
             body, enc_head = render_body(page["body"])
             for key, head in (("encoding", enc_head), ("example", "Example"),
@@ -1239,7 +1164,6 @@ def tidy(lines):
 PAGE_LINKS = {
     "5": "fpu-unit.md",
     "50": "ammx/ammx-format.md",
-    "91": "fpu/fmovem.md",
     "92": "fpu/fpu-format.md",
     "103": "instruction-fusing.md",
     "107": "instruction-timing.md",
@@ -1370,28 +1294,6 @@ def render_front(front, parser):
          "for these."],
         related=[f"{OUTDIR}/integer/bank.md", f"{OUTDIR}/superscalar.md",
                  f"{OUTDIR}/instruction-fusing.md"])])
-
-    files.update([build_section(
-        "fpu-unit", "68080 floating point unit", ["fpu", "float"],
-        "The 68080 FPU is a fully pipelined 3-operand unit with 64-bit floats "
-        "and access to FP0–FP7 and E0–E23 through the BANK prefix.",
-        prose(sec["fpu-unit"]),
-        ["- The 6888x uses 80-bit floats and is not pipelined. The 68080 uses "
-         "64-bit floats and is fully pipelined.",
-         "- Packed BCD real is not implemented (as on the 68040 and 68060).",
-         "- The microcoded transcendental instructions overwrite E23."],
-        ["- DON'T keep data in E23 across a slow microcode float instruction "
-         "(facos, fsin, fetox, ...): it gets overwritten.",
-         "- DO schedule independent instructions while waiting for an FPU "
-         "result (mostly 6 cycles or more).",
-         "- DON'T use B address registers in FPU `<ea>`.",
-         "- DON'T put BANK on FPU instructions, although the manual's example "
-         "above does: the core developer's rule is no BANK on FPU and always "
-         "the new FPU encoding (G, 2026-12-26). Core 12969 ignores the prefix "
-         "and gives wrong results, see "
-         "[bank-prefix-pitfalls.md](../../pitfalls/bank-prefix-pitfalls.md)."],
-        related=[f"{OUTDIR}/fpu/fpu-format.md", f"{OUTDIR}/instruction-timing.md",
-                 "core/pitfalls/bank-prefix-pitfalls.md"])])
 
     files.update([build_section(
         "b-registers", "68080 B address registers", ["registers", "b-registers"],
@@ -1739,31 +1641,29 @@ def render_index(entries, cover, lists):
         "| Trace | [trace.md](trace.md) |",
         "| Specifications, documentation and tools links | [specs.md](specs.md) |", "",
     ]
-    by_unit = {"integer": [], "fpu": []}
-    for (unit, m, _), pages in entries:
-        by_unit[unit].append((m, pages))
-    titles = {"integer": "Integer instructions",
-              "fpu": "Floating point instructions"}
     lines += ["### AMMX instructions", ""] + ammxpages.listing("ammx/") + [""]
-    for unit in ("integer", "fpu"):
-        lines += [f"### {titles[unit]}", "",
-                  "| Mnemonic | Name | Short | File |", "|---|---|---|---|"]
-        for m, pages in by_unit[unit]:
-            slug = entry_meta(m)[0]
-            name = " ".join(pages[0]["name"])
-            short = ""
-            for key, vals in pages[0]["fields"]:
-                if key == "Short":
-                    short = " ".join(field_text(vals))
-            lines.append(f"| {md(m)} | {md(name)} | {md(short)} | "
-                         f"[{unit}/{slug}.md]({unit}/{slug}.md) |")
-        lines.append("")
+    lines += ["### Floating point instructions", ""] + fpupages.listing("fpu/")
+    lines += ["| FDBcc.L | loop until the FP condition is true or Dn runs out | "
+              "[fdbcc-l.md](fpu/fdbcc-l.md) |", ""]
+    lines += ["### Integer instructions", "",
+              "| Mnemonic | Name | Short | File |", "|---|---|---|---|"]
+    for (unit, m, _), pages in entries:
+        slug = entry_meta(m)[0]
+        name = " ".join(pages[0]["name"])
+        short = ""
+        for key, vals in pages[0]["fields"]:
+            if key == "Short":
+                short = " ".join(field_text(vals))
+        lines.append(f"| {md(m)} | {md(name)} | {md(short)} | "
+                     f"[{unit}/{slug}.md]({unit}/{slug}.md) |")
+    lines.append("")
     lines += ["### Instruction lists of the original", "",
-              "The original lists the instructions per unit. Its AMMX list is "
-              "left out: it names the removed 64-bit unit. Flag `p`: "
-              "reading is not privileged on the 68080.", ""]
+              "The original lists the instructions per unit. Its AMMX and FPU "
+              "lists are left out: they name the removed 64-bit unit and the "
+              "old FPU instructions. Flag `p`: reading is not privileged on "
+              "the 68080.", ""]
     for unit, items in lists.items():
-        if unit.startswith("AMMX"):      # the 64-bit names; see above
+        if not unit.startswith("INTEGER"):      # see above
             continue
         shown = [" ".join(f"{w} (grayed out)" if g else w for w, g in words)
                  for words in items]
@@ -1795,12 +1695,14 @@ def build():
             seen[key] = ((unit, key, para), [page])
             entries.append(seen[key])
     # The AMMX pages describe the 128-bit unit and come from ammxpages.py.
-    entries = [e for e in entries if e[0][0] != "ammx"]
+    # The FPU pages describe the new encoding and come from fpupages.py.
+    entries = [e for e in entries if e[0][0] == "integer"]
     files = {}
     for (unit, m, _), pages in entries:
         path, text = render_entry(unit, m, pages)
         files[path] = text
     files.update(ammxpages.files())
+    files.update(fpupages.files())
     files.update(render_front(front, parser))
     files.update(render_back(back, parser))
     path, text = render_index(entries, dict(front)["cover"],

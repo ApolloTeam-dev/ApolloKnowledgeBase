@@ -64,9 +64,9 @@ exception.**
 - Do arithmetic and compares in a plain Dn: move the E register into a Dn,
   operate, move it back.
 - For FPU code, use the new FPU encoding: FP0-FP31 and three operands, no
-  BANK ([decoder/3dnow.md](../cpu-68080/decoder/3dnow.md)). For example,
+  BANK ([fpu-format.md](../cpu-68080/prm/fpu/fpu-format.md)). For example,
   Fload.s (a0)+,FP8 is `$FC18 $8021`, and FADD FP0,FP1,FP2 is
-  `$FC00 $12E8`. On a core without it, use FP0-FP7 and two operands.
+  `$FC00 $12E8`.
 
 ## Detection
 
