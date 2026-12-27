@@ -108,41 +108,24 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | Mnemonic | Name | Short | File |
 |---|---|---|---|
 | AMMX | Apollo Multi Media eXtension |  | [ammx/ammx-format.md](ammx/ammx-format.md) |
-| BFLY | Butterfly | Butterfly operation, vector short addition and subtraction. | [ammx/bfly.md](ammx/bfly.md) |
 | BSEL | Bit Select | Bitwise selection from &lt;vea&gt; , taken if b=1 | [ammx/bsel.md](ammx/bsel.md) |
 | C2P | Chunky to Planair | Chunky to planar conversion. | [ammx/c2p.md](ammx/c2p.md) |
-| LOAD | Load source into register | Load 64 bit into destination register. | [ammx/load.md](ammx/load.md) |
-| LOADI | Load Indirect source into register | Load 64 bit indirect into destination register | [ammx/loadi.md](ammx/loadi.md) |
 | LSdQ | Logical Shift Quad | 64 Bit shift left or right. | [ammx/lsdq.md](ammx/lsdq.md) |
-| MINTERM | Min term | Diverse bitwise logical operation on 3 operands. | [ammx/minterm.md](ammx/minterm.md) |
 | PACK3216 | Pack 32 bit color to 16 bit color | Pack 32 Bit ARGB data into 16 Bit RGB565 | [ammx/pack3216.md](ammx/pack3216.md) |
 | PACKUSWB | Pack Unsigned Saturated signed Word to Byte | Pack 2x4 signed words into 8 unsigned byte, saturate to 0..255 | [ammx/packuswb.md](ammx/packuswb.md) |
 | PADD | Vector add | Vector add. | [ammx/padd.md](ammx/padd.md) |
 | PAND | Vector and | Bitwise logical operation. | [ammx/pand.md](ammx/pand.md) |
 | PANDN | Vector and not | Bitwise logical operation, vea bits get flipped before logical “and” operation. Result is stored in d. | [ammx/pandn.md](ammx/pandn.md) |
 | PAVGB | Vector average | Average 8 unsigned bytes with 8 unsigned bytes. | [ammx/pavgb.md](ammx/pavgb.md) |
-| PCMPccB | Vector compare | Byte-by-byte vector compare. | [ammx/pcmpccb.md](ammx/pcmpccb.md) |
-| PCMPccW | Vector compare | Word-by-word vector compare. | [ammx/pcmpccw.md](ammx/pcmpccw.md) |
 | PEOR | Vector eor | Bitwise logical operation. | [ammx/peor.md](ammx/peor.md) |
-| PMAXxB | Vector maximum | Byte-by-byte vector compare and obtain biggest. | [ammx/pmaxb.md](ammx/pmaxb.md) |
-| PMAXxW | Vector maximum | Word-by-word vector compare and obtain biggest. | [ammx/pmaxw.md](ammx/pmaxw.md) |
-| PMINxB | Vector minimum | Byte-by-byte vector compare and obtain smaller. | [ammx/pminb.md](ammx/pminb.md) |
-| PMINxW | Vector minimum | Word-by-word vector compare and obtain smaller. | [ammx/pminw.md](ammx/pminw.md) |
 | PMUL | Vector multiply | Vector multiply short | [ammx/pmul.md](ammx/pmul.md) |
 | PMULA | Vector multiply | 32bit color vector multiply and add. (64bit, so 2 32bit pixels) | [ammx/pmula.md](ammx/pmula.md) |
 | POR | Vector or | Bitwise logical operation. | [ammx/por.md](ammx/por.md) |
 | PSUB | Vector subtract | Vector subtract. | [ammx/psub.md](ammx/psub.md) |
 | REX | Reverse Texture | Move byte to array An (screenpt) at position Ax,Ay | [ammx/rex.md](ammx/rex.md) |
-| STORE | Store register into memory | Store 64 bit from source register in memory | [ammx/store.md](ammx/store.md) |
-| STOREC | Store Counted bytes from register into memory | Store at most "count" bytes from b into destination | [ammx/storec.md](ammx/storec.md) |
-| STOREI | Store Indirect register into memory | Store 64 bit from indirect source register in memory | [ammx/storei.md](ammx/storei.md) |
 | STOREILM | Store Inverted Long masked register into memory | Store 8 byte from register-b in memory when its mask=0 | [ammx/storeilm.md](ammx/storeilm.md) |
-| STOREM | Store masked register into memory | Store 8 byte from register-b in memory when its mask=1 | [ammx/storem.md](ammx/storem.md) |
-| STOREM3 | Store gfx-masked register into memory | Store bytes from b into destination, depending on mode | [ammx/storem3.md](ammx/storem3.md) |
 | TEX | Texture, sizeable without modular | Gets a byte from array An (texture) from position Ax,Ay | [ammx/tex.md](ammx/tex.md) |
-| TRANS | Transpose | Matrix word transpose. | [ammx/trans.md](ammx/trans.md) |
 | UNPACK1632 | Unpack 16 bit color to 32 bit color | Unpack 16 Bit RGB565 data into 32 Bit ARGB. | [ammx/unpack1632.md](ammx/unpack1632.md) |
-| VPERM | Vector Permute | Permute the contents of two registers into destination register. | [ammx/vperm.md](ammx/vperm.md) |
 
 ### Floating point instructions
 
@@ -164,10 +147,10 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 
 ### Instruction lists of the original
 
-The original lists the instructions per unit. Flag `p`: reading is not privileged on the 68080.
+The original lists the instructions per unit; those that the current core no longer has are left out. Flag `p`: reading is not privileged on the 68080.
 
 - Integer Instructions: addiw.l, addq bn, bank, bcc.s+, bra.s+, bsr.s+, clr, cmp bn, cmpiw.l, dbcc.l, div, extub/w, lea bn, mac, move, movea bn, move sr p, move2, move8/ 16/32, move8/ 16/32 bm/wm, move16, mov16c, move16cwm, movec p, moveh, movex, moviw.l, movs, movz, movz2, mul, perm, subq bn, touch
-- Ammx Instructions: bfly, bsel, c2p, load, loadi, lsdq, minterm, pack3216, packuswb, padd, pand, pandn, pavg, pcmpccb, pcmpccw, peor pnot (grayed out), pmaxb, pmaxw, pminb, pminw, pmul, pmula, por, psub, rex, store, storec, storei, storeilm, storem, storem3, tex, trans, unpack1632, vperm
+- Ammx Instructions: bsel, c2p, lsdq, pack3216, packuswb, padd, pand, pandn, pavg, peor pnot (grayed out), pmul, pmula, por, psub, rex, storeilm, tex, unpack1632
 - Floating Point Instructions: fdbcc.l, fmove fstorei (grayed out) floadi (grayed out), fmove(u)rz, fmovem, fadd, fdiv, fmul, fsub, fsqrt
 
 ## Differences from AmigaOS / AROS / 68060

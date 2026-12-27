@@ -15,7 +15,6 @@ related:
   - core/cpu-68080/decoder/ammx.md
   - core/cpu-68080/decoder/3dnow.md
   - core/cpu-68080/prm/ammx/pmula.md
-  - lessons/2026-12-68080-redesign-decoder-sheet.md
   - core/pitfalls/bank-prefix-pitfalls.md
 sources:
   - "Gunnar (core developer), decoder sheet decoder_cpu.ods, 2026-12-26 (core/cpu-68080/decoder/ammx.md)"
@@ -27,8 +26,8 @@ sources:
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "WDrijver, decisions on PACKPIX/UNPACKPIX order and PADDss/PSUBss, 2026-12-25"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (PMULA, C2P)"
-  - "lessons/2026-12-68080-redesign-decoder-sheet.md"
-  - "lessons/2026-12-fpu-bank-core-12969.md"
+  - "Project lesson 2026-12-68080-redesign-decoder-sheet"
+  - "Project lesson 2026-12-fpu-bank-core-12969"
   - "WDrijver, rule on naming the lower-ranked source of a question, 2026-12-26"
 ---
 
@@ -106,8 +105,7 @@ from the PRM ([prm/index.md](prm/index.md)).
     not D8-D31 (E0-E23): separate register files.
   - In reg,reg,reg, the first register is in the EA field, with its bit 4 in
     word 1 bit 8 (A). FSUB gives FD = FB - first register.
-  - Examples that gave right results in test runs on Core 12969
-    ([lesson](../../lessons/2026-12-fpu-bank-core-12969.md)):
+  - Examples that gave right results in test runs on Core 12969:
 
     | Instruction | Words |
     |---|---|

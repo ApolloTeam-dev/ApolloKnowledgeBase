@@ -14,7 +14,7 @@ tags: [gcc, gas, binutils, symbol, register-names, leading-underscore, build-err
 related:
   - toolchain/c-compiler-options.md
 sources:
-  - "lessons/2026-12-apolloos-r10-rad.md"
+  - "Project lesson 2026-12-apolloos-r10-rad"
   - "ApolloOS-R10-Dev Prefs/RAD build and a 24-name test with ApolloCrossDev GCC-6.50-Dev, 2026-12-16"
 ---
 

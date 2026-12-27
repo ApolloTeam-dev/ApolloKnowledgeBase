@@ -19,7 +19,7 @@ related:
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 23), 7.1 and 9.4"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
-  - "lessons/2026-12-fpu-bank-core-12969.md"
+  - "Project lesson 2026-12-fpu-bank-core-12969"
 ---
 
 ## Symptom
@@ -42,7 +42,7 @@ exception.**
   registers (G, 2026-12-26), which ranks above this list. Test the form you
   need on the target core.
 - **FPU instructions never take BANK** (G, 2026-12-26). Test runs on Core
-  12969 show what happens when they have it ([lesson](../../lessons/2026-12-fpu-bank-core-12969.md)): the core
+  12969 show what happens when they have it: the core
   runs the instruction as if the prefix were not there.
   - E0-E23 become FP0-FP7: E0, E8 and E16 are all FP0.
   - The third operand is lost: `fadd fp0,fp1,fp2` writes FP1, not FP2.
@@ -86,4 +86,4 @@ offset can look the same, so decode the instruction before it too.
 | AA = BB for single operands; list of instructions where banking is not handled correctly | (official) PRM, BANK and integer-unit pages | any | Manual |
 | BANK allows any integer instruction to use 32 data registers | (G) | newest cores | Addition to the coding guidelines, 2026-12-26 |
 | No BANK on FPU instructions; always use the new FPU encoding | (G) | newest cores | Addition to the coding guidelines, 2026-12-26 |
-| BANK on FPU instructions is ignored, no exception, wrong results; the new encoding is right | test runs, 2026-12-26 | Core 12969 | [Lesson](../../lessons/2026-12-fpu-bank-core-12969.md): single instructions, and the matrix routines of maggie.library |
+| BANK on FPU instructions is ignored, no exception, wrong results; the new encoding is right | test runs, 2026-12-26 | Core 12969 | Single instructions, and the matrix routines of maggie.library |

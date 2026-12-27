@@ -16,7 +16,7 @@ related:
 sources:
   - "github.com/WDrijver/ApolloCrossDev Projects/_makefiles/Makefile"
   - "WDrijver (ApolloCrossDev maintainer), 2026-11-02"
-  - "lessons/2026-11-akb-verification.md"
+  - "Project lesson 2026-11-akb-verification"
   - "Flype44, reports on C11 atomics and on ULONG with printf, the hypotheses; checked by WDrijver 2026-12-06 with ApolloCrossDev GCC-6.50-Dev (-Wall at -std=gnu89/gnu99/c99/gnu11 and the default, links with and without -latomic)"
 ---
 

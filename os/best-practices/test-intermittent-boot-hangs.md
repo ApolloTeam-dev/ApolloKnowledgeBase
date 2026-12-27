@@ -16,7 +16,7 @@ tags: [rom, boot-hang, intermittent, testing, cold-boot, soft-kick, remote-testi
 related:
   - os/best-practices/test-roms-and-boot-files-with-fallback.md
 sources:
-  - "lessons/2026-12-apolloos-r10-rad.md"
+  - "Project lesson 2026-12-apolloos-r10-rad"
   - "About 250 trial cold boots on the ApolloOS-R10-Dev test V4 (DEV, V4 UniCorn, Core 12900), 2026-12-15/16"
 ---
 

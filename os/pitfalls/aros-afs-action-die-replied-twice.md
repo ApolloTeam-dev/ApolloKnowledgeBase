@@ -15,7 +15,7 @@ tags: [afs, ffs, filesystem, action-die, dismount, an-asyncpkt, format, inhibit,
 related:
   - os/pitfalls/aros-exec-differs-for-amigaos-modules.md
 sources:
-  - "lessons/2026-12-apolloos-r10-rad.md"
+  - "Project lesson 2026-12-apolloos-r10-rad"
   - "AROS upstream commit c2a7456f08 (afs: reply to ACTION_DIE once)"
   - "WDrijver/ApolloOS-R10-Dev PR 89 (afs 41.10) and PR 98 (afs 41.11), 2026-12-16"
 ---

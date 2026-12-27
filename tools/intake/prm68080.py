@@ -1333,13 +1333,30 @@ def tidy(lines):
     return "\n".join(out) + "\n"
 
 
+# Instructions of the original that the current core no longer has: the
+# decoder sheet (core/cpu-68080/decoder/ammx.md) has no opcode for them, or
+# another instruction at theirs. They get no page, and the lists leave them
+# out. The knowledge base only describes the current core, so when a new
+# sheet drops an instruction, add it here. Lower-case names, as in the
+# original's lists.
+REMOVED = {
+    "bfly", "load", "loadi", "minterm", "pcmpccb", "pcmpccw", "pmaxb",
+    "pmaxw", "pminb", "pminw", "store", "storec", "storei", "storem",
+    "storem3", "trans", "vperm",
+}
+
+
+def removed(name):
+    """Whether the original's mnemonic (PCMPccB, PMAXxB) is in REMOVED."""
+    return re.sub(r"^(PMAX|PMIN)x", r"\1", name).lower() in REMOVED
+
+
 # ------------------------------------------------- front and back sections
 
 # Page references in the original, and the file that has that page now.
 PAGE_LINKS = {
     "5": "fpu-unit.md",
     "50": "ammx/ammx-format.md",
-    "64": "ammx/pcmpccb.md",
     "91": "fpu/fmovem.md",
     "92": "fpu/fpu-format.md",
     "103": "instruction-fusing.md",
@@ -1494,7 +1511,10 @@ def render_front(front, parser):
         related=[f"{OUTDIR}/fpu/fpu-format.md", f"{OUTDIR}/instruction-timing.md",
                  "core/pitfalls/bank-prefix-pitfalls.md"])])
 
-    ammx_body = prose(sec["ammx-unit"])
+    # The unit's example (page 64) compares with PCMPcc, which is REMOVED.
+    ammx_body = re.sub(r"- See page 64 .*?\n```asm\n.*?\n```\n+- or storeilm[^\n]*\n",
+                       "", "\n".join(prose(sec["ammx-unit"])), flags=re.S)
+    ammx_body = re.sub(r" Pcmp sets .*", "", ammx_body).split("\n")
     # Vector types: each list frame belongs to the heading before it.
     vt = sec["vector-types"]
     headings, lists = [], []
@@ -1514,7 +1534,8 @@ def render_front(front, parser):
                   "its heading.", "",
                   "| Vector type | Instructions |", "|---|---|"]
     for h, lst in zip(headings, lists):
-        ammx_body.append(f"| {md(h)} | {', '.join(lst)} |")
+        ammx_body.append(f"| {md(h)} | "
+                         f"{', '.join(i for i in lst if not removed(i))} |")
     ammx_body += [""] + [f"- {md(n)}" for n in note]
     files.update([build_section(
         "ammx-unit", "68080 AMMX unit", ["ammx", "simd", "vector"],
@@ -1523,9 +1544,9 @@ def render_front(front, parser):
         "the condition codes.",
         ammx_body,
         ["- The 68000–68060 have no SIMD unit. AMMX instructions do not "
-         "change the condition codes; PCMPcc writes its result to a register."],
-        ["- DON'T branch on condition codes after AMMX instructions: use "
-         "PCMPcc with BSEL, PAND/PANDN or STOREILM."],
+         "change the condition codes."],
+        ["- DON'T branch on condition codes after AMMX instructions: they "
+         "do not set them."],
         related=[f"{OUTDIR}/ammx/ammx-format.md"])])
 
     files.update([build_section(
@@ -1560,8 +1581,8 @@ def render_front(front, parser):
         ["- As on the 68000–68060, an address register destination leaves "
          "the condition codes alone. AMMX, new on the 68080, never sets "
          "them."],
-        ["- DON'T branch on condition codes after an AMMX instruction: use "
-         "PCMPcc with BSEL, PAND/PANDN or STOREILM."],
+        ["- DON'T branch on condition codes after an AMMX instruction: they "
+         "do not set them."],
         related=[f"{OUTDIR}/ammx-unit.md"])])
 
     files.update([build_section(
@@ -1894,11 +1915,14 @@ def render_index(entries, cover, lists):
                          f"[{unit}/{slug}.md]({unit}/{slug}.md) |")
         lines.append("")
     lines += ["### Instruction lists of the original", "",
-              "The original lists the instructions per unit. Flag `p`: "
+              "The original lists the instructions per unit; those that the "
+              "current core no longer has are left out. Flag `p`: "
               "reading is not privileged on the 68080.", ""]
     for unit, items in lists.items():
         shown = []
         for words in items:
+            if removed(words[0][0]):
+                continue
             shown.append(" ".join(f"{w} (grayed out)" if g else w
                                   for w, g in words))
         lines.append(f"- {unit.title()}: {md(', '.join(shown))}")
@@ -1928,6 +1952,7 @@ def build():
         else:
             seen[key] = ((unit, key, para), [page])
             entries.append(seen[key])
+    entries = [e for e in entries if not removed(e[0][1])]
     files = {}
     for (unit, m, _), pages in entries:
         path, text = render_entry(unit, m, pages)
@@ -1953,47 +1978,6 @@ def body(text):
     return text.split("\n---\n", 1)[-1]
 
 
-# Pages the maintainers deprecate while the original PRM still describes
-# them (decision WDrijver, 2026-11-24). The converter generates them as
-# deprecated, with one line at the top of the body that says why.
-DEPRECATED = {
-    "ammx/loadi.md": "core/pitfalls/ammx-separate-load-and-store.md",
-    "ammx/storei.md": "core/pitfalls/ammx-separate-load-and-store.md",
-}
-DEPRECATED_WHY = (
-    "**Deprecated:** don't use this instruction. Gunnar (core developer, "
-    "2026-11-24) calls LOADI and STOREI extremely dangerous and esoteric; "
-    "see [the AMMX load/store pitfall](../../../pitfalls/"
-    "ammx-separate-load-and-store.md). The page below is the PRM text.")
-
-
-# AMMX forms the core developer marks as discontinued in the decoder sheet:
-# light green in the AMMX sheet (Gunnar, 2026-12-17, relayed by WDrijver;
-# core/cpu-68080/decoder/ammx.md). The page keeps its status; one line at the
-# top of the body says so.
-DISCONTINUED = {"ammx/loadi.md", "ammx/storei.md", "ammx/trans.md", "ammx/minterm.md"}
-DISCONTINUED_WHY = (
-    "**Discontinued:** Gunnar (core developer, 2026-12-17) marks this "
-    "instruction as discontinued in the decoder sheet: it will be dropped "
-    "from the instruction set. Don't use it in new code; see "
-    "[the AMMX decoder map](../../decoder/ammx.md).")
-
-
-def discontinue(text):
-    marker = "Do not edit: change the original and regenerate. -->\n"
-    return text.replace(marker, marker + "\n" + DISCONTINUED_WHY + "\n", 1)
-
-
-def deprecate(text, superseded_by):
-    """Mark a generated page as deprecated: status, superseded_by and a
-    reason line after the GENERATED comment."""
-    text = STATUS_RE.sub("", text)
-    text = text.replace("origin: ", "status: deprecated\n"
-                        f"superseded_by: {superseded_by}\norigin: ", 1)
-    marker = "Do not edit: change the original and regenerate. -->\n"
-    return text.replace(marker, marker + "\n" + DEPRECATED_WHY + "\n", 1)
-
-
 def keep_status(old, new):
     """New text with the status fields of the old text, when the body is
     unchanged. A file keeps the status a maintainer gave it until its body
@@ -2016,12 +2000,7 @@ def main():
     for rel, text in files.items():
         p = os.path.join(out, rel)
         old = open(p, encoding="utf-8").read() if os.path.isfile(p) else None
-        if rel in DEPRECATED:
-            text = deprecate(text, DEPRECATED[rel])
-        else:
-            text = keep_status(old and old.replace("\n" + DISCONTINUED_WHY + "\n", "", 1), text)
-        if rel in DISCONTINUED:
-            text = discontinue(text)
+        text = keep_status(old, text)
         files[rel] = text
         if old != text:
             stale.append(rel)
