@@ -14,11 +14,11 @@ The original is a spreadsheet with four sheets (INT, NEWFPU, AMMX, old FPU;
 before 2026-12-25 NEWFPU was called 3DNOW, before 2026-12-26 "old FPU" was
 FPU: see TABS), one row per instruction form: the bits of the first opcode word and of the
 extension word, plus two colour columns. Each release of the sheet belongs
-to one development core release. Newer sheets name it in a header ("Core
+to one core release. Newer sheets name it in a header ("Core
 12889"); the script reads it from there. For a sheet without that header the
 "core" of the document in sources/official/watch.json counts (set by hand, for
-this version of the sheet only), and without that `current_core` in
-tools/schema.json. Legend (Gunnar, 2026-12-02):
+this version of the sheet only), and without that the test core in
+tools/cores.json. Legend (Gunnar, 2026-12-02):
 - grey background in the "1st p" column: planned, not yet implemented in
   that core; no grey: implemented;
 - green background in the "2nd pipe" column: the instruction can also run
@@ -180,13 +180,20 @@ def sheet_core(sh):
     return found.pop() if found else None
 
 
-def schema_core():
-    """The number of current_core in tools/schema.json."""
-    with open(os.path.join(ROOT, "tools/schema.json"), encoding="utf-8") as f:
-        m = re.fullmatch(r"Core (\d{5})", json.load(f)["current_core"])
-    if not m:
-        raise SystemExit("current_core in tools/schema.json is not 'Core NNNNN'")
-    return m.group(1)
+def covered():
+    """The covered core this sheet belongs to: (label, entry of cores.json)."""
+    with open(os.path.join(ROOT, "tools/cores.json"), encoding="utf-8") as f:
+        cores = json.load(f)
+    slots = [("alpha-beta", cores["test"]), ("official", cores["official"])]
+    slots = [(label, c) for label, c in slots if c]
+    for label, c in slots:
+        if CORE_NUMBER in (c["core"].split()[1], c.get("reports", " ").split(" ")[1]):
+            return label, c
+    if CORE_NUMBER:
+        # Never label a page for a core that nobody declared.
+        raise SystemExit(f"the sheet belongs to Core {CORE_NUMBER}, which tools/cores.json "
+                         "does not cover")
+    return slots[0]
 
 
 def tab(sh, key):
@@ -206,11 +213,11 @@ if not CORE_NUMBER:
     CORE_NUMBER = noted_core()
     CORE_FROM = ("core in sources/official/watch.json: the sheet itself names none, "
                  "and the core developer has not confirmed the number")
+LABEL, _CORE = covered()
 if not CORE_NUMBER:
-    CORE_NUMBER = schema_core()
-    CORE_FROM = "current_core in tools/schema.json"
-CORE = f"Core {CORE_NUMBER}+"
-CORE_RELEASE = f"development Core {CORE_NUMBER}"
+    CORE_FROM = "tools/cores.json: the sheet names none"
+CONFIRMED = _CORE["core"]
+CORE_RELEASE = CONFIRMED + (f" ({_CORE['level']})" if LABEL == "alpha-beta" else " (official)")
 SOURCE_NAME = ("Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for "
                f"{CORE_RELEASE}, from {URL}, retrieved {retrieved()}")
 
@@ -379,8 +386,8 @@ def md(s):
 def frontmatter(title, tags, related, wide=False):
     lines = ["---", f'title: "{title}"', "type: reference", f"owner: {OWNER}",
              "status: draft", "origin: official", "basis: [core-developer]",
-             "components: [cpu-68080]", "applies_to:", f'  core: "{CORE}"',
-             "  os: [any]", f"tags: [{', '.join(tags)}]"]
+             "components: [cpu-68080]", "applies_to:", f"  core: {LABEL}",
+             "  os: [any]", f'confirmed_on: "{CONFIRMED}"', f"tags: [{', '.join(tags)}]"]
     if related:
         lines.append("related:")
         lines += [f"  - {r}" for r in related]
@@ -499,8 +506,7 @@ def doc(name, title, tags, summary, details, related=(), wide=False, dos=()):
               "AMMX, the second FPU path) fault on those CPUs.",
               "", "## Do / Don't", "",
               f"- DO check the core: `planned` forms do not exist in {CORE_RELEASE}, "
-              "and a form marked `yes` exists only from that core on unless the "
-              "PRM lists it.",
+              "and a form that is not listed does not exist.",
               "- DO use the 2nd/3rd pipe column when ordering hot code: two "
               "pipe-1-only instructions in a row cannot pair.", *dos,
               "- DON'T take encodings from here without the instruction's "
@@ -571,7 +577,7 @@ def build():
          "known errors. Check it with every new sheet release.",
          f"- Original: `{SOURCE}`, Gunnar's decoder sheet. It is leading; these "
          "files are generated from it by `tools/intake/cpudecoder.py`.",
-         f"- Each release of the sheet belongs to one development core release; "
+         f"- Each release of the sheet belongs to one core release; "
          f"this one to {CORE_RELEASE} (taken from the {CORE_FROM}). A new release "
          "replaces the file, and the files are regenerated (Gunnar, 2026-12-02). "
          "Newer releases name their core in a header, which the converter reads "
@@ -643,7 +649,7 @@ def keep_status(old, new):
 
 def main():
     if "--core" in sys.argv:            # for tools/watch/gunnar_docs.py
-        print(f"{CORE_NUMBER} {CORE_FROM}")
+        print(f"{CONFIRMED.split()[1]} {CORE_FROM}")
         return
     files = build()
     out = os.path.join(ROOT, OUTDIR)

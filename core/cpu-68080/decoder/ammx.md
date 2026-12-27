@@ -7,13 +7,14 @@ origin: official
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12969+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12981"
 tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12981 (alpha), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -22,7 +23,7 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The AMMX opcodes as decoded by development Core 12969. AMMX instructions issue only in the first pipe.
+The AMMX opcodes as decoded by Core 12981 (alpha). AMMX instructions issue only in the first pipe.
 
 ## Details
 
@@ -30,7 +31,7 @@ The AMMX opcodes as decoded by development Core 12969. AMMX instructions issue o
 
 - **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) holds the core developer's rules that the sheet does not show (for example: 128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th register bit by field position), the current colour legend and the known errors in the sheet.
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core** (development Core 12969), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
+- **In this core** (Core 12981 (alpha)), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
@@ -44,7 +45,7 @@ The AMMX opcodes as decoded by development Core 12969. AMMX instructions issue o
 | SPLATL | `1111 111A 0D EA(6)` | `1000 Reg-Dest(4) 0000 0001` | yes |  |  |
 | DATALDM | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0010` | yes |  | works on dataregs!! |
 | VLOADM | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0011` | yes |  | Count =0 => 1 reg , count!= means more regs |
-| STOREBitMask B,mask,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0000 0100` | yes |  | mask reg is datareg |
+| STOREMask B,mask,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0000 0100` | yes |  | mask reg is datareg |
 | VSTOREM B-D,(Ea) | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0101` | yes |  | these instructions are all write to memory |
 | PACKUSWB B,D,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0110` | yes |  |  |
 | PACKPIX B.D(EA) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0111` | yes |  |  |
@@ -85,6 +86,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in development Core 12969, and a form marked `yes` exists only from that core on unless the PRM lists it.
+- DO check the core: `planned` forms do not exist in Core 12981 (alpha), and a form that is not listed does not exist.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md) and [../new-instructions-core-12883.md](../new-instructions-core-12883.md)).

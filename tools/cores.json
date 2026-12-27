@@ -1,0 +1,9 @@
+{
+  "_comment": "The cores this knowledge base covers (CONTRIBUTING.md section 4, 'Cores'). At most two: the latest official release, and the latest test release (level alpha: team only, beta: external testers). null = none. Only WDrijver declares a core. 'reports' is the number the core register gives when it differs from the name. Read by the CI checks, the converters and the nightly check.",
+  "official": null,
+  "test": {
+    "core": "Core 12981",
+    "level": "alpha",
+    "reports": "Core 12979"
+  }
+}

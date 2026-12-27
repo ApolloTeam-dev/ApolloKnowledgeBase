@@ -41,7 +41,7 @@ kebab-case project name) from `KB templates/files/lesson.md`:
 | `owner` | the developer's GitHub login (`gh api user -q .login`, or ask) |
 | `origin` | `ai-assisted` |
 | `basis` | only what the evidence is: `measured`, `core-developer`, `source-code`, `official`, `other` |
-| `applies_to` | from the project's `AGENTS.md`; the core in the KB notation (`"Core 12841"`, `"Core 12500+"`) |
+| `applies_to` | from the project's `AGENTS.md`; `core` is a label (`any`, `official`, `alpha-beta`, `both`), with `confirmed_on` naming the core; the cores are in `KB tools/cores.json` |
 | `sources` | the project repository and commits, test programs, people and dates |
 
 Fill every section of the template; remove every `<placeholder>`. Be

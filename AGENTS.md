@@ -40,7 +40,8 @@ relative to the knowledge base root.
 
 ### One core: the current one
 
-This knowledge base describes **one core: Core 12981**, the latest alpha
+The covered cores are in `tools/cores.json`: at most one official release and
+one test release (alpha or beta). Today this knowledge base describes **one core: Core 12981**, the latest alpha
 (the core register reports 12979). An alpha is a test release for the
 Apollo team; a beta is a test release for external testers. There is **no
 official core release yet**. When there is one, the knowledge base covers
@@ -53,10 +54,14 @@ that release and the latest alpha or beta, and nothing else (WDrijver,
   BFLY and MINTERM. An instruction that is not in
   `core/cpu-68080/decoder/` does not exist, even when vasm accepts it or
   other code uses it.
-- The cleanup of the older pages is under way. Until it is finished, a page
-  that names an older core in `applies_to.core` or `measured_on` may be
-  outdated: when it disagrees with `core/cpu-68080/decoder/` or
-  `core/cpu-68080/coding-guidelines.md`, those two are right. Tell the user.
+- Name the core and its level when an answer depends on it: "on Core 12981
+  (alpha)".
+- **Confirmed or not:** `applies_to.core` in a file's frontmatter is `official`,
+  `alpha-beta` or `both` when the content was confirmed on that core. A file
+  under `core/` with anything else there (`any`, `Core 12841+`, a range) comes
+  from before the 128-bit design and is **not confirmed yet**. Say so when
+  you use it. When it disagrees with `core/cpu-68080/decoder/` or
+  `core/cpu-68080/coding-guidelines.md`, those two are right.
 - A question about any other core: say that the knowledge base does not
   support that core. Don't reconstruct an answer.
 - DON'T use this repository's git history, old branches or an archive of
@@ -174,8 +179,8 @@ Every file starts with YAML frontmatter (full spec in `CONTRIBUTING.md`).
   - `draft`: unreviewed. Use with caution and tell the user when your answer
     depends on a draft.
   - `deprecated`: do not use. Follow `superseded_by`.
-- **applies_to**: check that `core` covers the user's core (`any`,
-  `Core 12841`, a range `Core 12830-12840` or `Core 12841+`), that `os` is
+- **applies_to**: check that `core` is confirmed (section 1; `any` outside
+  `core/` means that the content does not depend on the core), that `os` is
   `any` or covers every target OS of the project, and that `mode` and
   `board` (if present) include the project's execution mode and V4 model. If
   not, or the target is unknown, say so.
@@ -183,12 +188,11 @@ Every file starts with YAML frontmatter (full spec in `CONTRIBUTING.md`).
   the core developer, **(M)** measured on V4 hardware, **(official)** official
   Apollo documentation such as the 68080 PRM, **(SRC)** source code.
 - **Measurements** carry their core (`measured_on`, or `(M, Core NNNNN)`).
-  Measured on `current_core` (`tools/schema.json`): an official finding.
-  CPU and SAGA measurements (`core/`) exist only for `current_core`; an
-  older one elsewhere is provisional. When your answer relies on a
+  Measured on a core in `tools/cores.json`: an official finding. An older
+  one is provisional. When your answer relies on a
   provisional measurement, warn that it was measured on that older core and
   is not an official AKB finding, and offer to measure it again on
-  `current_core`.
+  the current core.
 - **origin**
   - `official`: converted from official Apollo documentation. Authoritative,
     but conversion errors are possible while the status is `draft`.

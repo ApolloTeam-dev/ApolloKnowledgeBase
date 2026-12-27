@@ -158,13 +158,14 @@ owner: github-handle                      # required, one GitHub handle
 status: draft                             # required, see allowed values
 origin: human                             # required, see allowed values
 basis: [measured, core-developer]         # optional, kinds of source used
-measured_on: "Core 12893"                # only with measured: oldest core measured
+measured_on: "Core 12981"                # only with measured: oldest core measured
 components: [cpu-68080, saga-video-isabelle]  # required, see allowed values
 applies_to:                               # required
-  core: "Core 12841+"                     # required, see allowed values
+  core: alpha-beta                        # required, see allowed values
   os: [any]                               # see allowed values
   mode: [os-takeover]                     # optional, see allowed values
   board: [v4-standalone]                  # optional, see allowed values
+confirmed_on: "Core 12981"                # with a core label: last confirmed on
 last_verified: 2026-10-31                 # required once status is verified
 tags: [ammx, graphics, blitting]          # optional, free keywords for search
 related:                                  # optional, paths to related files
@@ -200,17 +201,18 @@ together.
   the highest rank to the lowest (see "Sources and their rank" below):
   `core-developer`, `measured`, `official`, `source-code`, `other`
 - **measured_on:** required when `basis` has `measured`, and only then: the
-  oldest core among the file's measurements, at most `current_core` in
-  `tools/schema.json`. Older than `current_core` means the file holds
-  provisional measurements (see "Measurements" below)
+  oldest core among the file's measurements. Older than the newest core in
+  `tools/cores.json` means the file holds provisional measurements (see "Measurements" below)
 - **components:** `cpu-68080`, `saga-video-isabelle`, `saga-audio-arne`,
   `saga-dma-anni`, `saga-3d-maggie`, `libraries`, `devs`, `filesys`,
   `commands`, `datatypes`, `toolchain`, `hardware`, `general`
-- **applies_to.core:** the core revisions the file is valid for:
-  - `any`: valid on every core
-  - `Core 12841`: one core
-  - `Core 12830-12840`: a range, both ends included
-  - `Core 12841+`: this core and later
+- **applies_to.core:** a label, see "Cores" below:
+  - `any`: does not depend on the core; not allowed under `core/`
+  - `official`: holds on the official core
+  - `alpha-beta`: holds on the alpha or beta core
+  - `both`: holds on both
+- **confirmed_on:** required with `official`, `alpha-beta` and `both`: the core
+  the content was last confirmed on, `"Core 12981"`
 - **applies_to.os:** a list of target operating systems the file is valid for:
   - `any`: valid whatever the OS (all hardware facts); not combined with others
   - `apolloos-r10`: ApolloOS R10, the current 10.x versions from ApolloTeam-dev
@@ -230,6 +232,34 @@ together.
   - `v4-standalone`, `v4-unicorn`, `v4-icedrake`, `v4-manticore`,
     `v4-firebird`
 
+### Cores
+
+The knowledge base covers at most two cores (WDrijver, 2026-12-27), named in
+`tools/cores.json`:
+
+- **official:** the latest official release. There is none yet.
+- **test:** the latest alpha (Apollo team only) or beta (external testers). The
+  newest one takes the slot, whichever of the two it is.
+
+Rules:
+
+- Only WDrijver declares a core. A new decoder sheet, a build or a pull
+  request does not.
+- A file gets a core label only for what was confirmed on that core: by the core
+  developer (his decoder sheet, his guidelines, a statement) or by a test.
+- The text names no other core. "Since Core X" and "on older cores" don't
+  belong here: describe what the covered core does.
+- When an official release is declared, the content of its test core becomes the
+  official content and replaces the previous one. The test slot is then `null`
+  until the next alpha.
+- Files from before this rule that are not confirmed yet are listed in
+  `tools/cores_unconfirmed.txt` and keep the old notation (`any`, `Core 12841`,
+  `Core 12830-12840`, `Core 12841+`). The list only gets shorter: confirm a file, label it
+  and take it off, or remove the file (section 9). Never add a new file.
+
+`check_frontmatter.py` enforces the labels, `confirmed_on`, and that no file
+outside the list names a core that isn't covered.
+
 ### Sources and their rank
 
 Mark where each fact comes from with a tag right after it, and list the kinds
@@ -238,50 +268,44 @@ in `basis`. When sources disagree, the higher rank wins:
 | Rank | Tag | `basis` | Source |
 |---|---|---|---|
 | 1 | **(G)** | `core-developer` | Gunnar, the core developer, including the documents he publishes on apollo-core.com (the coding guidelines and the decoder sheet, section 11). Name the date: "(G, 2026-10-29)" |
-| 2 | **(M)** | `measured` | Measured on real V4 hardware. Official on the latest development core, provisional on an older one (`measured_on`, "Measurements" below). State the method (counters, test program) |
+| 2 | **(M)** | `measured` | Measured on real V4 hardware. Official on the newest covered core, provisional on an older one (`measured_on`, "Measurements" below). State the method (counters, test program) |
 | 3 | **(official)** | `official` | The 68080 PRM and other official Apollo documents |
 | 4 | **(SRC)** | `source-code` | Read from source code (ApolloOS, a library, ApolloCrossDev) |
 | 5 | | `other` | Anything else, such as forum posts or other apollo-core.com pages |
 
-Within the same rank, the newer core wins. Facts tied to a core say so in the
-text ("on Core 12841") and in `applies_to.core`.
+Within the same rank, the newer core wins.
 
 ### Measurements
 
-Only a measurement on the latest development core release counts as an
+Only a measurement on the newest core in `tools/cores.json` counts as an
 official AKB finding.
 
 - **Core-dependent measurements (CPU and SAGA, the files under `core/`)**
-  are kept only for `current_core` (WDrijver, 2026-12-18). When
-  `current_core` is raised, measure them again on the new core or remove
-  them; a claim of the core developer (G) or of official documentation
+  are kept only for the newest covered core (WDrijver, 2026-12-18). When a
+  new core is declared, measure them again on it or remove them; a claim of the core developer (G) or of official documentation
   stays.
 - **Other measurements** (toolchain, OS, libraries) do not depend on the
   core. An older one may stay as long as no newer one of the same thing
   exists, but it is provisional.
 
-- `current_core` in `tools/schema.json` names the latest development core.
 - **One measurement per fact.** A file keeps at most one measurement of each
   specific thing: the one from the most recent core. A measurement on a newer
   core replaces the older one, with its numbers, core and method. Never keep
   both.
-- **Official:** measured on `current_core`.
+- **Official:** measured on the newest covered core.
 - **Provisional:** measured on an older core, with no measurement on
-  `current_core` yet. It may be used, but an agent that relies on it warns
+  the newest covered core yet. It may be used, but an agent that relies on it warns
   that it comes from the older core and is not an official finding, and
-  offers to measure it again on `current_core`. Measuring it again makes it
+  offers to measure it again on the newest covered core. Measuring it again makes it
   official.
 - **Where the core is recorded:** `measured_on` is the oldest core among the
   file's measurements. A bare (M) tag means `measured_on`; a fact measured
-  on another core names it in the tag, `(M, Core 12893)`, or in the Core
+  on another core names it in the tag, `(M, Core 12981)`, or in the Core
   column of the Evidence table.
 - `check_frontmatter` fails on a missing or malformed `measured_on`, on a
-  core newer than `current_core`, and on an (M) tag older than
+  core newer than the newest covered core, and on an (M) tag older than
   `measured_on`. It lists files with provisional measurements as warnings
   without failing.
-- When a new development core is released, a maintainer raises
-  `current_core`. Every measurement on the previous core becomes
-  provisional; under `core/` it is then measured again or removed (above).
 - An (M) tag in a file without `measured` in `basis` is an error.
 
 ---
@@ -417,8 +441,8 @@ holds. No page is kept as history.
 
 Every pull request runs (scripts in `tools/`):
 
-- `check_frontmatter.py`: required fields, allowed values (including the
-  `applies_to.core` notation and `basis`), file naming,
+- `check_frontmatter.py`: required fields, allowed values, the core label and
+  no other core numbers (section 4, "Cores"), file naming,
   type matches folder, no leftover `<placeholder>` text, `related`,
   `superseded_by` and `generated_from` paths exist, `official` files are
   owned by a maintainer
@@ -543,28 +567,20 @@ original stays, an issue mentions the maintainers with the reason, and the
 run fails. A run that breaks opens the same issue. It is closed when a run
 passes again.
 
-The decoder sheet names its core release in a header ("Core 12889"), and the
-converter generates the decoder files for that core. A sheet without the
-header is taken to belong to `current_core` in `tools/schema.json`, unless a
-maintainer notes its core with the sheet in `sources/official/watch.json`
-(`"core": "Core 12969"`). That labels the decoder pages without raising
-`current_core`; the nightly check removes it when a new sheet arrives. When the
-sheet names a newer core than `current_core`, the PR raises `current_core`
-to it: the measurements on the previous core become provisional, and CI
-lists their files as warnings until they are measured again on the new core
-or, under `core/`, removed (section 4, "Measurements").
+The decoder pages get the label of the core the sheet belongs to: the core in
+the sheet's header, else the core a maintainer noted with the sheet in
+`sources/official/watch.json` (`"core": "Core 12981"`; the nightly check removes the
+note when a new sheet arrives), else the test core in `tools/cores.json`. The
+converter refuses a sheet of a core that `tools/cores.json` does not cover, and
+the nightly check then opens an issue: a sheet never declares a core.
 
-A `current_core` raised by hand (not by the intake PR) changes the decoder
-pages too: the sheet has no core header, so its generated pages carry
-`current_core`. Regenerate them in the same commit
-(`python3 tools/intake/cpudecoder.py`) and run every intake script with
-`--check` before pushing (`for f in tools/intake/*.py; do python3 "$f"
---check; done`; they need only the Python standard library). A bump without
-this fails CI on `main` and on every open PR until the pages are
-regenerated (#134, fixed in #136).
+A change of `tools/cores.json` changes the decoder pages too. Regenerate them in
+the same commit (`python3 tools/intake/cpudecoder.py`) and run every intake
+script with `--check` before pushing (`for f in tools/intake/*.py; do python3
+"$f" --check; done`; they need only the Python standard library).
 
 The maintainer then follows step 5 above: check the changes against the
-original, note the now provisional measurements on a new core, fix hand-written files
+original, check that the sheet belongs to a covered core, fix hand-written files
 that now contradict the original, and set correct generated files to
 `reviewed`. Nothing is merged automatically.
 

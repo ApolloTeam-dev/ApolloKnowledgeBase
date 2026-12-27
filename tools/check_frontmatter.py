@@ -8,7 +8,7 @@ import sys
 
 import yaml
 
-from kblib import (HANDLE_RE, ROOT, SCHEMA, content_files, expected_type,
+from kblib import (CORES, HANDLE_RE, ROOT, SCHEMA, content_files, expected_type,
                    frontmatter, maintainers, read, report)
 
 # The allowed values and patterns come from tools/schema.json, which the
@@ -22,16 +22,26 @@ MODES = set(SCHEMA["modes"])
 BOARDS = set(SCHEMA["boards"])
 # Kinds of source, highest rank first (CONTRIBUTING.md section 4).
 BASES = list(SCHEMA["bases"])
-# "any", one core ("Core 12841"), a range ("Core 12830-12840") or a minimum
-# ("Core 12841+").
+# A label from core_labels, or the old notation ("Core 12841+").
 CORE_RE = re.compile(SCHEMA["core_pattern"])
-# The latest development core: measurements on it are official, older ones provisional.
-CURRENT_CORE = SCHEMA["current_core"]
+CORE_LABELS = set(SCHEMA["core_labels"])
+# The covered cores by label, and the newest of them: measurements on that one
+# are official, older ones provisional.
+SLOTS = {label: CORES[key]["core"] for label, key in
+         (("official", "official"), ("alpha-beta", "test")) if CORES[key]}
+CURRENT_CORE = max(SLOTS.values(), key=lambda c: int(c.split()[1]))
+# Files not confirmed on a covered core yet. They keep the old notation.
+UNCONFIRMED_FILE = "tools/cores_unconfirmed.txt"
+UNCONFIRMED = {ln.strip() for ln in read(UNCONFIRMED_FILE).splitlines()
+               if ln.strip() and not ln.startswith("#")}
+# Core numbers in a text: "Core 12981", "cores 12942 and 12952", "r12981",
+# "12981+". Five digits after 1, so $ addresses and sizes don't match.
+CORE_TEXT_RE = re.compile(r"\b[Cc]ores?\s+(1[0-9]{4})\b(?:(?:\s*(?:,|and|or|to|-|–)\s*)(1[0-9]{4})\b)?")
 M_TAG_RE = re.compile(r"\(M[),]")
 M_CORE_RE = re.compile(r"\(M,\s*Core (\d{5})\)")   # (M, Core 12870): measured on that core
 ONE_CORE_RE = re.compile(r"Core (\d{5})")
 CURRENT = int(ONE_CORE_RE.fullmatch(CURRENT_CORE).group(1))
-PROVISIONAL = []    # (path, core): measurements older than current_core
+PROVISIONAL = []    # (path, core): measurements older than the newest core
 REQUIRED = list(SCHEMA["required"])
 NEEDS_SOURCES = set(SCHEMA["needs_sources"])
 
@@ -149,13 +159,13 @@ def check(path):
                 errs += check_values(at, "board", BOARDS)
             core = at.get("core")
             if not (isinstance(core, str) and CORE_RE.match(core)):
-                errs.append(f"invalid core '{core}': use \"any\", "
-                            "\"Core 12841\", \"Core 12830-12840\" or "
-                            "\"Core 12841+\"")
+                errs.append(f"invalid core '{core}': use "
+                            + ", ".join(SCHEMA["core_examples"]))
             else:
                 m = re.match(r"^Core (\d+)-(\d+)$", core)
                 if m and int(m.group(1)) >= int(m.group(2)):
                     errs.append(f"core range '{core}' must go from low to high")
+                errs += check_core(path, core, fm, body or "")
 
     basis = fm.get("basis")
     if basis is not None:
@@ -164,7 +174,7 @@ def check(path):
         else:
             errs += [f"invalid basis '{b}'" for b in basis if b not in BASES]
 
-    # Measurements: official on current_core, provisional on an older core
+    # Measurements: official on the newest covered core, provisional on an older core
     # (CONTRIBUTING.md section 4).
     measured = isinstance(basis, list) and "measured" in basis
     mo = fm.get("measured_on")
@@ -177,8 +187,8 @@ def check(path):
         tags = [int(c) for c in M_CORE_RE.findall(body or "")]
         for c in sorted(set([oldest] + tags)):
             if c > CURRENT:
-                errs.append(f"Core {c} is newer than current_core ({CURRENT_CORE}): "
-                            "raise current_core in tools/schema.json first")
+                errs.append(f"Core {c} is newer than the newest covered core ({CURRENT_CORE}): "
+                            "only WDrijver declares a new core, in tools/cores.json")
         if tags and min(tags) < oldest:
             errs.append(f"measured_on must be the oldest core of the file's "
                         f"measurements: (M, Core {min(tags)}) is older than {mo}")
@@ -219,6 +229,66 @@ def check(path):
     return errs
 
 
+def check_core(path, core, fm, body):
+    """The core label, confirmed_on, and no other core numbers in the text
+    (CONTRIBUTING.md section 4, "Cores")."""
+    posix = path.replace(os.sep, "/")
+    if posix.startswith("lessons/"):
+        return []
+    in_core = posix.startswith("core/")
+    if posix in UNCONFIRMED:
+        return []
+    errs = []
+    if core not in CORE_LABELS:
+        errs.append(f"applies_to.core '{core}' is the old notation: use a label "
+                    "(official, alpha-beta, both), and only for what was "
+                    "confirmed on that core")
+        return errs
+    needed = {"official": ["official"], "alpha-beta": ["alpha-beta"],
+              "both": ["official", "alpha-beta"], "any": []}[core]
+    for label in needed:
+        if label not in SLOTS:
+            errs.append(f"applies_to.core '{core}': there is no {label} core "
+                        "in tools/cores.json")
+    if core == "any" and in_core:
+        errs.append("applies_to.core 'any' is not allowed under core/: "
+                    "label the core it was confirmed on")
+    on = fm.get("confirmed_on")
+    m = ONE_CORE_RE.fullmatch(on) if isinstance(on, str) else None
+    if core == "any":
+        if on is not None:
+            errs.append("confirmed_on is only for files with a core label")
+    elif not m:
+        errs.append(f"core label '{core}' needs confirmed_on: \"Core NNNNN\" "
+                    f"(found {on!r})")
+    elif int(m.group(1)) > CURRENT:
+        errs.append(f"confirmed_on {on} is newer than {CURRENT_CORE}")
+    allowed = {c["core"].split()[1] for c in (CORES["official"], CORES["test"]) if c}
+    allowed |= {c["reports"].split()[1] for c in (CORES["official"], CORES["test"])
+                if c and c.get("reports")}
+    other = {n for pair in CORE_TEXT_RE.findall(body) for n in pair if n} - allowed
+    if other:
+        errs.append("names cores the knowledge base does not cover: "
+                    + ", ".join(sorted(other)))
+    return errs
+
+
+def check_guides():
+    """AGENTS.md and README.md name the covered cores: agents and the
+    question page read them, not tools/cores.json. And the list of
+    unconfirmed files holds only files that exist."""
+    errs = []
+    for name in ("AGENTS.md", "README.md"):
+        text = read(name)
+        for c in (CORES["official"], CORES["test"]):
+            if c and c["core"] not in text:
+                errs.append((name, f"does not name {c['core']} (tools/cores.json)"))
+    for p in sorted(UNCONFIRMED):
+        if not os.path.isfile(os.path.join(ROOT, p)):
+            errs.append((UNCONFIRMED_FILE, f"lists missing file '{p}'"))
+    return errs
+
+
 def check_distilled(path, fm, t):
     """distilled_into: only on lessons, a list of existing files, and each of
     those files names the lesson in its sources (CONTRIBUTING.md section 7)."""
@@ -245,10 +315,12 @@ def check_distilled(path, fm, t):
 
 
 def main():
-    errors = []
+    errors = check_guides()
     for path in content_files():
         errors += [(path, e) for e in check(path)]
-    # Measurements older than current_core are allowed but provisional
+    print(f"{len(UNCONFIRMED)} files not confirmed on a covered core yet "
+          f"({UNCONFIRMED_FILE})")
+    # Measurements older than the newest core are allowed but provisional
     # (CONTRIBUTING.md section 4): listed, not failed.
     for path, core in PROVISIONAL:
         print(f"::warning file={path}::provisional measurement(s) from {core}; "
