@@ -115,8 +115,8 @@ the problem goes away, it is in the bbb pass.
 
 ### 68080 instructions the compiler generates
 
-The ApolloCrossDev README lists `cmpiw.l`, `addiw.l`, `dbra.l`, `moviw.l`
-and `bcc.s+`. The GCC source has output patterns for three of them (SRC,
+The ApolloCrossDev README lists `cmpiw.l`, `addiw.l`, `dbra.l` and
+`moviw.l`, among others. The GCC source has output patterns for three of them (SRC,
 WDrijver/gcc branches `gcc-stable` and `68080regs`, 2026-11-08):
 
 | Instruction | GCC emits it for | Where |
@@ -125,10 +125,10 @@ WDrijver/gcc branches `gcc-stable` and `68080regs`, 2026-11-08):
 | `addiw.l` | adding a 16-bit immediate to a long | `m68k.c` |
 | `dbra.l` (`dbral`) | a loop with a 32-bit counter | `m68k.md` |
 
-DON'T expect `moviw.l` or `bcc.s+` from GCC. Neither the GCC branches nor
+DON'T expect `moviw.l` from GCC. Neither the GCC branches nor
 the patches in ApolloCrossDev's `Compilers/_archives/patches/` have a
-pattern for them; GCC-6.50-Dev emits a 6-byte `move.l #imm` for a 16-bit
-constant. Write them in assembly when you need them. CI checks this:
+pattern for it; GCC-6.50-Dev emits a 6-byte `move.l #imm` for a 16-bit
+constant. Write it in assembly when you need it. CI checks this:
 
 ```c
 // kb:compile

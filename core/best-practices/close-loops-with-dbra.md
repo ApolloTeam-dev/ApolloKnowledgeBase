@@ -67,8 +67,8 @@ with an EA instruction, so it does not hit the
 
 Gunnar does not recommend closing loops with `subq.l #1,Dn` + `bne` (G,
 2026-11-03), and confirmed `dbra` as the answer on 2026-12-11 (G). One
-reason is the loop size limit: a short branch reaches at most 256 bytes back
-(`bcc.s+`), while `dbra` has a 16-bit displacement. The PRM lists
+reason is the loop size limit: a short branch reaches at most 128 bytes back,
+while `dbra` has a 16-bit displacement. The PRM lists
 `subq.l #1,dn` + `bne` as a fused pair that is "almost dbra"
 ([prm/instruction-fusing.md](../cpu-68080/prm/instruction-fusing.md)); that
 does not change the recommendation.

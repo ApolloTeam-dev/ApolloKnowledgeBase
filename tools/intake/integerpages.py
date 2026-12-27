@@ -15,8 +15,10 @@ of rank:
 
 As in ammxpages.py, an instruction that a new sheet drops or marks planned
 disappears, and a new 68080 form that no page describes stops the converter. A
-page with sheet=False describes something the sheet does not show: it is not
-confirmed for the current core and stays in tools/cores_unconfirmed.txt."""
+page with sheet=False also says something that the sheet does not show (use in
+user mode): it is not confirmed for the current core and stays in
+tools/cores_unconfirmed.txt. A form that only the manual has gets no page: the
+sheet is leading (WDrijver, 2026-12-27)."""
 import glob
 import os
 import re
@@ -104,15 +106,15 @@ class Page:
     example: assembler lines, or (key, text, word 1, word 2) tuples."""
 
     def __init__(self, slug, title, summary, forms, cc, body, example, dos,
-                 tags=(), diff=None, sheet=True, measured=False, encoding=()):
+                 tags=(), diff=None, sheet=True, measured=False):
         self.slug, self.title, self.summary = slug, title, summary
         self.keys = [f[0] for f in forms]
-        self.forms = [f for f in forms if not sheet or f[0] in ROWS]
+        self.forms = [f for f in forms if f[0] in ROWS]
         self.cc, self.body, self.dos = cc, body, dos
         self.example = [e for e in example
                         if isinstance(e, str) or e[0] in ROWS]
         self.tags, self.diff = list(tags), diff
-        self.sheet, self.measured, self.encoding = sheet, measured, encoding
+        self.sheet, self.measured = sheet, measured
 
 
 PAGES = [
@@ -170,21 +172,6 @@ PAGES = [
           "    lea     (b1),a0         ; A0 = A9"],
          ["- DON'T use A8-A15 in programs yet: they need more testing (G, "
           "2026-12-18)."], ["a8-a15", "address"]),
-    Page("move-bn", "MOVE.L and MOVEA.L with A8-A15",
-         "Moves a long to or from one of A8-A15. The decoder sheet of the "
-         "current core does not list these two forms.",
-         [("MOVEA.L Bn", "`MOVEA.L <ea>,An`", "A8-A15 = `<ea>`"),
-          ("MOVE.L Bn", "`MOVE.L An,<ea>`", "`<ea>` = A8-A15")],
-         None, ["- `<ea>` cannot be an address register.",
-                "- MOVE.L sets the condition codes as every MOVE; MOVEA.L doesn't.",
-                NAMES],
-         ["    move.l  (a0),b1         ; A9 = the long at (a0)",
-          "    move.l  b1,(a0)         ; the long at (a0) = A9"],
-         ["- DON'T use these forms in new code until the core developer confirms "
-          "them: the sheet has LEA for A8-A15 ([lea-bn.md](lea-bn.md))."],
-         ["a8-a15", "movea"], sheet=False,
-         encoding=[("`MOVEA.L <ea>,An`", "`0001 An(3) 001 EA(6)`"),
-                   ("`MOVE.L An,<ea>`", "`0001 REG(3) Mode(3) 001 An(3)`")]),
     Page("bank", "BANK: prefix for D8-D31",
          "A word in front of an old integer instruction that gives it the extra "
          "register bits for D8-D31.",
@@ -210,23 +197,6 @@ PAGES = [
           "- DON'T use the third operand yet (G, 2026-12-26: \"ignore this now\").",
           "- DON'T use D8-D31 as an index register (G, 2026-12-18)."],
          ["registers", "prefix"]),
-    Page("bcc-s-plus", "Bcc.S+, BRA.S+, BSR.S+: short branch with double range",
-         "An odd displacement byte in a short branch doubles its range. The "
-         "decoder sheet of the current core does not mention this form.",
-         [("Bcc.S+", "`Bcc.S+ <label>`", "branch when the condition is true"),
-          ("BRA.S+", "`BRA.S+ <label>`", "branch always"),
-          ("BSR.S+", "`BSR.S+ <label>`", "call")],
-         None,
-         ["| Displacement byte | Real displacement |", "|---|---|",
-          "| `0xxx xxx1` | `0000 0000 1xxx xxx0`: 128 to 254 |",
-          "| `1xxx xxx1` | `1111 1111 0xxx xxx0`: -256 to -132 |", "",
-          "- -130 is not possible: its byte would be $FF, which means Bcc.L.",
-          "- An even byte is the normal short branch, -128 to 126."],
-         [], ["- DON'T write it by hand. Let the assembler choose the size of a "
-              "branch."], ["branch", "bra", "bsr"], sheet=False,
-         encoding=[("`Bcc.S+`", "`0110 cc(4) displacement(7) 1`"),
-                   ("`BRA.S+`", "`0110 0000 displacement(7) 1`"),
-                   ("`BSR.S+`", "`0110 0001 displacement(7) 1`")]),
     Page("dbcc-l", "DBcc.L: loop with a 32-bit counter",
          "DBcc that counts with all 32 bits of Dn. DBF.L is the usual form, also "
          "written DBRA.L.",
@@ -550,31 +520,23 @@ def render(p):
                 "|---|---|---|---|---|", "| " + " | ".join(p.cc.split()) + " |"]
     else:
         out += ["", "The condition codes do not change."] \
-            if p.slug not in ("move-bn", "bank", "move-sr") else []
+            if p.slug not in ("bank", "move-sr") else []
     out += ["", "### Encoding", ""]
-    if p.encoding:
-        out += ["| Instruction | Word 1 |", "|---|---|"]
-        out += [f"| {a} | {b} |" for a, b in p.encoding]
-    else:
-        out += ["| Sheet name | Word 1 | Word 2 |", "|---|---|---|"]
-        out += [f"| {k} | `{ROWS[k][0]}` | "
-                + (f"`{ROWS[k][1]}`" if ROWS[k][1] else "") + " |"
-                for k, *_ in p.forms]
+    out += ["| Sheet name | Word 1 | Word 2 |", "|---|---|---|"]
+    out += [f"| {k} | `{ROWS[k][0]}` | "
+            + (f"`{ROWS[k][1]}`" if ROWS[k][1] else "") + " |"
+            for k, *_ in p.forms]
     out += [""] + p.body + [""]
     if p.example:
         lines = [e if isinstance(e, str) else dcw(*e) for e in p.example]
         out += ["### Example", "", "```asm"] + lines + ["```", ""]
     out += ["### Evidence", "", "| Claim | Source | Method |", "|---|---|---|"]
-    if p.encoding:
-        out += ["| Everything on this page | (official) | PRM. **Not confirmed for "
-                f"{CORE}**: the decoder sheet does not show it |"]
-    else:
-        out += ["| Encoding and availability | (G) | Decoder sheet, "
-                f"{describe([k for k, *_ in p.forms])} |",
-                "| What it does, unless marked otherwise | (official) | PRM |"]
-        if not p.sheet:
-            out += ["| Use in user mode | (official) | PRM. **Not confirmed for "
-                    f"{CORE}** |"]
+    out += ["| Encoding and availability | (G) | Decoder sheet, "
+            f"{describe([k for k, *_ in p.forms])} |",
+            "| What it does, unless marked otherwise | (official) | PRM |"]
+    if not p.sheet:
+        out += ["| Use in user mode | (official) | PRM. **Not confirmed for "
+                f"{CORE}** |"]
     if p.measured:
         out += [f"| Counts above 15 copy 16 bytes | (M, {MEASURED}) | Test on a V4 "
                 "UniCorn |"]

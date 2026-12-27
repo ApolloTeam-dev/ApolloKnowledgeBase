@@ -34,7 +34,7 @@ differently from the core:
 | BANK single operand (`tst e6`, `clr e2`) | Sets AA only | Uses the plain Dn: `tst e6` tests d6 |
 | `add.l #imm,En` | Sets BB only (`$7101`) | Writes plain Dn + imm into En |
 | `add.l b1,d0` | Emits `$71F1`, a BANK word with SS ≠ 0 | Illegal instruction |
-| An out-of-range `.s` branch with `-m68080` | Silently emits the 080-only `.s+` | Runs only on the 68080 |
+| An out-of-range `.s` branch with `-m68080` | Silently emits `.s+`, a short branch with an odd displacement byte | The decoder sheet, which is leading, does not have this form |
 
 ## Wrong
 
@@ -46,6 +46,8 @@ differently from the core:
 
 - Hand-encode BANK single-operand and `#imm,Rn` forms with AA = BB (see
   [bank-prefix-pitfalls.md](../../core/pitfalls/bank-prefix-pitfalls.md)).
+- Write `.w` for a branch beyond -128 to +126 bytes, so that vasm never makes
+  a `.s+`.
 - Decode every hand-encoded `dc.w` back with an 080-aware disassembler and
   check its length.
 

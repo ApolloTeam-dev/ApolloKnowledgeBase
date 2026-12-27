@@ -71,8 +71,8 @@ The decoder sheet has these forms:
 - ADDQ and SUBQ ([integer/addq-bn.md](integer/addq-bn.md));
 - CMP.L with a data register ([integer/cmp-bn.md](integer/cmp-bn.md)).
 
-BANK does not reach them. MOVE.L and MOVEA.L are in the manual but not in the
-sheet ([integer/move-bn.md](integer/move-bn.md)).
+BANK does not reach them. The manual also has MOVE.L and MOVEA.L for A8-A15. The
+sheet does not, and the sheet is leading (WDrijver, 2026-12-27): don't use them.
 
 ## Differences from AmigaOS / AROS / 68060
 

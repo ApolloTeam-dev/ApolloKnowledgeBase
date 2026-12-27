@@ -63,8 +63,8 @@ def render_index():
         "marks as planned has no page: the core does not have it.",
         "- What an instruction does comes from the core developer's answers, from "
         "tests on a V4, and from the Programmer's Reference Manual, in this order.",
-        "- A page that says \"Not confirmed\" describes something that only the "
-        "manual has.",
+        "- A form that only the manual has gets no page: the sheet is leading "
+        "(WDrijver, 2026-12-27).",
         "- In the tables of condition codes, `*` = set by the result, `–` = not "
         "changed, `0` and `1` = always that value.", "",
         "### Overview pages", "", "| Topic | Page |", "|---|---|",
@@ -81,7 +81,7 @@ def render_index():
         "## Do / Don't", "",
         "- DO look up a mnemonic here before you write 68080 code.",
         "- DON'T use an instruction from the manual or from older texts that has no "
-        "page here, such as TOUCH, MOVZ2, CLR32 or MOVE32."]
+        "page here, such as TOUCH, MOVZ2, CLR32, MOVE32, Bcc.S+ or MOVE.L with A8-A15."]
     return tidy(lines)
 
 

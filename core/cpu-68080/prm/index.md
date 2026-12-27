@@ -32,7 +32,7 @@ The instructions that the 68080 adds to the 68000 family, one page per instructi
 
 - Encodings and availability come from the core developer's decoder sheet ([decoder/index.md](../decoder/index.md)). An instruction that the sheet marks as planned has no page: the core does not have it.
 - What an instruction does comes from the core developer's answers, from tests on a V4, and from the Programmer's Reference Manual, in this order.
-- A page that says "Not confirmed" describes something that only the manual has.
+- A form that only the manual has gets no page: the sheet is leading (WDrijver, 2026-12-27).
 - In the tables of condition codes, `*` = set by the result, `–` = not changed, `0` and `1` = always that value.
 
 ### Overview pages
@@ -62,12 +62,7 @@ The instructions that the 68080 adds to the 68000 family, one page per instructi
 | `CMP.L An,Dn` | flags of Dn - An | [cmp-bn.md](integer/cmp-bn.md) |
 | `LEA <ea>,An` | A8-A15 = the address | [lea-bn.md](integer/lea-bn.md) |
 | `LEA (Am),An` | A0-A7 = A8-A15 | [lea-bn.md](integer/lea-bn.md) |
-| `MOVEA.L <ea>,An` | A8-A15 = `<ea>` | [move-bn.md](integer/move-bn.md) |
-| `MOVE.L An,<ea>` | `<ea>` = A8-A15 | [move-bn.md](integer/move-bn.md) |
 | written by the assembler | the next instruction uses the extra register bits | [bank.md](integer/bank.md) |
-| `Bcc.S+ <label>` | branch when the condition is true | [bcc-s-plus.md](integer/bcc-s-plus.md) |
-| `BRA.S+ <label>` | branch always | [bcc-s-plus.md](integer/bcc-s-plus.md) |
-| `BSR.S+ <label>` | call | [bcc-s-plus.md](integer/bcc-s-plus.md) |
 | `DBF.L Dn,<label>` | Dn = Dn - 1; branch unless Dn is -1 | [dbcc-l.md](integer/dbcc-l.md) |
 | `DBcc.L Dn,<label>` | when the condition is false: the same as DBF.L; when it is true: go on | [dbcc-l.md](integer/dbcc-l.md) |
 | `CLR8 <nea>` | 8 bytes = 0 | [clr8.md](integer/clr8.md) |
@@ -184,4 +179,4 @@ The instructions that the 68080 adds to the 68000 family, one page per instructi
 ## Do / Don't
 
 - DO look up a mnemonic here before you write 68080 code.
-- DON'T use an instruction from the manual or from older texts that has no page here, such as TOUCH, MOVZ2, CLR32 or MOVE32.
+- DON'T use an instruction from the manual or from older texts that has no page here, such as TOUCH, MOVZ2, CLR32, MOVE32, Bcc.S+ or MOVE.L with A8-A15.
