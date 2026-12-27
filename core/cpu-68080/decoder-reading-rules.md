@@ -14,7 +14,7 @@ related:
   - core/cpu-68080/decoder/index.md
   - core/cpu-68080/decoder/ammx.md
   - core/cpu-68080/decoder/3dnow.md
-  - core/cpu-68080/prm/ammx/pmula.md
+  - core/cpu-68080/prm/ammx/ammx-format.md
   - core/pitfalls/bank-prefix-pitfalls.md
 sources:
   - "Gunnar (core developer), decoder sheet decoder_cpu.ods, 2026-12-26 (core/cpu-68080/decoder/ammx.md)"
@@ -24,8 +24,6 @@ sources:
   - "Gunnar (core developer), answers on VLOADM/VSTOREM, LSR.Q/LSL.Q, Fload and the 5th register bit, 2026-12-25 (relayed by WDrijver)"
   - "Gunnar (core developer), decoder sheet decoder_cpu-5.ods, 2026-12-25 (relayed by WDrijver)"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
-  - "WDrijver, decisions on PACKPIX/UNPACKPIX order and PADDss/PSUBss, 2026-12-25"
-  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (PMULA, C2P)"
   - "Project lesson 2026-12-68080-redesign-decoder-sheet"
   - "Project lesson 2026-12-fpu-bank-core-12969"
   - "WDrijver, rule on naming the lower-ranked source of a question, 2026-12-26"
@@ -48,7 +46,7 @@ it again with every new sheet release.
 1. **128-bit AMMX = word 2 bit 6 = 1** (G, 2026-12-18). The sheet's bit-6
    column shows `0` on every AMMX row, the 128-bit forms included. Set the
    bit yourself:
-   - PAND 128-bit = `FE02 3448`;
+   - VAND v2,v3,v4 = `FE02 3448`;
    - VSTOREM V0-V31 = `FE58 0F45` (`FE58 0F05` is the 64-bit form).
 2. **The 5th register bit goes by field position, not by field name**
    (G, 2026-12-25):
@@ -69,32 +67,12 @@ it again with every new sheet release.
 
 ### Semantics the sheet does not give
 
-The sheet has encodings and colours only. Semantics come from Gunnar, then
-from the PRM ([prm/index.md](prm/index.md)).
+The sheet has encodings and colours only. What the AMMX instructions do is in
+[prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) and the pages it lists,
+from Gunnar's answers and a hardware test of every instruction. For the other
+units, semantics come from Gunnar, then from the PRM
+([prm/index.md](prm/index.md)).
 
-- **VLOADM / VSTOREM** (G, 2026-12-25):
-  - Count is the number of repeats, so the instruction moves Count+1
-    registers (1-32).
-  - Each register is 128 bits (16 bytes), stored in order from StartReg.
-    (a0)+ moves by 16 × (Count+1).
-  - The B bit is StartReg bit 4, and the D bit is Count bit 4.
-  - V0-V31: VSTOREM `FE58 0F45`, VLOADM `FE58 0F43`.
-  - With bit 6 = 0, VSTOREM writes 8 zero bytes and VLOADM loads nothing.
-    WDrijver takes this as intended until Gunnar confirms it (2026-12-25).
-    Don't use the bit 6 = 0 form.
-- **LSR.Q / LSL.Q**: shift each 64-bit half by 1 bit, with `#1` written in
-  word 2 bits 15-12 (G, 2026-12-25).
-- **MULA ($19)** = PMULA ([prm/ammx/pmula.md](prm/ammx/pmula.md)), per pixel:
-  - d = a + (alpha × b) >> 8, unsigned saturated;
-  - alpha comes from the top byte of (ea);
-  - the alpha byte of d is 0.
-- **Cross-lane 128-bit instructions** (C2P, PACKPIX, UNPACKPIX): the PRM's
-  64-bit examples do not carry over to 128 bits, and the core's order is the
-  definition (WDrijver, 2026-12-25):
-  - PACKPIX 128 (`B.D(EA)`, written to memory) gives D-high, B-high,
-    D-low, B-low;
-  - UNPACKPIX gives the 8-byte groups in the order 1, 3, 2, 4;
-  - C2P follows the PRM rule carried over to 16 bytes, one word per plane.
 - **NEWFPU tab** (called 3DNOW before sheet 5), from the legend in the sheet
   itself:
   - R=1 FF=11: reg,reg,reg;
@@ -122,31 +100,6 @@ from the PRM ([prm/index.md](prm/index.md)).
   - ACC0/ACC1 are read through MOVEC $81C/$81D. A read clears them, so a
     save writes the value back.
 
-### AMMX opcodes that moved in the sheet of 2026-12-26
-
-The sheet of 2026-12-26 gives several AMMX instructions another low byte in
-word 2 than sheet 5 (2026-12-25) did (G). Code encoded from sheet 5 runs a
-different instruction on a core that follows the new sheet. The bytes are
-shown as in the sheet, with bit 6 = 0 (rule 1).
-
-| Instruction | Sheet 5 | 2026-12-26 |
-|---|---|---|
-| STOREMask (was STOREM2, then STOREBitMask) | `$25` | `$04` |
-| BSEL | `$29` | `$0D` |
-| C2P | `$28` | `$0E` |
-| UNPACKPIX | `$1E` | `$20` |
-| UNPACKBUSW | `$1F` | `$21` |
-| MERGEB, MERGEW, MERGEL | `$3A`, `$3B`, `$3C` | `$22`, `$23`, `$24` |
-| VAVG.B (was PAVG.B) | `$0C` | `$28` |
-| VLSR1, VLSL1 (were LSR.Q, LSL.Q) | `$38`, `$39` | `$30`, `$31` |
-
-- New: DATASTM `$00`, DATALDM `$02`, VNOR `$0C`, P2C `$0F`.
-- Gone: LOAD, LOADi, PABS, PCMP, PMIN and PMAX.
-- `$15` and `$17` are now VADDus.w and VSUBus.w, unsigned, which is what
-  cores 12942 and 12952 did.
-- Most other instructions keep their byte and got a V in front of the name
-  (PAND is VAND, for example).
-
 ### Colour legend (G, 2026-12-20)
 
 This replaces the 2026-12-02 and 2026-12-17 legends in
@@ -172,10 +125,6 @@ style XML misses inherited cell styles.
 |---|---|---|---|
 | Bit 6 on every AMMX row | `0` | `1` for the 128-bit form (G, 2026-12-18) | still in sheet 5 (2026-12-25) |
 | Register field names | name only | 5th bit by position (rule 2) (G, 2026-12-25) | not in the sheet |
-| PADDss.W ($15) / PSUBss.W ($17) | signed saturation | cores 12942 and 12952 saturate unsigned (the PRM "us") | fixed in the sheet of 2026-12-26 |
-| VLOADM / VSTOREM | sheet 4: identical bits | low byte 011 (VLOADM) / 101 (VSTOREM) | fixed in sheet 5 |
-| SPLATL | sheet 4: the fixed bits of LOAD | corrected | fixed in sheet 5 |
-| LSR.Q / LSL.Q | before sheet 5: register field | `0001` in word 2 bits 15-12 (G) | fixed in sheet 5 |
 
 ### Core numbers
 
@@ -204,7 +153,7 @@ style XML misses inherited cell styles.
 - DO take the 5th register bit from the field's position (bits 15-12 → word 1
   bit 7, bits 11-8 → word 1 bit 6).
 - DO check a disagreement between a test result and the sheet against these
-  rules (bit 6, 5th bit, PRM examples) before you report a core fault.
+  rules (bit 6, 5th bit) before you report a core fault.
 - DO add each new answer from Gunnar about reading the sheet to this page.
 - DO treat the decoder sheet and the coding guidelines (`coding.txt` with its
   additions) as leading. When a question comes up because a lower-ranked
@@ -214,5 +163,5 @@ style XML misses inherited cell styles.
   from (WDrijver, 2026-12-26). Example: FPCR/FPSR/FPIAR come from AROS's
   task switch and Motorola, not from the sheet.
 - DON'T read the sheet's bit-6 column literally.
-- DON'T carry the PRM's 64-bit examples over to 128-bit cross-lane
-  instructions.
+- DON'T take an AMMX example from the PRM: it describes the removed 64-bit
+  unit.

@@ -26,7 +26,7 @@ SHEET_ODS = "sources/official/cpu-decoder/decoder_cpu.ods"
 TEST = "tools/v4/tests/ammx-128bit"
 OUT = "core/cpu-68080/prm"
 # The core the test last ran on. Change it only after a new run.
-MEASURED = "@@MEASURED@@"
+MEASURED = "Core 12991"
 
 with open(os.path.join(ROOT, "tools/cores.json"), encoding="utf-8") as _f:
     _CORES = json.load(_f)
@@ -39,8 +39,7 @@ SOURCES = [
     "Gunnar (core developer), answers on the 128-bit form, register numbers, "
     "VLOADM/VSTOREM and VLSR1/VLSL1, 2026-12-18 and 2026-12-25 (relayed by WDrijver)",
     f"Hardware test {TEST} on a V4 UniCorn",
-    "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (names and "
-    "descriptions)",
+    "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (AMMX pages)",
 ]
 
 
@@ -94,6 +93,9 @@ B = bytes.fromhex("10203040506070800102030410FF8001")
 D = bytes.fromhex("AAAAAAAAAAAAAAAA5555555555555555")
 
 
+A128 = bytes.fromhex("8000000000000001800000000000000F")
+
+
 def by(f, a=A, b=B):
     return bytes(f(x, y) & 255 for x, y in zip(a, b))
 
@@ -115,11 +117,8 @@ def c2p(a):
 
 
 def shift(a, left):
-    out = b""
-    for h in (a[:8], a[8:]):
-        v = int.from_bytes(h, "big")
-        out += (v << 1 & (1 << 64) - 1 if left else v >> 1).to_bytes(8, "big")
-    return out
+    v = int.from_bytes(a, "big")
+    return (v << 1 & (1 << 128) - 1 if left else v >> 1).to_bytes(16, "big")
 
 
 def merge(n, a=A, b=B):
@@ -153,6 +152,15 @@ def unpackpix(a):
     return out
 
 
+def packuswb(b, d):
+    out = b""
+    for v in (d, b):
+        for i in range(0, 16, 2):
+            x = int.from_bytes(v[i:i + 2], "big", signed=True)
+            out += bytes([max(0, min(255, x))])
+    return out
+
+
 def hx(v):
     s = " ".join(f"{x:02X}" for x in v[:16])
     return s[:23] + "  " + s[24:]
@@ -182,13 +190,38 @@ V3 = "`(ea),b,d`"
 REGS = (2, 3, 4)            # the examples use v2,v3,v4
 
 
-def rrr(key, extra=""):
-    return (key, f"{ROWS[key][0].split()[0].lower() if key in ROWS else key}"
-            f"{extra} v2,v3,v4", *REGS)
+def rrr(key):
+    return (key, f"{key.lower()} v2,v3,v4", *REGS)
 
 
 def sat(hi):
     return lambda x, y: min(hi, x + y)
+
+
+TEX_BODY = [
+    "- X and Y are 16.16 fixed-point numbers in address registers. Only the upper "
+    "16 bits, the integer part, count.",
+    "- Dm is the width of a line in bytes, any size.",
+    "- These are not vector instructions: word 2 bit 6 stays 0, and only one byte "
+    "moves.",
+    "",
+    "Word 1 is `1111 1110 BD10 1` + An, with B and D the 5th bits of Dm and Dn. "
+    "Word 2 is Dm (bits 15-12), Dn (bits 11-8) and the opcode. Word 3 names the "
+    "two address registers:",
+    "",
+    "| Word 3 bits | Content |", "|---|---|",
+    "| 15 | `1` |", "| 14-12 | Ay |", "| 11-3 | `000000001` |", "| 2-0 | Ax |",
+    "",
+    "```asm",
+    "    dc.w    $FE2A,$013E,$C00B   ; tex (a2,a3,a4*d0),d1",
+    "    dc.w    $FE2A,$013F,$C00B   ; rex d1,(a2,a3,a4*d0)",
+    "```", "",
+    "With d0 = 16, a3 = $00038000 (X 3.5) and a4 = $00024000 (Y 2.25), both use "
+    "the byte at a2 + 3 + 2 x 16 = a2 + 35.",
+    "",
+    "The manual has EA mode 110 in word 1 where the sheet has 101. The core "
+    "accepts both; use the sheet's.",
+]
 
 
 PAGES = [
@@ -280,15 +313,20 @@ PAGES = [
           "- DON'T read an alpha value from the result: it is 0."],
          ["pmula", "alpha", "blending"]),
     Page("vshift", "VLSR1, VLSL1: vector shift by 1 bit",
-         "Shifts each 64-bit half of the operand by 1 bit, right or left.",
-         [("VLSR1", "`(ea),d`", "each 64-bit half: d = (ea) >> 1, 0 into bit 63"),
-          ("VLSL1", "`(ea),d`", "each 64-bit half: d = (ea) << 1, 0 into bit 0")],
+         "Shifts the 128-bit operand by 1 bit, right or left.",
+         [("VLSR1", "`(ea),d`", "d = (ea) >> 1, 0 into bit 127"),
+          ("VLSL1", "`(ea),d`", "d = (ea) << 1, 0 into bit 0")],
          [("VLSR1", "vlsr1 v2,v4", 2, 0, 4), ("VLSL1", "vlsl1 v2,v4", 2, 0, 4)],
-         ["Word 2 bits 15-12 are always `0001`. The count is fixed (G, 2026-12-25), "
-          "and no bit moves from one half to the other.", ""]
-         + example([("(ea)", A), ("VLSR1", shift(A, 0)), ("VLSL1", shift(A, 1))]),
+         ["- The count is fixed: word 2 bits 15-12 are always `0001` (G, "
+          "2026-12-25).",
+          "- The operand is one 128-bit value: the bit that leaves one 64-bit half "
+          "enters the other half.", ""]
+         + example([("(ea)", A128), ("VLSR1", shift(A128, 0)),
+                    ("VLSL1", shift(A128, 1))]),
          ["- DON'T look for a shift by a register or by more than 1 bit: this core "
-          "has none. Shift words with a multiply ([vmul.md](vmul.md))."],
+          "has none. Shift words with a multiply ([vmul.md](vmul.md)).",
+          "- DON'T use it to shift separate bytes, words or longs without clearing "
+          "the bits that cross over: AND the result with a mask."],
          ["shift", "lsr", "lsl", "lslq", "lsrq"]),
     Page("bsel", "BSEL: bit select",
          "Takes each bit from the first operand where the mask in b is 1, and keeps "
@@ -346,7 +384,7 @@ PAGES = [
           "half of b.",
           "- UNPACKPIX: d gets the pixel groups 1 and 3 of (ea), d+1 the groups 2 "
           "and 4. The alpha byte is 0, and the top bits of a colour fill its low "
-          "bits, so $1F becomes $FF.", ""]
+          "bits, so $1F becomes $FF. Set its b field to 0.", ""]
          + (lambda b, d: example([("b", b), ("d", d), ("PACKPIX", packpix(b, d))]))(
              bytes.fromhex("00FF00000000FF000000 00FF00FFFFFF".replace(" ", "")),
              bytes.fromhex("00FFFF0000FF00FF0000FFFF00808080"))
@@ -358,7 +396,106 @@ PAGES = [
           "- DON'T use UNPACKPIX or PACKPIX for a 15-bit format: they are RGB565 "
           "only."],
          ["pack3216", "unpack1632", "rgb565", "argb", "pixel-format"]),
-    # PENDING: pages that wait for the hardware test
+    Page("packuswb", "PACKUSWB, UNPACKBUSW: words to bytes and back",
+         "PACKUSWB stores 16 signed words as unsigned bytes, limited to 0-255; "
+         "UNPACKBUSW widens 16 unsigned bytes to words.",
+         [("PACKUSWB", "`b,d,(ea)`", "16 bytes at (ea): the 8 words of d, then the 8 "
+           "words of b, each limited to 0-255"),
+          ("UNPACKBUSW", "`(ea),d:d+1`", "16 words in d:d+1: the 16 bytes of (ea), "
+           "zero-extended")],
+         [("PACKUSWB", "packuswb v3,v4,(a2)", 0x12, 3, 4),
+          ("UNPACKBUSW", "unpackbusw v2,v4:v5", 2, 0, 4)],
+         ["**The words of d come first**, although b is written first. Both "
+          "instructions keep the natural order, so UNPACKBUSW to v4:v5 and PACKUSWB "
+          "with b = v5 and d = v4 give the original bytes back.", ""]
+         + (lambda b, d: example([("b", b), ("d", d), ("PACKUSWB", packuswb(b, d))]))(
+             bytes.fromhex("0009000A000B000C000D000E7FFF8000"),
+             bytes.fromhex("0001000200030004000500060100FFFF"))
+         + example([("(ea)", A), ("UNPACKBUSW d", merge(1, A, bytes(16))),
+                    ("UNPACKBUSW d+1", merge(1, A, bytes(16))[16:])]),
+         ["- DO put the first 8 words in d and the next 8 in b.",
+          "- DO use this pair for calculations that need more than 8 bits per byte: "
+          "widen, calculate with words, pack."],
+         ["saturation", "widen"]),
+    Page("splat", "SPLATB, SPLATW, SPLATL: fill a vector with one value",
+         "Repeats a byte, word or long from a data register or memory over a V "
+         "register.",
+         [("SPLATB", "`(ea),d`", "16 bytes: d = the byte of (ea), repeated"),
+          ("SPLATW", "`(ea),d`", "8 words: d = the word of (ea), repeated"),
+          ("SPLATL", "`(ea),d`", "4 longs: d = the long of (ea), repeated")],
+         [("SPLATB", "splatb d1,v4", 1, 0, 4), ("SPLATW", "splatw d1,v4", 1, 0, 4),
+          ("SPLATL", "splatl (a2),v4", 0x12, 0, 4)],
+         ["- EA modes 000 and 001 are data registers here, not V registers: "
+          "mode 000 is D0-D7, mode 001 is D8-D15.",
+          "- A data register gives its lowest byte or word. A memory operand is one "
+          "byte, word or long."],
+         ["- DO load constants, colours and masks this way instead of from a "
+          "16-byte table in memory."],
+         ["fill", "constant"]),
+    Page("storemask", "STOREMask: store bytes under a bit mask",
+         "Stores the bytes of a V register whose bit in a data register is 1.",
+         [("STOREMASK", "`b,mask,(ea)`", "byte n of (ea) = byte n of b where bit 15-n "
+           "of the mask is 1; the other bytes stay as they are")],
+         [("STOREMASK", "storemask v3,d1,(a2)", 0x12, 3, 1)],
+         ["The mask is in bits 15-0 of a data register: bit 15 belongs to the first "
+          "byte, bit 0 to the last one. **1 = write.** The mask register is in word 2 "
+          "bits 11-8.", "",
+          "```text", "mask       A53C = 1010 0101 0011 1100",
+          "written    bytes 0, 2, 5, 7, 10, 11, 12, 13", "```", ""],
+         ["- DO use it for the left and right edge of a row, and for text and "
+          "sprites with a 1-bit mask.",
+          "- DON'T take over code for the old STOREILM or STOREM: those used one mask "
+          "byte per data byte."],
+         ["mask", "storem2", "storeilm", "transparency"]),
+    Page("vloadm", "VLOADM, VSTOREM: load and store V registers",
+         "Moves 1 to 32 consecutive V registers from or to memory, 16 bytes each.",
+         [("VLOADM", "`(ea),d-dn`", "Count + 1 registers from StartReg on = memory"),
+          ("VSTOREM", "`b-bn,(ea)`", "memory = Count + 1 registers from StartReg on")],
+         [("VLOADM", "vloadm (a0)+,v2-v5", 0x18, 2, 3),
+          ("VSTOREM", "vstorem v2-v5,(a1)", 0x11, 2, 3),
+          ("VLOADM", "vloadm (a0),v18-v21", 0x10, 18, 3),
+          ("VSTOREM", "vstorem v0-v31,(a0)+", 0x18, 0, 31)],
+         ["- StartReg is in word 2 bits 15-12, with its 5th bit in B. Count is in "
+          "bits 11-8, with its 5th bit in D (G, 2026-12-25).",
+          "- **Count is the number of registers minus 1**: 0 moves one register, 31 "
+          "all of them.",
+          "- The first register is at the lowest address. (An)+ moves the pointer by "
+          "16 x (Count + 1).",
+          "- With Count 0 this is the plain load or store of one register. The old "
+          "LOAD and STORE do not exist any more."],
+         ["- DO save and restore V registers with one VSTOREM and one VLOADM (G, "
+          "2026-12-26).",
+          "- DON'T put the number of registers in Count: subtract 1."],
+         ["load", "store", "save", "restore"]),
+    Page("datastm", "DATASTM, DATALDM: store and load data registers",
+         "Moves 1 to 32 consecutive data registers to or from memory, 4 bytes each.",
+         [("DATASTM", "`Dn-Dm,(ea)`", "memory = Count + 1 longs from StartReg on"),
+          ("DATALDM", "`(ea),Dn-Dm`", "Count + 1 data registers from StartReg on = "
+           "longs from memory")],
+         [("DATASTM", "datastm d0-d3,(a2)+", 0x1A, 0, 3),
+          ("DATALDM", "dataldm (a2)+,d8-d25", 0x1A, 8, 17)],
+         ["- StartReg is in word 2 bits 15-12, with its 5th bit in B. Count is in "
+          "bits 11-8, with its 5th bit in D.",
+          "- **Count is the number of registers minus 1.** (An)+ moves the pointer by "
+          "4 x (Count + 1).",
+          "- Bit 6 of word 2 makes no difference here."],
+         ["- DO save D0-D31 with one DATASTM and restore them with one DATALDM (G, "
+          "2026-12-26). They need no BANK."],
+         ["movem", "save", "restore", "data-registers"]),
+    Page("tex", "TEX, REX: read and write a byte of a texture",
+         "TEX reads the byte at (X,Y) of an 8-bit texture; REX writes one.",
+         [("TEX", "`(An,Ax,Ay*Dm),Dn`", "Dn = byte at An + X + Y x Dm"),
+          ("REX", "`Dn,(An,Ax,Ay*Dm)`", "byte at An + X + Y x Dm = Dn")],
+         [], TEX_BODY,
+         ["- DO use TEX for 8-bit texture mapping with the CPU: rotozoomers and "
+          "games such as Doom (G, [coding-guidelines.md]"
+          "(../../coding-guidelines.md)).",
+          "- DO keep X and Y inside the map yourself: there is no check and no "
+          "wrap-around.",
+          "- DO use maggie.library for 3D, truecolor, filtering or a Z-buffer (G).",
+          "- DON'T use the older TEX8, TEX16 and TEX24 forms: the decoder sheet "
+          "does not have them."],
+         ["texture"]),
 ]
 
 
@@ -429,6 +566,11 @@ def frontmatter(title, tags, related):
     return out
 
 
+def shown(key):
+    """The sheet's name, with the size in upper case (VSUB.w is VSUB.W)."""
+    return re.sub(r"\.[bwl]$", lambda m: m.group(0).upper(), ROWS[key][0].split()[0])
+
+
 def show_word(w):
     """The sheet's word as fields; the low byte as the core wants it."""
     return w.replace("Reg-B(4)", "b(4)").replace("Reg-Dest(4)", "d(4)")
@@ -440,13 +582,13 @@ def render(p):
         [f"{OUT}/ammx/ammx-format.md", "core/cpu-68080/decoder-reading-rules.md"])
     out = fm + ["## Summary", "", p.summary, "", "## Details", "",
                 "| Instruction | Operands | Result |", "|---|---|---|"]
-    out += [f"| {ROWS[k][0].split()[0]} | {o} | {op} |" for k, o, op in p.table]
+    out += [f"| {shown(k)} | {o} | {op} |" for k, o, op in p.table]
     out += ["", "No condition codes change.", "", "### Encoding", "",
             "| Instruction | Word 1 | Word 2 bits 15-8 | Word 2 bits 7-0 |",
             "|---|---|---|---|"]
     for k, *_ in p.table:
         hi = " ".join(show_word(ROWS[k][2]).split()[:-2])
-        out.append(f"| {ROWS[k][0].split()[0]} | `{ROWS[k][1]}` | `{hi}` | "
+        out.append(f"| {shown(k)} | `{ROWS[k][1]}` | `{hi}` | "
                    f"`${opcode(k):02X}` |")
     out += ["", "A, B and D are the 5th register bits: see "
             "[ammx-format.md](ammx-format.md).", "", "### Example", ""]
@@ -476,7 +618,7 @@ def listing(prefix=""):
     out = ["| Instruction | Result | Page |", "|---|---|---|"]
     for p in PAGES:
         for k, _, op in p.table:
-            out.append(f"| {ROWS[k][0].split()[0]} | {op} | "
+            out.append(f"| {shown(k)} | {op} | "
                        f"[{p.slug}.md]({prefix}{p.slug}.md) |")
     return out
 
@@ -494,7 +636,7 @@ def files():
                         "core/cpu-68080/decoder-reading-rules.md"])
     text += ["## Summary", "", "The 128-bit AMMX unit of the current core: 32 vector "
              "registers V0-V31, 3-operand instructions, and the list of all of them.",
-             "", "## Details", "", FORMAT_MD] + listing()
+             "", "## Details", "", FORMAT_MD, ""] + listing()
     text += ["", "## Differences from AmigaOS / AROS / 68060", "",
              "- The 68000-68060 have no AMMX.",
              "- Older documents and code show a 64-bit AMMX on data registers, with "

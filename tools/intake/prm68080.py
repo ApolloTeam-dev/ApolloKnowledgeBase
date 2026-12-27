@@ -22,6 +22,8 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 
+import ammxpages
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = "sources/official/AC68080PRM.odt"
 OUTDIR = "core/cpu-68080/prm"
@@ -790,7 +792,7 @@ def bank_modes(blocks, i):
     return out + [""], i
 
 
-def render_body(blocks, special=None):
+def render_body(blocks):
     """Render the part of a page after the fields and condition codes.
     Returns (sections, has_encoding)."""
     r = Body()
@@ -829,10 +831,6 @@ def render_body(blocks, special=None):
                 r.out.extend(render_grid(b))
             i += 1
             continue
-        for f in b.frames:
-            if special and f.name in special:
-                r.flush()
-                r.out.extend(special[f.name](f, blocks, i))
         t = b.text
         s = t.strip()
         if not s or re.fullmatch(r"(\[F\d+\])+", s):
@@ -955,43 +953,6 @@ META = {
     "PERM": ("perm", "new", None),
     "SUBQ": ("subq-bn", "SUBQ", "SUBQ with a B address register as destination"),
     "TOUCH": ("touch", "new", None),
-    # ammx
-    "AMMX": ("ammx-format", "new", None),
-    "BFLY": ("bfly", "new", None),
-    "BSEL": ("bsel", "new", None),
-    "C2P": ("c2p", "new", None),
-    "LOAD": ("load", "new", None),
-    "LOADI": ("loadi", "new", None),
-    "LSdQ": ("lsdq", "new", None),
-    "MINTERM": ("minterm", "new", None),
-    "PACK3216": ("pack3216", "new", None),
-    "PACKUSWB": ("packuswb", "new", None),
-    "PADD": ("padd", "new", None),
-    "PAND": ("pand", "new", None),
-    "PANDN": ("pandn", "new", None),
-    "PAVGB": ("pavgb", "new", None),
-    "PCMPccB": ("pcmpccb", "new", None),
-    "PCMPccW": ("pcmpccw", "new", None),
-    "PEOR": ("peor", "new", None),
-    "PMAXxB": ("pmaxb", "new", None),
-    "PMAXxW": ("pmaxw", "new", None),
-    "PMINxB": ("pminb", "new", None),
-    "PMINxW": ("pminw", "new", None),
-    "PMUL": ("pmul", "new", None),
-    "PMULA": ("pmula", "new", None),
-    "POR": ("por", "new", None),
-    "PSUB": ("psub", "new", None),
-    "REX": ("rex", "new", None),
-    "STORE": ("store", "new", None),
-    "STOREC": ("storec", "new", None),
-    "STOREI": ("storei", "new", None),
-    "STOREILM": ("storeilm", "new", None),
-    "STOREM": ("storem", "new", None),
-    "STOREM3": ("storem3", "new", None),
-    "TEX": ("tex", "new", None),
-    "TRANS": ("trans", "new", None),
-    "UNPACK1632": ("unpack1632", "new", None),
-    "VPERM": ("vperm", "new", None),
     # fpu
     "FDBcc": ("fdbcc-l", "FDBcc", "FDBcc.L with a 32-bit loop counter"),
     "FMOVE": ("fmove-dn", "FMOVE", "double and extended format to and from data registers, and FSTOREI/FLOADI for E registers"),
@@ -1046,28 +1007,6 @@ RULES = {
               "DON'T use MOVZ2 on V2 cores: it is not in V2."],
     "TOUCH": ["DO issue TOUCH 12 to 15 cycles before the data is needed.",
               "DO use only mode 6 (address register indirect with index, brief extension, no multiplier)."],
-    "BFLY": ["DO use a consecutive destination pair starting at an even register (for example E0:E1).",
-             "DON'T expect saturation: BFLY does not limit results."],
-    "MINTERM": ["DO use four consecutive source registers starting at a multiple of 4 (D0-D3, D4-D7, E0-E3, ...).",
-                "DON'T use memory operands."],
-    "TRANS": ["DO use four consecutive source registers starting at a multiple of 4, and a destination pair starting at an even register.",
-              "DON'T use memory operands: data registers only."],
-    "UNPACK1632": ["DO use a destination pair starting at an even register (D0:D1, D2:D3, ...)."],
-    "VPERM": ["DO use data registers for a, b and d."],
-    "PACK3216": ["DON'T use an immediate <vea>."],
-    "PACKUSWB": ["DON'T use an immediate <vea>."],
-    "STORE": ["DON'T use an immediate <vea>."],
-    "STOREC": ["DON'T use an immediate <vea>."],
-    "STOREI": ["DON'T use an immediate <vea>."],
-    "STOREILM": ["DON'T use an immediate <vea>."],
-    "STOREM": ["DON'T use an immediate <vea>."],
-    "STOREM3": ["DON'T use an immediate <vea>."],
-    "PEOR": ["DON'T write PNOT: it is not an instruction (document owner, 2026-11-03). For its function use PEOR with #-1, as the note shows: `peor.w #-1,d1,d2`."],
-    "PCMPccB": ["DON'T use PCMPHS/PCMPLO: unsigned higher-or-same is not implemented. Combine PCMPEQ and PCMPHI with POR (see PCMPccW)."],
-    "PCMPccW": ["DON'T use PCMPHSW: it is not implemented. Combine PCMPEQW and PCMPHIW with POR."],
-    "REX": ["DON'T use B registers.", "DO check the core: REX is available from core 12540."],
-    "TEX": ["DON'T use B registers with TEX (An,Ax,Ay*Dm),Dn; it needs core 12540 or later.",
-            "DON'T rely on the TEX8.512/TEX16.256/TEX24.64 form beyond tex8.256 and tex16.256: the manual says it seems broken in current cores."],
     "MOVE sr": ["DO use `ori #$800,sr` / `andi #$f7ff,sr` to set or clear the Apollo bit in user mode; other SR bits stay privileged."],
     "MOVEC": ["DON'T write control registers in user mode: MOVEC Rn,Rc is supervisor only. Reading is allowed."],
     "FMOVERZ": ["DON'T use FMOVERZ/FMOVEURZ on V2 cores."],
@@ -1179,21 +1118,6 @@ def render_movec(pages):
     return lines
 
 
-def storem3_frame(f, blocks, i):
-    """STOREM3: the frame holds the four result rows; the four paragraphs
-    after it name the instruction for each row."""
-    t = [b for b in f.blocks if isinstance(b, Table)][0]
-    labels = [b.text for b in blocks[i + 1:i + 5]]
-    out = ["```text"]
-    for lab, row in zip(labels, t.rows):
-        parts = [p for p in re.split(r"\t+", lab) if p.strip()]
-        out.append(f"{clean(parts[0]):<22} mode {parts[1].strip()}  (a0): {hex_row(row)}")
-    out += ["```", ""]
-    for b in blocks[i + 1:i + 5]:
-        b.text = ""
-    return out
-
-
 # ------------------------------------------------------------ rendering
 
 def frontmatter(title, tags, related, extra_sources=()):
@@ -1215,42 +1139,6 @@ def frontmatter(title, tags, related, extra_sources=()):
     return lines
 
 
-def pmula_tables(blocks):
-    """PMULA: the byte-layout tables (vea, b, Result d) become two tables:
-    the layout and the example. Returns (lines, remaining blocks)."""
-    rows, keep = {"layout": [], "example": []}, []
-    part, result, label = "layout", False, None
-    for b in blocks:
-        if isinstance(b, Para):
-            s = b.text.strip()
-            if s in ("vea", "b", "d"):
-                label = s
-                continue
-            if s.startswith("Result"):
-                result = True
-                continue
-            if s.startswith("Example"):
-                part, result = "example", False
-                continue
-            keep.append(b)
-            continue
-        if is_encoding(b):
-            keep.append(b)
-            continue
-        cells = [c.text for c in b.rows[0] if not c.covered]
-        op = f"{label} (result)" if result else label
-        rows[part].append([op] + cells)
-    out = []
-    for part, title in (("layout", "Operand layout"), ("example", "Example")):
-        out += [f"**{title}** (one 32-bit pixel; the original names the "
-                "bytes alfa, red, green, blue)", "",
-                "| Operand | Alfa | Red | Green | Blue | Role |",
-                "|---|---|---|---|---|---|"]
-        out += ["| " + " | ".join(md(c) for c in r) + " |" for r in rows[part]]
-        out.append("")
-    return out, keep
-
-
 def rule_md(rule):
     """Show <ea>-style operands in rules as code."""
     return re.sub(r"(?<!`)(<[a-z]+>)(?!`)", r"`\1`", rule)
@@ -1263,8 +1151,6 @@ def render_entry(unit, mnemonic, pages):
     title = f"{mnemonic}: {name}" if name else mnemonic
     tags = ["68080", unit, mnemonic.lower().replace(" ", "-")]
     related = [f"{OUTDIR}/index.md"]
-    if unit == "ammx" and mnemonic != "AMMX":
-        related.append(f"{OUTDIR}/ammx/ammx-format.md")
     if unit == "fpu" and mnemonic in ("FADD", "FDIV", "FMUL", "FSUB", "FSQRT"):
         related.append(f"{OUTDIR}/fpu/fpu-format.md")
     lines = frontmatter(title, tags, related)
@@ -1303,13 +1189,7 @@ def render_entry(unit, mnemonic, pages):
                 lines += [h + ("FP condition codes" if unit == "fpu"
                                else "Condition codes"), ""]
                 lines += render_cc(page["cc"])
-            body_blocks, extra = page["body"], []
-            if mnemonic == "PMULA":
-                extra, body_blocks = pmula_tables(body_blocks)
-            special = {"Frame18": storem3_frame} if mnemonic == "STOREM3" else None
-            body, enc_head = render_body(body_blocks, special)
-            if extra:
-                body["encoding"] += [""] + extra
+            body, enc_head = render_body(page["body"])
             for key, head in (("encoding", enc_head), ("example", "Example"),
                               ("notes", "Notes")):
                 if body[key]:
@@ -1331,24 +1211,6 @@ def tidy(lines):
     while out and out[-1] == "":
         out.pop()
     return "\n".join(out) + "\n"
-
-
-# Instructions of the original that the current core no longer has: the
-# decoder sheet (core/cpu-68080/decoder/ammx.md) has no opcode for them, or
-# another instruction at theirs. They get no page, and the lists leave them
-# out. The knowledge base only describes the current core, so when a new
-# sheet drops an instruction, add it here. Lower-case names, as in the
-# original's lists.
-REMOVED = {
-    "bfly", "load", "loadi", "minterm", "pcmpccb", "pcmpccw", "pmaxb",
-    "pmaxw", "pminb", "pminw", "store", "storec", "storei", "storem",
-    "storem3", "trans", "vperm",
-}
-
-
-def removed(name):
-    """Whether the original's mnemonic (PCMPccB, PMAXxB) is in REMOVED."""
-    return re.sub(r"^(PMAX|PMIN)x", r"\1", name).lower() in REMOVED
 
 
 # ------------------------------------------------- front and back sections
@@ -1511,44 +1373,6 @@ def render_front(front, parser):
         related=[f"{OUTDIR}/fpu/fpu-format.md", f"{OUTDIR}/instruction-timing.md",
                  "core/pitfalls/bank-prefix-pitfalls.md"])])
 
-    # The unit's example (page 64) compares with PCMPcc, which is REMOVED.
-    ammx_body = re.sub(r"- See page 64 .*?\n```asm\n.*?\n```\n+- or storeilm[^\n]*\n",
-                       "", "\n".join(prose(sec["ammx-unit"])), flags=re.S)
-    ammx_body = re.sub(r" Pcmp sets .*", "", ammx_body).split("\n")
-    # Vector types: each list frame belongs to the heading before it.
-    vt = sec["vector-types"]
-    headings, lists = [], []
-    for b in vt:
-        if not isinstance(b, Para):
-            continue
-        h = re.sub(r"\[F\d+\]", "", b.text).strip()
-        if h.startswith("Vector"):
-            headings.append(h)
-        for f in b.frames:
-            lists.append([clean(x.text) for x in f.blocks
-                          if isinstance(x, Para) and clean(x.text)])
-    note = [clean(b.text) for b in vt if isinstance(b, Para) and b.text.startswith("Note")]
-    ammx_body += ["", "### Vector handling by type", "",
-                  "Which element type each instruction uses, source or "
-                  "destination match. The original shows each list next to "
-                  "its heading.", "",
-                  "| Vector type | Instructions |", "|---|---|"]
-    for h, lst in zip(headings, lists):
-        ammx_body.append(f"| {md(h)} | "
-                         f"{', '.join(i for i in lst if not removed(i))} |")
-    ammx_body += [""] + [f"- {md(n)}" for n in note]
-    files.update([build_section(
-        "ammx-unit", "68080 AMMX unit", ["ammx", "simd", "vector"],
-        "AMMX is the 68080's 64-bit SIMD unit: a line-F coprocessor with id 7, "
-        "3-operand, using D0–D7, E0–E23, A0–A7 and B0–B7, without changing "
-        "the condition codes.",
-        ammx_body,
-        ["- The 68000–68060 have no SIMD unit. AMMX instructions do not "
-         "change the condition codes."],
-        ["- DON'T branch on condition codes after AMMX instructions: they "
-         "do not set them."],
-        related=[f"{OUTDIR}/ammx/ammx-format.md"])])
-
     files.update([build_section(
         "b-registers", "68080 B address registers", ["registers", "b-registers"],
         "B0–B7 are extra address registers, restricted to long data and AMMX "
@@ -1583,7 +1407,7 @@ def render_front(front, parser):
          "them."],
         ["- DON'T branch on condition codes after an AMMX instruction: they "
          "do not set them."],
-        related=[f"{OUTDIR}/ammx-unit.md"])])
+        related=[f"{OUTDIR}/ammx/ammx-format.md"])])
 
     files.update([build_section(
         "address-modes", "68080 address modes: ea, nea and vea",
@@ -1880,12 +1704,11 @@ def render_index(entries, cover, lists):
         "| Registers (D, A, B, E, FP) | [programming-model.md](programming-model.md) |",
         "| Integer unit, BANK, 3 operands | [integer-unit.md](integer-unit.md) |",
         "| Floating point unit | [fpu-unit.md](fpu-unit.md) |",
-        "| AMMX unit and vector types | [ammx-unit.md](ammx-unit.md) |",
         "| B registers | [b-registers.md](b-registers.md) |",
         "| Apollo bit (SR bit 11) | [apollo-bit.md](apollo-bit.md) |",
         "| Condition codes | [condition-codes.md](condition-codes.md) |",
         "| Address modes `<ea>`, `<nea>`, `<vea>` | [address-modes.md](address-modes.md) |",
-        "| AMMX instruction format, <vea> modes | [ammx/ammx-format.md](ammx/ammx-format.md) |",
+        "| AMMX: registers, format, all instructions | [ammx/ammx-format.md](ammx/ammx-format.md) |",
         "| Apollo FPU 3-operand format | [fpu/fpu-format.md](fpu/fpu-format.md) |",
         "| Superscalar pipes | [superscalar.md](superscalar.md) |",
         "| Instruction fusing | [instruction-fusing.md](instruction-fusing.md) |",
@@ -1896,12 +1719,13 @@ def render_index(entries, cover, lists):
         "| Trace | [trace.md](trace.md) |",
         "| Specifications, documentation and tools links | [specs.md](specs.md) |", "",
     ]
-    by_unit = {"integer": [], "ammx": [], "fpu": []}
+    by_unit = {"integer": [], "fpu": []}
     for (unit, m, _), pages in entries:
         by_unit[unit].append((m, pages))
-    titles = {"integer": "Integer instructions", "ammx": "AMMX instructions",
+    titles = {"integer": "Integer instructions",
               "fpu": "Floating point instructions"}
-    for unit in ("integer", "ammx", "fpu"):
+    lines += ["### AMMX instructions", ""] + ammxpages.listing("ammx/") + [""]
+    for unit in ("integer", "fpu"):
         lines += [f"### {titles[unit]}", "",
                   "| Mnemonic | Name | Short | File |", "|---|---|---|---|"]
         for m, pages in by_unit[unit]:
@@ -1915,16 +1739,14 @@ def render_index(entries, cover, lists):
                          f"[{unit}/{slug}.md]({unit}/{slug}.md) |")
         lines.append("")
     lines += ["### Instruction lists of the original", "",
-              "The original lists the instructions per unit; those that the "
-              "current core no longer has are left out. Flag `p`: "
+              "The original lists the instructions per unit. Its AMMX list is "
+              "left out: it names the removed 64-bit unit. Flag `p`: "
               "reading is not privileged on the 68080.", ""]
     for unit, items in lists.items():
-        shown = []
-        for words in items:
-            if removed(words[0][0]):
-                continue
-            shown.append(" ".join(f"{w} (grayed out)" if g else w
-                                  for w, g in words))
+        if unit.startswith("AMMX"):      # the 64-bit names; see above
+            continue
+        shown = [" ".join(f"{w} (grayed out)" if g else w for w, g in words)
+                 for words in items]
         lines.append(f"- {unit.title()}: {md(', '.join(shown))}")
     lines += ["", "## Differences from AmigaOS / AROS / 68060", "",
               "- This manual documents only 68080 additions and differences. "
@@ -1952,11 +1774,13 @@ def build():
         else:
             seen[key] = ((unit, key, para), [page])
             entries.append(seen[key])
-    entries = [e for e in entries if not removed(e[0][1])]
+    # The AMMX pages describe the 128-bit unit and come from ammxpages.py.
+    entries = [e for e in entries if e[0][0] != "ammx"]
     files = {}
     for (unit, m, _), pages in entries:
         path, text = render_entry(unit, m, pages)
         files[path] = text
+    files.update(ammxpages.files())
     files.update(render_front(front, parser))
     files.update(render_back(back, parser))
     path, text = render_index(entries, dict(front)["cover"],

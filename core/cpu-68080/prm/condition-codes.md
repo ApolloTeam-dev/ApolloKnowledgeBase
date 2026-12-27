@@ -12,7 +12,7 @@ applies_to:
 tags: [68080, condition-codes, ccr]
 related:
   - core/cpu-68080/prm/index.md
-  - core/cpu-68080/prm/ammx-unit.md
+  - core/cpu-68080/prm/ammx/ammx-format.md
 sources:
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 generated_from: sources/official/AC68080PRM.odt

@@ -30,7 +30,7 @@ converted in [prm/](prm/index.md).
 | Any 68080 instruction, by mnemonic | [prm/index.md](prm/index.md) |
 | Registers (D, A, B, E, FP) | [prm/programming-model.md](prm/programming-model.md) |
 | Integer unit, BANK prefix, 3 operands | [prm/integer-unit.md](prm/integer-unit.md) |
-| AMMX SIMD unit and its instruction format | [prm/ammx-unit.md](prm/ammx-unit.md), [prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) |
+| AMMX: V registers, format, every instruction | [prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) |
 | Floating point unit | [prm/fpu-unit.md](prm/fpu-unit.md) |
 | Apollo bit (SR bit 11) | [prm/apollo-bit.md](prm/apollo-bit.md) |
 | Condition codes; address modes `<ea>`, `<nea>`, `<vea>` | [prm/condition-codes.md](prm/condition-codes.md), [prm/address-modes.md](prm/address-modes.md) |
