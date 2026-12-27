@@ -65,7 +65,7 @@ All V4 boards run the same core: the board ID tells the board, not different SAG
 - The CPU clock is the multiplier times 7.09379 MHz (SRC): x14 is 99.3 MHz.
 - CHIP ID and the SPI registers have no description in the original. SPI WRITE (`$DFF3F8`) is marked R there, which is unlikely for a write register.
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 `$DFF3FC` and `$DFF3EA`: ApolloOS R10 shows clock and core number from them (SRC). The other registers come from the original only.
 

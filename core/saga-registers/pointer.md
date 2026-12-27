@@ -76,7 +76,7 @@ SAGA has a hardware mouse pointer: a sprite of 32 x 32 pixels with its own 256 c
 
 Always write the start address first: after an incomplete load the next image would be shifted.
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 ApolloOS R10 shows its mouse pointer with these registers (SRC). The coding guidelines name the size, the 256 colours and the 50 % transparency (G).
 

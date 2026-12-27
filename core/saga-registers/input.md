@@ -91,7 +91,7 @@ The "vanilla" DB9 ports, with the layout of JOY0DAT/JOY1DAT. The original's inde
 - Bit 10 = Firebutton 2
 - Bit  8 = Firebutton 3
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 The joypad and wheel registers: lowlevel.library and ApolloControllerTest of ApolloOS R10 use them (SRC).
 

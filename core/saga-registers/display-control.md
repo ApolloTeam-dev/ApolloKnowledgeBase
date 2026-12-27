@@ -82,7 +82,7 @@ SAGA Control 2: the zoom shift. Read and write; X and Y are in pixels, positive 
 
 The original has this register at `$DFF390`. That address now loads the image of the mouse pointer ([pointer.md](pointer.md)), so don't use it to adjust the screen mode.
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 The use of both registers: WDrijver, 2026-11-04. The ROM's boot screens of ApolloOS R10 use them (SRC).
 

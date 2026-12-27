@@ -22,6 +22,28 @@ with open(os.path.join(ROOT, "tools", "schema.json"), encoding="utf-8") as _f:
 with open(os.path.join(ROOT, "tools", "cores.json"), encoding="utf-8") as _f:
     CORES = json.load(_f)
 
+# AGENTS.md and README.md name the covered cores between these two lines.
+STATEMENT_RE = re.compile(r"(<!-- cores: written by tools/newcore\.py -->\n).*?"
+                          r"(<!-- /cores -->\n)", re.DOTALL)
+
+
+def core_statement(cores):
+    """The text that tells agents and readers which cores are covered."""
+    official, test = cores["official"], cores["test"]
+    out = []
+    if test:
+        out.append(f"The latest test release is **{test['core']} ({test['level']})**.")
+        if test.get("reports"):
+            out.append(f"The core reports itself as {test['reports'].split()[1]}.")
+    if official:
+        out.append(f"The official release is **{official['core']}**.")
+    else:
+        out.append("There is **no official core release yet**.")
+    out.append("This knowledge base describes " + ("these two cores" if official and test
+                                                   else "that core") + " and no other.")
+    return "\n".join(out) + "\n"
+
+
 # The four knowledge pillars. Files in a pillar are references, except in
 # its best-practices/ and pitfalls/ subfolders.
 PILLARS = set(SCHEMA["pillars"])

@@ -41,12 +41,17 @@ relative to the knowledge base root.
 ### One core: the current one
 
 The covered cores are in `tools/cores.json`: at most one official release and
-one test release (alpha or beta). Today this knowledge base describes **one core: Core 12991**, the latest beta.
-An alpha is a test release for the
-Apollo team; a beta is a test release for external testers. There is **no
-official core release yet**. When there is one, the knowledge base covers
-that release and the latest alpha or beta, and nothing else (WDrijver,
-2026-12-27).
+one test release (alpha or beta).
+
+<!-- cores: written by tools/newcore.py -->
+The latest test release is **Core 12991 (beta)**.
+There is **no official core release yet**.
+This knowledge base describes that core and no other.
+<!-- /cores -->
+
+An alpha is a test release for the Apollo team; a beta is a test release for
+external testers. The knowledge base covers the latest official release and the
+latest alpha or beta, and nothing else (WDrijver, 2026-12-27).
 
 - The 128-bit design that started with Core 12969 removed instructions
   that older documents, older code and your training data still use, such as
@@ -54,8 +59,7 @@ that release and the latest alpha or beta, and nothing else (WDrijver,
   BFLY and MINTERM. An instruction that is not in
   `core/cpu-68080/decoder/` does not exist, even when vasm accepts it or
   other code uses it.
-- Name the core and its level when an answer depends on it: "on Core 12991
-  (beta)".
+- Name the core and its level when an answer depends on it: "on Core 12991 (beta)".
 - **Confirmed or not:** `applies_to.core` in a file's frontmatter is `official`,
   `alpha-beta` or `both` when the content was confirmed on that core. A file
   under `core/` with anything else there (`any`, `Core 12841+`, a range) comes

@@ -97,7 +97,7 @@ Formats and transparent colours: WDrijver, 2026-11-04. The transparent colour is
 - **Overlay:** colour key 0. The PIP is in front of the main screen; with format bit 8 set, pixels in the transparent colour of the format are transparent.
 - **Chroma key:** colour key with bit 15 set, for example `$8F0F` (purple). The PIP is behind the main screen and shows only where the main screen has the key colour.
 
-### What is confirmed for Core 12991
+### What is confirmed
 
 The PIP 2 registers, the two 16-bit formats, their transparent colours and the row length as switch: ApolloOS R10 drags windows with them (SRC). PIP 1 comes from the original and ApolloLib only.
 

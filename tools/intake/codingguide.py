@@ -30,17 +30,14 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+from covered_core import CORE, LABEL, ROOT
+
 SOURCE = "sources/official/coding-guidelines/coding.txt"
 ADDITIONS = "sources/official/coding-guidelines/additions.txt"
 OUTFILE = "core/cpu-68080/coding-guidelines.md"
 WATCH = "sources/official/watch.json"
 URL = "http://apollo-core.com/coding.txt"
 OWNER = "WDrijver"
-with open(os.path.join(ROOT, "tools/cores.json"), encoding="utf-8") as _f:
-    _CORES = json.load(_f)
-LABEL = "alpha-beta" if _CORES["test"] else "official"
-CORE = (_CORES["test"] or _CORES["official"])["core"]
 
 
 def retrieved():
