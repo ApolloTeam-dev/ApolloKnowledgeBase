@@ -22,7 +22,7 @@ typedef u32 __attribute__((may_alias)) u32a;   /* a long in a byte buffer */
 static u16 code[128] __attribute__((aligned(16)));
 static u8 in[64] __attribute__((aligned(16)));      /* a0 */
 static u8 out[64] __attribute__((aligned(16)));     /* a1 */
-static u8 mem[512] __attribute__((aligned(16)));    /* a2 */
+static u8 mem[1024] __attribute__((aligned(16)));    /* a2 */
 static int ncode;
 
 static void W(u32 w) { code[ncode++] = (u16)w; }
