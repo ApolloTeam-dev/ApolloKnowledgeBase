@@ -7,7 +7,7 @@ origin: ai-assisted
 basis: [official, source-code]
 components: [toolchain, cpu-68080]
 applies_to:
-  core: "Core 12841"
+  core: "any"
   os: [any]
 tags: [vasm, pc-relative, optimization, memory-corruption, 68080]
 related:
@@ -28,16 +28,19 @@ written as an absolute address.
 
 - With `-m68080`, vasm optimizes an absolute destination `move.x <src>,label`
   into a PC-relative destination `label(pc)` by default.
-- The 68080 computes a PC-relative destination wrongly when the source uses
-  the full extension format (for example `(table.l,d0.w)` or memory
+- According to the manual, the 68080 computes a PC-relative destination wrongly
+  when the source uses the full extension format (for example `(table.l,d0.w)` or memory
   indirect). See [core/pitfalls/pc-relative-destination.md](../../core/pitfalls/pc-relative-destination.md).
+- That core behaviour is **not confirmed for Core 12991**: it comes from the
+  manual only. The rewrite by vasm is certain, and the form under "Right" is
+  safe either way.
 - ApolloCrossDev ships vasm 2.0f (SRC). The vasm author has been informed; a fix will come in a future ApolloCrossDev
   update.
 
 ## Wrong
 
 ```asm
-    move.b  (table.l,d0.w),result   ; vasm -m68080 emits result(pc): miscomputed
+    move.b  (table.l,d0.w),result   ; vasm -m68080 emits result(pc)
 ```
 
 ## Right

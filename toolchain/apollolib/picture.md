@@ -17,9 +17,8 @@ related:
   - core/saga-registers/pointer.md
   - toolchain/pitfalls/apollolib-known-bugs.md
 sources:
-  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibC.c, _Lib.h, _Defines.h), commit 639e195 (2026-11-04)"
-  - "Example ApolloPiP.c (formerly SAGAPiP), github.com/WDrijver/ApolloCrossDev Projects/ApolloPiP, commit ad7f0b4"
-  - "Example ApolloPointer.c, github.com/WDrijver/ApolloCrossDev Projects/ApolloPointer, commit 639e195"
+  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibC.c, _Lib.h, _Defines.h), commit 07a73ef (2026-12-27)"
+  - "Example ApolloPointer.c, github.com/WDrijver/ApolloCrossDev Projects/ApolloPointer, commit 07a73ef"
 ---
 
 ## Summary
@@ -27,8 +26,7 @@ sources:
 ApolloLib loads BMP and DDS files into a 32-byte aligned buffer
 (`ApolloLoadPicture`) and shows them on the SAGA chunky plane by picking
 the GFXMODE that matches width, height and depth (`ApolloShowPicture`).
-It switches PIP 1 and 2 on and off and loads the 32x32 pointer sprite of
-Core 12500 and later.
+It switches PIP 1 and 2 on and off and loads the 32x32 pointer sprite.
 
 ## Details
 
@@ -52,10 +50,10 @@ Core 12500 and later.
 | `ApolloAllocPicture(pic)` | Allocates an aligned buffer of `width × height × depth / 8` bytes (or `size`) |
 | `ApolloFreePicture(pic)` | `FreeVec` of the buffer |
 | `ApolloShowPicture(pic)` | Picks the GFXMODE from width × height (see below) and depth 8, 15, 16, 24 or 32, loads the chunky palette for depth ≤ 8, writes GFXMODE (`$DFF1F4`), modulo (`$DFF1E6`) and pointer (`$DFF1EC`) |
-| `ApolloShowPiP1(pic)` / `ApolloShowPiP2(pic)` | Writes the PIP's DMA row length (`width × depth / 8`), which switches it on. Set position, pointer, format and modulo first (see [pip.md](../../core/saga-registers/pip.md)). For an 8-bit picture it first loads `pic->palette` into the PIP colour port (from ApolloLib a9a994f). See [the example](../../examples/saga-pip-overlay-and-chroma-key.md). |
+| `ApolloShowPiP1(pic)` / `ApolloShowPiP2(pic)` | Writes the PIP's DMA row length (`width × depth / 8`), which switches it on. For an 8-bit picture it first loads `pic->palette` into the PIP colour port. ApolloLib has no call yet for the position, format and modulo, and a program must not write those registers itself (G): ask the user. |
 | `ApolloHidePiP1()` / `ApolloHidePiP2()` | Writes 0 to the DMA row length: the PIP goes off |
 | `uint8_t ApolloLoadPointer(ptr, pic)` | Loads a 32x32 BMP (8-bit with palette, 24-bit or 32-bit ARGB) and converts it into pointer sprite data: colour index + transparency byte per pixel and a 256-entry palette. Frees the BMP again. Returns `APOLLO_PICTURE_OK`, a load error, `W_ERROR`/`H_ERROR` (not 32x32) or `D_ERROR`; sets `ptr->bLoaded`. |
-| `ApolloShowPointer(ptr)` | If `ptr->bLoaded`: writes the palette (`$DFF3A8` index, `$DFF3AA` colour) and copies the 2048-byte image to `$DFD000`. Core 12969 and later have no `$DFD000` window, so this version shows no pointer there: see [pointer.md](../../core/saga-registers/pointer.md) |
+| `ApolloShowPointer(ptr)` | If `ptr->bLoaded`: writes the palette (`$DFF3A8` index, `$DFF3AA` colour) and loads the 2048-byte image through `$DFF390` and `$DFF394`: see [pointer.md](../../core/saga-registers/pointer.md) |
 | `ApolloShowFile(filename, &draw, &live, length, offset, gfx_mode, modulo, endianswap)` | Reads a raw frame into `draw`, swaps `draw` and `live`, and shows `live`: double buffering for streamed frames |
 | `ApolloShowPattern(buffer, w, h, depth)` | Fills a buffer with a test pattern |
 
@@ -73,14 +71,11 @@ Core 12500 and later.
 | 1440, 1920 | 900, 1080 (height not checked) |
 
 Another width returns `APOLLO_PICTURE_W_ERROR`, another height of a
-checked width `APOLLO_PICTURE_H_ERROR`. Before ApolloLib 639e195 the
-320-pixel modes were broken (see
-[apollolib-known-bugs.md](../pitfalls/apollolib-known-bugs.md)).
+checked width `APOLLO_PICTURE_H_ERROR`.
 
 ### Pointer
 
-`ApolloLoadPointer` accepts a 32x32 BMP (from ApolloLib b9891d9; before,
-it returned nothing, ignored 24-bit BMPs and kept the BMP allocated):
+`ApolloLoadPointer` accepts a 32x32 BMP:
 
 - 8-bit: the BMP palette becomes the sprite palette; every pixel is
   opaque. Colour index 0 is transparent (see
@@ -121,11 +116,6 @@ if (ApolloLoadPicture(&pic) == APOLLO_PICTURE_OK) {
 
 ## Do / Don't
 
-- DO set the PIP registers before `ApolloShowPiP1/2`: they only write the
-  DMA row length.
-- DO load an 8-bit PIP's palette yourself (`$DFF38C` for PIP 1, `$DFF37C`
-  for PIP 2) with an ApolloLib older than a9a994f.
+- DON'T program the PIP registers yourself (G).
 - DO restore GFXMODE and the chunky pointer before the program exits.
 - DON'T free a picture that is still shown.
-- DON'T use `ApolloShowPicture` for 320-pixel-wide or 8-bit pictures with
-  an ApolloLib older than 639e195.

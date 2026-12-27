@@ -8,7 +8,7 @@ basis: [measured]
 measured_on: "Core 12895"
 components: [libraries, commands, general]
 applies_to:
-  core: "Core 12895+"
+  core: "any"
   os: [apolloos-r10]
   mode: [os-friendly]
 tags: [rom, soft-kick, apollomap, cold-boot, warm-reboot, remote-testing, trial, fallback, startup-sequence, libs]

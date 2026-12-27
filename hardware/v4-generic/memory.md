@@ -31,8 +31,7 @@ speed. Putting a buffer in Fast RAM rather than Chip RAM gains nothing.
 - SAGA's DMA reaches all RAM: the classic pointer registers are 32 bits
   wide on SAGA (see [core/saga-registers/index.md](../../core/saga-registers/index.md)),
   and Arne plays from any RAM.
-- How the CPU sees the memory (cache lines, bursts, the 128-bit memory
-  controller from Core 12600) is in
+- How the CPU sees the memory (cache lines, bursts) is in
   [caches-and-memory.md](../../core/cpu-68080/caches-and-memory.md).
 
 ## Differences from AmigaOS / AROS / 68060

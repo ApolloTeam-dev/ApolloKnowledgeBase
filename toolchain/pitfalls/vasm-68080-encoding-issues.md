@@ -7,7 +7,7 @@ origin: ai-assisted
 basis: [source-code]
 components: [toolchain, cpu-68080]
 applies_to:
-  core: "Core 12841"
+  core: "any"
   os: [any]
 tags: [vasm, bank, ammx, encoding, branches, listing]
 related:
@@ -29,11 +29,13 @@ any error or warning from vasm.
 vasm 2.0f/2.0g (ApolloCrossDev ships 2.0f) handles these 68080 cases
 differently from the core:
 
+vasm calls D8-D31 `e0`-`e23` and A8-A15 `b0`-`b7`.
+
 | Source | What vasm does | Effect |
 |---|---|---|
 | BANK single operand (`tst e6`, `clr e2`) | Sets AA only | Uses the plain Dn: `tst e6` tests d6 |
 | `add.l #imm,En` | Sets BB only (`$7101`) | Writes plain Dn + imm into En |
-| `add.l b1,d0` | Emits `$71F1`, a BANK word with SS ≠ 0 | Illegal instruction |
+| `add.l b1,d0` | Emits `$71F1`, a BANK word with SS ≠ 0 | Illegal instruction. Don't use A8-A15 yet (G, 2026-12-18) |
 | An out-of-range `.s` branch with `-m68080` | Silently emits `.s+`, a short branch with an odd displacement byte | The decoder sheet, which is leading, does not have this form |
 
 ## Wrong

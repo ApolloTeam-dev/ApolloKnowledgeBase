@@ -51,7 +51,7 @@ This is how the knowledge base's own hardware tests run (`tools/v4/`).
    ```
 
 2. **Record the core number** with every result: `ash <v4-address>
-   "ApolloControl CO"` prints it, for example `12556`. The SAGA register
+   "ApolloControl CO"` prints it, for example `12991`. The SAGA register
    `$DFF3EA` (CORE REVISION) has no documented format. Record the Turtle
    mode too (`ApolloControl TU=n`, shown in PCR bits 7-6).
 3. **Copy the program.** In `acp`'s destination, put a slash after the

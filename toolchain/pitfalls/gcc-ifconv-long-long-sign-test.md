@@ -95,4 +95,4 @@ int e(long long t)
 |---|---|---|---|
 | At `-Os` the test compares the high half only (`move.l a0,d0` / `jle`) | CI | any (compiler output) | `kb:compile` block in Cause, GCC-6.50-Dev |
 | `-fno-if-conversion` and `-fbbb=-` give a full test; `-O2` is right | CI, (SRC) compiler output | any | `kb:compile` block in Right; `-S` with `-fbbb=-` and at `-O2` |
-| The function returns 0 for 1500000 at `-Os` and 1500 at `-O2` | (M) | Core 12893 | test program built both ways, run on a V4 Unicorn under ApolloOS, 2026-12-06 |
+| The function returns 0 for 1500000 at `-Os` and 1500 at `-O2` | (M) | any | test program built both ways, run on a V4 Unicorn under ApolloOS, 2026-12-06 |

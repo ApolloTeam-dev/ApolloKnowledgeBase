@@ -16,7 +16,7 @@ related:
   - toolchain/project-makefile.md
   - toolchain/pitfalls/apollolib-known-bugs.md
 sources:
-  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib, commit 639e195 (2026-11-04)"
+  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib, commit 07a73ef (2026-12-27)"
   - "WDrijver (maintainer), library calls for the SAGA chips, 2026-11-04"
 ---
 
@@ -98,12 +98,12 @@ does the same with plain arguments. Both use libnix `fopen`/`fread`.
 
 ### Versions
 
-Many bugs were fixed on 2026-11-04 (commit 639e195): use that version or
-later. An older copy has the bugs listed in
-[apollolib-known-bugs.md](../pitfalls/apollolib-known-bugs.md), among them
-broken 320-pixel modes and no way to undo `ApolloTakeOver` or
-`ApolloTimer`. From commit a9a994f, `ApolloShowPiP1/2` also load the
-palette of an 8-bit picture.
+Use commit 07a73ef (2026-12-27) or later. Older versions don't work on Core
+12991: before 1f9a295 the fill, endian swap and blit routines use 64-bit AMMX, which
+the core no longer has, and before 07a73ef `ApolloShowPointer` writes the image to
+an address that is gone. Rebuild programs that were made with an older one. The
+limits that remain are in
+[apollolib-known-bugs.md](../pitfalls/apollolib-known-bugs.md).
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -111,14 +111,14 @@ palette of an 8-bit picture.
   audio.device or input.device. Most functions are OS-takeover style:
   under a running OS, `ApolloMouse` and `ApolloShowPicture` compete with
   Intuition for the pointer and the screen.
-- The assembly uses 68080 and AMMX instructions (`load`, `store`, `vperm`,
-  `dbra.l`, `move16`): it doesn't run on a 68060.
+- The assembly uses 68080 and AMMX instructions (`move16`, `move16c`,
+  `dbra.l`): it doesn't run on a 68060.
 
 ## Do / Don't
 
 - DO use ApolloLib for Arne and Isabelle instead of programming the
-  registers yourself (a best practice, not a forced rule).
-- DO build against ApolloLib 639e195 or later.
+  registers yourself (a best practice; for PIP a forced rule).
+- DO build against ApolloLib 07a73ef or later.
 - DO check the limits that remain before you rely on a function:
   [apollolib-known-bugs.md](../pitfalls/apollolib-known-bugs.md).
 - DON'T copy an old ApolloLib into a project: compile the one in

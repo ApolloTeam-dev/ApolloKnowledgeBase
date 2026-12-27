@@ -7,8 +7,9 @@ origin: ai-assisted
 basis: [source-code]
 components: [saga-video-isabelle, toolchain]
 applies_to:
-  core: "Core 12500+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, isabelle, pointer, sprite, bmp, apollolib, example]
 related:
   - core/saga-registers/pointer.md
@@ -16,14 +17,14 @@ related:
   - toolchain/apollolib/input.md
   - core/best-practices/prefer-library-calls-for-saga-chips.md
 sources:
-  - "Example ApolloPointer.c, github.com/WDrijver/ApolloCrossDev Projects/ApolloPointer, commit ad7f0b4 (2026-11-04)"
-  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloLoadPointer, ApolloShowPointer), commit ad7f0b4 (2026-11-04)"
+  - "Example ApolloPointer.c, github.com/WDrijver/ApolloCrossDev Projects/ApolloPointer, commit 07a73ef (2026-12-27)"
+  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloLoadPointer, ApolloShowPointer), commit 07a73ef (2026-12-27)"
 ---
 
 ## Purpose
 
-Replace the SAGA hardware pointer (the 32x32 sprite of Core 12500 and
-later) with an image from a BMP file, and move it, with ApolloLib.
+Replace the SAGA hardware pointer (a 32x32 sprite)
+with an image from a BMP file, and move it, with ApolloLib.
 ApolloCrossDev's ApolloPointer example does the first part as a command:
 `ApolloPointer sprite.bmp`.
 
@@ -46,8 +47,8 @@ pointer images (`ApolloPointer_*_32x32x8.bmp`).
 ```c
 // kb:compile
 /* Replace the SAGA hardware pointer with a 32x32 BMP, after the ApolloPointer
-   example in ApolloCrossDev Projects/ApolloPointer. Core 12500+ (32x32
-   sprite), ApolloLib b9891d9+ (ApolloLoadPointer returns a result code). */
+   example in ApolloCrossDev Projects/ApolloPointer. Needs ApolloLib
+   07a73ef or later: it loads the image through $DFF390/$DFF394. */
 #include "ApolloCrossDev_Lib.h"
 
 static struct ApolloPointer pointer;        /* over 5 KB: keep it off the stack */
@@ -65,7 +66,7 @@ uint8_t SetPointerFromBMP(const char *filename)
 
     result = ApolloLoadPointer(&pointer, &bmp); /* loads, converts and frees the BMP */
     if (result == APOLLO_PICTURE_OK)
-        ApolloShowPointer(&pointer);            /* palette to $DFF3A8/$DFF3AA, image to $DFD000 */
+        ApolloShowPointer(&pointer);            /* palette to $DFF3A8/$DFF3AA, image through $DFF390/$DFF394 */
     return result;
 }
 
@@ -77,9 +78,9 @@ void MovePointer(WORD x, WORD y)
 }
 ```
 
-**Core 12969 and later** load the image through other registers (see
-[pointer.md](../core/saga-registers/pointer.md)): the example then needs an
-ApolloLib that uses them, and a rebuild.
+Programs built with an older ApolloLib show no new pointer: rebuild them. The
+registers are in [pointer.md](../core/saga-registers/pointer.md). The example
+itself has not been run on Core 12991.
 
 ## Expected result
 
@@ -99,21 +100,9 @@ ApolloLib that uses them, and a rebuild.
 
 ## The full example
 
-`Projects/ApolloPointer/ApolloPointer.c` (ApolloCrossDev commit ad7f0b4)
+`Projects/ApolloPointer/ApolloPointer.c` (ApolloCrossDev commit 07a73ef)
 calls `ApolloLoadPointer` and `ApolloShowPointer` on the file named on the
 command line, prints an error and returns 10 if the file can't be used,
 and exits; the new pointer stays.
 
-ApolloCrossDev pull request #21 (2026-11-04) fixed `ApolloLoadPointer`.
-With an older ApolloLib, keep these in mind:
-
-| Before b9891d9 | Effect |
-|---|---|
-| `ApolloLoadPointer` returned `void` and never set `bLoaded` | A caller couldn't see whether loading worked; `ApolloShowPointer` showed whatever was in the struct |
-| 24-bit BMPs were accepted but not converted | An empty (transparent) pointer |
-| The loaded BMP was not freed | About 1–4 KB stayed allocated |
-| 32-bit alpha read correctly only with `endian = true` | Wrong transparency otherwise |
-| The example's text said colour 1 was semi-transparent | Not true: only the transparency byte decides (WDrijver, 2026-11-04) |
-
-`hotspotX`/`hotspotY` in `struct ApolloPointer` are still not used by
-ApolloLib.
+`hotspotX`/`hotspotY` in `struct ApolloPointer` are not used by ApolloLib.

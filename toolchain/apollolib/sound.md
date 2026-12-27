@@ -16,7 +16,7 @@ related:
   - core/saga-registers/arne-dma-and-interrupts.md
   - toolchain/pitfalls/apollolib-known-bugs.md
 sources:
-  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibC.c, _Lib.h), commit 639e195 (2026-11-04)"
+  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibC.c, _Lib.h), commit 07a73ef (2026-12-27)"
 ---
 
 ## Summary
@@ -49,7 +49,7 @@ stereo at 44.1 kHz.
 
 | Function | What it does |
 |---|---|
-| `ApolloLoadSound(sound)` | Parses the WAV or AIFF header, allocates `buffer` (`AllocVec`, `MEMF_ANY`), reads the data. WAV: PCM only. Returns an `APOLLO_SOUND_…` code. |
+| `ApolloLoadSound(sound)` | Parses the WAV or AIFF header, allocates `buffer` (`AllocVec`, `MEMF_ANY`), reads the data. WAV: PCM only; it finds the format and `data` chunks wherever they are, and swaps 16-bit samples to big endian. Returns an `APOLLO_SOUND_…` code. |
 | `ApolloAllocSound(sound)` | Allocates an aligned buffer of `sound->size` bytes for data you fill yourself |
 | `ApolloFreeSound(sound)` | `FreeVec` of the buffer |
 | `ApolloPlaySound(sound)` | Picks a channel if `staticchannel` is false, sets pointer, length, volume 0, CTRL and period, starts DMA (DMACON for 0–3, DMACON2 for 4–15), then sets the volume or fades in |

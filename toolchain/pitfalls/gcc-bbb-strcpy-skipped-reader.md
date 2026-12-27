@@ -117,10 +117,10 @@ the loaded value:
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| FreeType with hinting crashes the V4; `autofit.c` at `-O0`, or only `af_loader_load_glyph` at `-O0`, or `autofit.c` with `-fbbb=-`, does not | (M) | 12895 | Test program loading 45 glyphs of a TrueType font at size 30, one library build per bisect step |
-| Of the bbb passes, `s` alone causes it: passes `r`+`s` crash, `r` alone and all passes but `s` pass | (M) | 12895 | Same test, `-fbbb=` letter sets on `autofit.c` |
+| FreeType with hinting crashes the V4; `autofit.c` at `-O0`, or only `af_loader_load_glyph` at `-O0`, or `autofit.c` with `-fbbb=-`, does not | (M) | any | Test program loading 45 glyphs of a TrueType font at size 30, one library build per bisect step |
+| Of the bbb passes, `s` alone causes it: passes `r`+`s` crash, `r` alone and all passes but `s` pass | (M) | any | Same test, `-fbbb=` letter sets on `autofit.c` |
 | The skipped reader: the load is deleted although `move.l d0,a0` reads `d0` | (SRC) | any (compiler output) | `-S` output with and without `s`; `opt_strcpy` in `bbb-opts.c` |
-| Without pass `s`, 9 TrueType fonts at sizes 11 and 30, and antialiased, load without a crash | (M) | 12895 | Same test program, library installed in LIBS:, two cold boots |
+| Without pass `s`, 9 TrueType fonts at sizes 11 and 30, and antialiased, load without a crash | (M) | any | Same test program, library installed in LIBS:, two cold boots |
 | An install with pull request #41 keeps the load in `autofit.c` with the default `-fbbb` (an install before it joins it into `move.l (116,a6),(4,a2)`) | (SRC) | any (compiler output) | ApolloOS R10 build flags plus `-fbbb=+v`, `-S` output with both installs |
-| With that install and the default `-fbbb` (no workaround), FreeType loads 45 glyphs of each font without a crash, including the font of the first crash | (M) | 12895 | Same test program from LIBS: (Vera Sans 11 and 30 antialiased, Work Sans Regular 30, Dustismo Roman Regular 30, Tooney Noodle NF 30 and 11 antialiased), FTManager selecting Tooney Noodle NF at size 30; two cold boots |
+| With that install and the default `-fbbb` (no workaround), FreeType loads 45 glyphs of each font without a crash, including the font of the first crash | (M) | any | Same test program from LIBS: (Vera Sans 11 and 30 antialiased, Work Sans Regular 30, Dustismo Roman Regular 30, Tooney Noodle NF 30 and 11 antialiased), FTManager selecting Tooney Noodle NF at size 30; two cold boots |
 | 76 firings in a full ApolloOS R10 build, all wrong code in `autofit.c` (two places) | (SRC) | any (compiler output) | `-fbbb=+v` build log; cc1 built from the GCC-6.50-Dev `bbb-opts.c` with and without the fix, `-S` output of the 51 firing files compared |

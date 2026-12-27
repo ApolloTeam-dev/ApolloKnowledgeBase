@@ -72,4 +72,4 @@ m68k-amigaos-gcc -noixemul -O2 -m68080 -m68881 main.o -o program   # undefined _
 | `__atomic_fetch_add` is a call to `___atomic_fetch_add_4` | CI | any (compiler output) | `kb:compile` block in Cause |
 | Without `-latomic`: undefined `__atomic_fetch_add_4` and `__atomic_exchange_4`; with it the program links | (SRC) | any | link with GCC-6.50-Dev, both ways |
 | libatomic wraps a plain add in `libat_lock_n`/`libat_unlock_n` | (SRC) | any | `m68k-amigaos-nm` and disassembly of `libatomic.a` |
-| The linked program computes right in one task (fetch_add, add_fetch, exchange) | (M) | Core 12893 | test program, V4 Unicorn under ApolloOS, 2026-12-06 |
+| The linked program computes right in one task (fetch_add, add_fetch, exchange) | (M) | any | test program, V4 Unicorn under ApolloOS, 2026-12-06 |

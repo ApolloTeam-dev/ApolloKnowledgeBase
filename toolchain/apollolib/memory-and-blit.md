@@ -14,20 +14,26 @@ related:
   - toolchain/apollolib/index.md
   - toolchain/pitfalls/apollolib-known-bugs.md
 sources:
-  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibASM.s, _Lib.h), commit 639e195 (2026-11-04)"
+  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibASM.s, _Lib.h), commit 07a73ef (2026-12-27)"
 ---
 
 ## Summary
 
 ApolloLib's assembly file has copy, fill and endian-swap routines for
 memory, and copy, fill and alpha-blit routines for pixel rectangles. They
-use 68080 instructions (`dbra.l`, `move16`, AMMX `load`/`store`/`vperm`).
-Most ignore a remainder: give sizes that are a multiple of the chunk size.
+use `move16`, `move16c` and 128-bit AMMX. The block routines ignore a remainder:
+give sizes that are a multiple of the chunk size.
 
 ## Details
 
 All take their arguments in registers; the prototypes in
 `ApolloCrossDev_Lib.h` declare them with `_A0(...)` … `_D7(...)`.
+
+Two things hold for the fill, endian swap and blit routines:
+
+- **V0-V15 are scratch.** They are not saved (SRC).
+- **They read a little outside the buffer:** up to 22 bytes after a row or
+  buffer and 3 before it. They never write there (SRC).
 
 ### Memory
 
@@ -37,16 +43,17 @@ All take their arguments in registers; the prototypes in
 | `ApolloCopyBlock32(s, d, size)` | a0, a1, d3 = bytes | 32 bytes (2 × `move16`) | **Ignored** |
 | `ApolloCopyLongs(s, d, size)` | a0, a1, d3 = bytes | 4 bytes | **Ignored** |
 | `ApolloFillLongs(d, value, size)` | a1, d4, d3 = bytes | 4 bytes | **Ignored** |
-| `ApolloFillBlock(d, count, value)` | a0, d3 = bytes, d4 | 32 bytes (4 × AMMX `store`), 32-byte aligned | **Ignored** |
+| `ApolloFillBlock(d, count, value)` | a0, d3 = bytes, d4 | 32 bytes (2 × `move16`) | **Ignored** |
+| `ApolloCopyLongsToPort(s, port, size)` | a0, a1, d3 = bytes | 4 bytes, every long to the same register | **Ignored** |
 
 ### Endian swap
 
 | Routine | What it does |
 |---|---|
 | `ApolloSwapWord(w)`, `ApolloSwapLong(l)`, `ApolloSwapOcta(q)` | Return the value with its bytes reversed (d0) |
-| `ApolloEndianSwapWordBuffer(s, length)` | Byte-swaps 16-bit words in place, 8 bytes per AMMX step; buffer ≥ 8 bytes, 2-byte aligned |
-| `ApolloEndianSwapLongBuffer(s, length)` | Byte-swaps 32-bit longs in place, 8 bytes per AMMX step; buffer ≥ 8 bytes, 4-byte aligned. Before 639e195 it swapped words. |
-| `ApolloEndianSwap2Loop`, `ApolloEndianSwap8Loop` | Older swap loops, used by `ApolloShowFile` |
+| `ApolloEndianSwapWordBuffer(s, length)` | Byte-swaps 16-bit words in place; buffer 2-byte aligned. A remainder is swapped too, whole words only |
+| `ApolloEndianSwapLongBuffer(s, length)` | Byte-swaps 32-bit longs in place; buffer 4-byte aligned. A remainder is swapped too, whole longs only |
+| `ApolloEndianSwap2Loop`, `ApolloEndianSwap8Loop` | Older names, used by `ApolloShowFile`; `ApolloEndianSwap8Loop` is the same as `ApolloEndianSwapWordBuffer` |
 
 ### Pixel rectangles
 
@@ -70,12 +77,12 @@ The blit routines work on R5G6B5 pixels (16-bit modes).
 
 - `CopyMem`/`CopyMemQuick` and the classic blitter are not used; these are
   CPU loops for the 68080.
-- AMMX (`load`, `store`, `vperm`) doesn't exist on the 68060: these
-  routines need a 68080.
+- AMMX and `move16c` don't exist on the 68060: these routines need a 68080.
 
 ## Do / Don't
 
 - DO give sizes in multiples of 32 (`ApolloCopyBlock32`, `ApolloFillBlock`)
   or 4 (`ApolloCopyLongs`, `ApolloFillLongs`).
-- DON'T use `ApolloEndianSwapLongBuffer` from an ApolloLib older than
-  639e195: it swapped words, not bytes.
+- DON'T keep values in V0-V15 across a call.
+- DON'T use an ApolloLib older than commit 1f9a295 (2026-12-26): its routines use
+  64-bit AMMX, which the core no longer has.

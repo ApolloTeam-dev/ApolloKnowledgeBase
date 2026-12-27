@@ -36,7 +36,7 @@ things on a V4, under ApolloOS and AmigaOS alike.
 ## Details
 
 All three print their version, then the board and the running core, e.g.
-`Apollo Card: Apollo V4 Unicorn (Core: 12895)`. ApolloUpdate (ApolloOS R10)
+`Apollo Card: Apollo V4 Unicorn (Core: <number>)`. ApolloUpdate (ApolloOS R10)
 uses ApolloFlash to install a Core or ROM it downloaded.
 
 ### ApolloFlash: flash a Core or a ROM
@@ -44,7 +44,7 @@ uses ApolloFlash to install a Core or ROM it downloaded.
 Template (version 2.31): `ROMIMAGE/A,EXTROM/K,FORCE/S`.
 
 - `ApolloFlash <core>.jic` flashes a **Core**: the FPGA logic of the board,
-  one `.jic` file per board model (e.g. `UNICORN_12899_x14_18.jic`,
+  one `.jic` file per board model (e.g. `UNICORN_<core>.jic`,
   8,388,831 bytes). A core flash also overwrites the ROM and the Expansion
   ROM in flash.
 - `ApolloFlash <rom>` flashes a **ROM only**: the 1 MB Kickstart (main ROM
@@ -52,7 +52,7 @@ Template (version 2.31): `ROMIMAGE/A,EXTROM/K,FORCE/S`.
   example ApolloOS R10's `SYS:ApolloUpdate/ROM/ROM`. A ROM in flash boots
   without a soft-kick.
 
-Flashing a core, as measured with version 2.31 (Core 12895 to Core 12899):
+Flashing a core, as measured with version 2.31:
 
 1. It checks the file: `.JIC CORE for: Apollo V4 Unicorn`, and compares
    `ApolloFlash Internal Layout Code` with `.JIC CORE file Layout Code`.
@@ -68,8 +68,8 @@ Flashing a core, as measured with version 2.31 (Core 12895 to Core 12899):
 ApolloFlash reads the `YES` from standard input, so a flash can run
 without anyone at the keyboard (from a script or a remote shell): put a
 file holding `YES` and a newline next to the image and redirect it, e.g.
-`C:ApolloFlash RAM:UNICORN_12900_x14_16.jic <RAM:yes.txt`. Measured with
-2.31 for a core (Core 12899 to 12900) and for a ROM only; the output is the
+`C:ApolloFlash RAM:UNICORN_<core>.jic <RAM:yes.txt`. Measured with
+2.31 for a core and for a ROM only; the output is the
 same as typed by hand. The redirected `YES` also answers the disclaimer
 without a look at the board line, so check the file is meant for the board
 before you start (name, size), read `.JIC CORE for:` and the layout codes
@@ -95,30 +95,30 @@ continues.
 
 Version 2.23, `ApolloControl HELP`:
 
-| Argument | Board | Does |
-|---|---|---|
-| `BFN=BOARDFULLNAME/S` | V2 and V4 | output the board's full name |
-| `BI=BOARDID/S` | V2 and V4 | output the board identifier |
-| `BF=BOARDFAMILY/S` | V2 and V4 | output the board family |
-| `BN=BOARDNAME/S` | V2 and V4 | output the board name |
-| `BO=BOARD/S` | V2 and V4 | output board information |
-| `CO=CORE/S` | V2 and V4 | output the core revision |
-| `CP=CPU/S` | V2 and V4 | output CPU information |
-| `DE=DETECT/S` | V2 and V4 | return code 0 when an AC68080 is detected |
-| `FP=FPU/N` | V2 and V4 | FPU mode: 0 = off, 1 = on |
-| `HZ=CPUHERTZ/S` | V2 and V4 | output the CPU frequency (MHz) |
-| `ID=IDESPEED/N` | V2 and V4 | IDE speed: 0 = slow, 1 = fast, 2 = faster, 3 = fastest |
-| `SD=SDCLOCKDIV/N` | V2 and V4 | SD port clock divider: 0 = fastest, 255 = slowest |
-| `SE=SETENV/S` | V2 and V4 | create environment variables |
-| `SN=BOARDSERIAL/S` | V2 and V4 | output the board serial number |
-| `TU=TURTLE/N` | V2 and V4 | turtle mode: 0 = off, 1 = A500, 2 = A1200, 3 = A4000 |
-| `VB=VBRMOVE/N` | V2 and V4 | VBR location: 0 = Chip RAM, 1 = Fast RAM |
-| `GM=GRAPHICMODE/N` | V4 only | graphics mode: 0 = AGA, 1 = OCS |
-| `SC=SCANLINES/N` | V4 only | scanlines: 0 = off, 1 = default, 2 = alternative |
-| `ZO=ZOOM/N` | V4 only | zoom: 0 = off, 1 = 320x200, 2 = 320x240, 3 = 320x256 |
-| `ZH=ZOOMHORIZONTAL/N` | V4 only | zoom horizontal shift, 0 to 62 |
-| `ZV=ZOOMVERTICAL/N` | V4 only | zoom vertical shift, 0 to 126 |
-| `SA=SAGAMODE/N` | V4 accelerators, Core 11350+ | flash the accelerator's SAGA mode: 0 = CRT, 1 = SAGA |
+| Argument | Does |
+|---|---|
+| `BFN=BOARDFULLNAME/S` | output the board's full name |
+| `BI=BOARDID/S` | output the board identifier |
+| `BF=BOARDFAMILY/S` | output the board family |
+| `BN=BOARDNAME/S` | output the board name |
+| `BO=BOARD/S` | output board information |
+| `CO=CORE/S` | output the core revision |
+| `CP=CPU/S` | output CPU information |
+| `DE=DETECT/S` | return code 0 when an AC68080 is detected |
+| `FP=FPU/N` | FPU mode: 0 = off, 1 = on |
+| `HZ=CPUHERTZ/S` | output the CPU frequency (MHz) |
+| `ID=IDESPEED/N` | IDE speed: 0 = slow, 1 = fast, 2 = faster, 3 = fastest |
+| `SD=SDCLOCKDIV/N` | SD port clock divider: 0 = fastest, 255 = slowest |
+| `SE=SETENV/S` | create environment variables |
+| `SN=BOARDSERIAL/S` | output the board serial number |
+| `TU=TURTLE/N` | turtle mode: 0 = off, 1 = A500, 2 = A1200, 3 = A4000 |
+| `VB=VBRMOVE/N` | VBR location: 0 = Chip RAM, 1 = Fast RAM |
+| `GM=GRAPHICMODE/N` | graphics mode: 0 = AGA, 1 = OCS |
+| `SC=SCANLINES/N` | scanlines: 0 = off, 1 = default, 2 = alternative |
+| `ZO=ZOOM/N` | zoom: 0 = off, 1 = 320x200, 2 = 320x240, 3 = 320x256 |
+| `ZH=ZOOMHORIZONTAL/N` | zoom horizontal shift, 0 to 62 |
+| `ZV=ZOOMVERTICAL/N` | zoom vertical shift, 0 to 126 |
+| `SA=SAGAMODE/N` | V4 accelerators only: flash the accelerator's SAGA mode: 0 = CRT, 1 = SAGA |
 
 ApolloOS R10's S:Startup-Sequence runs `C:ApolloControl >NIL: ID=2`
 (IDE speed "faster") early in the boot.

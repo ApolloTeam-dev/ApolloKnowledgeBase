@@ -92,4 +92,4 @@ int main(void)
 |---|---|---|---|
 | Without a value the base is COMMON (`.comm _TranslatorBase,4`); with `-fno-common` it is the program's `.bss` | CI | any (compiler output) | `kb:compile` blocks in Cause |
 | `libstubs.a` member `translator.o` defines `_TranslatorBase`; 73 bases in all | (SRC) | any | `m68k-amigaos-nm m68k-amigaos/lib/libstubs.a`, GCC-6.50-Dev |
-| Default build: "translator.library failed to load", return code 20, `main()` not reached; `-fno-common`: `main()` reached | (M) | Core 12893 | test program, V4 Unicorn under ApolloOS (no translator.library installed), 2026-12-06 |
+| Default build: "translator.library failed to load", return code 20, `main()` not reached; `-fno-common`: `main()` reached | (M) | any | test program, V4 Unicorn under ApolloOS (no translator.library installed), 2026-12-06 |
