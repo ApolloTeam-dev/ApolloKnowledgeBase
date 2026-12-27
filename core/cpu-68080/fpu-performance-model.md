@@ -1,7 +1,7 @@
 ---
 title: 68080 FPU performance model
 type: reference
-owner: WDrijver
+owner: TuKo1982
 status: draft
 origin: ai-assisted
 basis: [core-developer]
