@@ -152,11 +152,11 @@ long sum(const long *p, long n)
 On the ApolloCrossDev roadmap: `move2.b`. Not planned: `mov3q`, `clr.q`,
 `movs.b/w` and `movz.b/w`.
 
-`mov3q`, `clr.q`, `movs` and `movz` are LineA instructions that are not yet
-implemented in any released core; only a few unreleased test cores
-(10280–10904 in the manual) had them (see [core/cpu-68080/isa-notes-measured.md](../core/cpu-68080/isa-notes-measured.md)).
-Code generated with them would not run on current cores; the fused pairs
-(`moveq #0` + `move.b`, `move.w` + `ext.l`) give the same effect.
+These four names were LineA instructions in older texts. The decoder sheet has no
+LineA instructions. MOVS and MOVZ exist with another encoding
+([core/cpu-68080/prm/index.md](../core/cpu-68080/prm/index.md)), which GCC does
+not generate. The fused pairs (`moveq #0` + `move.b`, `move.w` + `ext.l`) give the
+same effect.
 
 ### GCC 13 and 15 (beta)
 

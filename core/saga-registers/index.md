@@ -7,8 +7,9 @@ origin: official
 basis: [core-developer, official, source-code]
 components: [saga-video-isabelle, saga-audio-arne, saga-3d-maggie, general]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, registers, index]
 related:
   - core/best-practices/prefer-library-calls-for-saga-chips.md
@@ -24,14 +25,14 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-The SAGA-specific chipset registers of the Apollo V4, converted from the official SAGA register documentation: video (chunky plane, colour ports, PIP, pointer), Arne audio, Maggie 3D, input and system registers. Classic OCS/ECS/AGA registers are not repeated here. Maggie is programmed only through maggie.library: its registers are listed for work on the library itself and may change in any future core. For Arne and Isabelle, prefer the library calls (ApolloLib) to direct register access: a best practice, not a forced rule.
+The SAGA-specific chipset registers of the Apollo V4, converted from the official SAGA register documentation: video (chunky plane, colour ports, PIP, pointer), Arne audio, Maggie 3D, input and system registers. Classic OCS/ECS/AGA registers are not repeated here. Maggie is programmed only through maggie.library: its registers are listed for work on the library itself and may change in any future core. The same holds for PIP. For Arne and the rest of Isabelle, prefer the library calls (ApolloLib) to direct register access: a best practice, not a forced rule.
 
 ## Details
 
 ### About the original
 
 - Original: [`sources/official/saga-registers/`](../../sources/official/saga-registers/), an HTML register table (`index.htm`) with one page per register. It is leading; these files are generated from it by `tools/intake/sagaregs.py`.
-- Valid for Core 12000+ (WDrijver, 2026-11-04).
+- It names no core. Each page says at its end what is confirmed for the covered core (Core 12991). Three pages are not confirmed: [sprite-collision.md](sprite-collision.md), [arne-dma-and-interrupts.md](arne-dma-and-interrupts.md) and [maggie-3d.md](maggie-3d.md).
 - `index.htm` is the current table. `saga.htm` is an older table with another audio and sprite layout; it is not used.
 - The Atari section of `index.htm` is skipped.
 
@@ -65,7 +66,7 @@ Only `$DFF0xx` and `$DFF1xx` have these read-back shadows (WDrijver, 2026-11-04)
 | 24-bit colour ports | [colour-ports.md](colour-ports.md) |
 | Picture in picture (PIP 1 and 2) | [pip.md](pip.md) |
 | Hardware sprite pointer | [pointer.md](pointer.md) |
-| SAGA control, screen shift, screen mode adjust | [display-control.md](display-control.md) |
+| SAGA control, screen shift | [display-control.md](display-control.md) |
 | Detailed sprite collision | [sprite-collision.md](sprite-collision.md) |
 | Arne audio channels | [arne-channels.md](arne-channels.md) |
 | DMACON2, INTENA2, INTREQ2 | [arne-dma-and-interrupts.md](arne-dma-and-interrupts.md) |
@@ -100,10 +101,6 @@ Only `$DFF0xx` and `$DFF1xx` have these read-back shadows (WDrijver, 2026-11-04)
 | `$DFF3E2` | PipDMARowLen | W | [pip.md](pip.md) |
 | `$DFF1D0` | SPRHSTRT | W | [pointer.md](pointer.md) |
 | `$DFF1D2` | SPRHSTOP | W | [pointer.md](pointer.md) |
-| `$DFF3A2` | Sprite Col1 | W | [pointer.md](pointer.md) |
-| `$DFF3A4` | Sprite Col2 | W | [pointer.md](pointer.md) |
-| `$DFF3A6` | Sprite Col3 | W | [pointer.md](pointer.md) |
-| `$DFF390/92` | SCREENMODE ADJUST | W | [display-control.md](display-control.md) |
 | `$DFF3EC` | SAGA CONTROL REG | W | [display-control.md](display-control.md) |
 | `$DFF3EE` | SCREEN SHIFT | R/W | [display-control.md](display-control.md) |
 | `$DFF230` | clxdat0 | R | [sprite-collision.md](sprite-collision.md) |
@@ -155,7 +152,9 @@ Only `$DFF0xx` and `$DFF1xx` have these read-back shadows (WDrijver, 2026-11-04)
 | `$DFF3FA` | SPI read | R | [system.md](system.md) |
 | `$DFF3FC` | VAMPIRE VERSION | R | [system.md](system.md) |
 
-Not in the original, added from ApolloLib (SRC): PIP 2 at `$DFF3B0`–`$DFF3C2` and its colour port `$DFF37C` ([pip.md](pip.md)); the pointer sprite at `$DFD000` (from Core 12969 `$DFF390` and `$DFF394`), `$DFF3A8` and `$DFF3AA` ([pointer.md](pointer.md)).
+Not in the original, added from ApolloLib (SRC): PIP 2 at `$DFF3B0`–`$DFF3C2` and its colour port `$DFF37C` ([pip.md](pip.md)); the image and palette of the pointer sprite at `$DFF390`, `$DFF394`, `$DFF3A8` and `$DFF3AA` ([pointer.md](pointer.md)).
+
+Left out: SCREENMODE ADJUST (`$DFF390`) and the three Sprite Col registers (`$DFF3A2`-`$DFF3A6`). The pointer sprite took their place.
 
 ### Corrections to the original
 
@@ -180,6 +179,8 @@ Wrong or missing page links in the original: the 32-bit Arne rows link to the cl
 ### Open questions
 
 1. "IRQ $48" (Ethernet) and "IRQ $50" (Arne channels 4–15): vector offsets or vector numbers, and at which interrupt level.
+2. The address register of the pointer image: `$DFF390` or `$DFF392` ([pointer.md](pointer.md)).
+3. The bits of AUDxCTRL ([arne-channels.md](arne-channels.md)).
 
 ## Differences from AmigaOS / AROS / 68060
 

@@ -12,7 +12,7 @@ applies_to:
 tags: [68080, timing, cycles]
 related:
   - core/cpu-68080/fpu-performance-model.md
-  - core/cpu-68080/superscalar-issue.md
+  - core/cpu-68080/execution-units.md
   - core/cpu-68080/performance-counters.md
 sources:
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"

@@ -8,25 +8,22 @@ basis: [core-developer, measured, official]
 measured_on: "Core 12991"
 components: [cpu-68080]
 applies_to:
-  core: "Core 12901+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [68080, decoder, ammx, 128-bit, encoding, vloadm, vstorem, fload, newfpu]
 related:
   - core/cpu-68080/decoder/index.md
   - core/cpu-68080/decoder/ammx.md
   - core/cpu-68080/decoder/3dnow.md
   - core/cpu-68080/prm/ammx/ammx-format.md
-  - core/pitfalls/bank-prefix-pitfalls.md
+  - core/cpu-68080/bank-prefix.md
 sources:
   - "Gunnar (core developer), decoder sheet decoder_cpu.ods, 2026-12-26 (core/cpu-68080/decoder/ammx.md)"
-  - "WDrijver, decision to label the sheet of 2026-12-26 Core 12969, 2026-12-26"
   - "Gunnar (core developer), answers on the 128-bit flag, register numbering and MOVE16 Vn, 2026-12-18 (relayed by WDrijver)"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
   - "Gunnar (core developer), answers on VLOADM/VSTOREM, LSR.Q/LSL.Q, Fload and the 5th register bit, 2026-12-25 (relayed by WDrijver)"
-  - "Gunnar (core developer), decoder sheet decoder_cpu-5.ods, 2026-12-25 (relayed by WDrijver)"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
-  - "Project lesson 2026-12-68080-redesign-decoder-sheet"
-  - "Project lesson 2026-12-fpu-bank-core-12969"
   - "WDrijver, rule on naming the lower-ranked source of a question, 2026-12-26"
 ---
 
@@ -44,11 +41,10 @@ it again with every new sheet release.
 
 ### Encoding rules the sheet does not show
 
-1. **128-bit AMMX = word 2 bit 6 = 1** (G, 2026-12-18). The sheet's bit-6
-   column shows `0` on every AMMX row, the 128-bit forms included. Set the
-   bit yourself:
+1. **AMMX: word 2 bit 6 = 1** (G, 2026-12-18). The sheet's bit-6 column shows
+   `0` on every AMMX row. Set the bit yourself:
    - VAND v2,v3,v4 = `FE02 3448`;
-   - VSTOREM V0-V31 = `FE58 0F45` (`FE58 0F05` is the 64-bit form).
+   - VSTOREM V0-V31 = `FE58 0F45`.
 2. **The 5th register bit goes by field position, not by field name**
    (G, 2026-12-25):
    - a register field in word 2 bits 15-12 takes its bit 4 from word 1
@@ -74,7 +70,7 @@ from Gunnar's answers and a hardware test of every instruction. For the other
 units, semantics come from Gunnar, then from the PRM
 ([prm/index.md](prm/index.md)).
 
-- **NEWFPU tab** (called 3DNOW before sheet 5), from the legend in the sheet
+- **NEWFPU tab**, from the legend in the sheet
   itself:
   - R=1 FF=11: reg,reg,reg;
   - R=0: FF=00 signed long, 01 single, 10 double (memory only);
@@ -85,7 +81,7 @@ units, semantics come from Gunnar, then from the PRM
   - A data register operand is D0-D7 only (M, Core 12991), see
     [prm/fpu/fpu-format.md](prm/fpu/fpu-format.md).
   - Fload/Fstore reach all 32 FP registers (G, 2026-12-25). FP8-FP31 are
-    not D8-D31 (E0-E23): separate register files.
+    not D8-D31: separate register files.
   - In reg,reg,reg, the first register is in the EA field, with its bit 4 in
     word 1 bit 8 (A). FSUB gives FD = FB - first register.
   - Examples that gave right results in test runs:
@@ -107,9 +103,6 @@ units, semantics come from Gunnar, then from the PRM
 
 ### Colour legend (G, 2026-12-20)
 
-This replaces the 2026-12-02 and 2026-12-17 legends in
-[decoder/index.md](decoder/index.md) for sheets from Core 12901 on.
-
 | Colour | Meaning |
 |---|---|
 | dark green | available |
@@ -128,30 +121,22 @@ style XML misses inherited cell styles.
 
 | Entry | Sheet says | Correct | Status |
 |---|---|---|---|
-| Bit 6 on every AMMX row | `0` | `1` for the 128-bit form (G, 2026-12-18) | still in sheet 5 (2026-12-25) |
+| Bit 6 on every AMMX row | `0` | `1` for the 128-bit form (G, 2026-12-18) | still in the sheet |
+| MOVEC names | `$4E7A` is "MOVEC to CR", `$4E7B` "MOVEC from CR" | the other way round: `$4E7A` reads a control register, as on the 68010. A question for the core developer | still in the sheet |
 | Register field names | name only | 5th bit by position (rule 2) (G, 2026-12-25) | not in the sheet |
 
 ### Core numbers
 
-- The core register ($DFF3EA) can report a different number than the
-  core's file name: UNICORN_12942 reads 12948, and UNICORN_12952 reads
-  12953.
-- Each sheet release belongs to one core release. Name both when you
-  report results.
-- The sheet of 2026-12-26 names no core. It belongs to Core 12969, the
-  current development core since 2026-12-26 (WDrijver). It is not the
-  sheet for Core 12900.
-- The sheet of 2026-12-27 names no core either. It is labelled with the
-  current core. Every AMMX instruction in it was tested on that core and works
-  as the sheet encodes it.
+- Each sheet belongs to one core. The sheet itself names none; the pages made
+  from it are labelled with the core in `sources/official/watch.json`.
+- The core register (`$DFF3EA`) can report another number than the file name of the
+  core. Name both when you report results.
 
 ## Differences from AmigaOS / AROS / 68060
 
-- The 68000-68060 have no V, B, E or FP8-FP31 registers. Their encodings
-  carry no 5th register bit and no 128-bit flag.
-- On the redesign cores (no 64-bit AMMX), code that uses LOAD/STORE or other
-  64-bit AMMX fails. The R9.9.x ROMs save D0-D7 with 64-bit STORE/LOAD in
-  their interrupt code and do not boot there.
+- The 68000-68060 have no V0-V31, D8-D31 or FP8-FP31. Their encodings carry no
+  5th register bit.
+- 64-bit AMMX (LOAD, STORE and others) must not be used: it is being removed (G).
 
 ## Do / Don't
 

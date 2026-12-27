@@ -44,6 +44,9 @@ by themselves, old ones with the BANK prefix.
   2026-12-26). More registers in use means fewer waits.
 - Which instructions can run in the 2nd and 3rd pipe is in the decoder sheet, per
   instruction.
+- The condition codes (CCR) are set as on the 68000: not when an address register
+  is the destination. AMMX instructions leave them alone, and the FPU has its own.
+  The page of each new instruction says what it does.
 - There is no 64-bit integer arithmetic. Use AMMX for wider data.
 
 The instructions that the 68080 adds are listed in [index.md](index.md).

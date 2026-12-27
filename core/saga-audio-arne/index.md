@@ -2,47 +2,57 @@
 title: SAGA audio (Arne) overview
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: ai-assisted
+basis: [core-developer]
 components: [saga-audio-arne]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
+tags: [saga, arne, audio, dma]
+related:
+  - core/saga-registers/arne-channels.md
+  - core/saga-registers/arne-dma-and-interrupts.md
+  - core/best-practices/prefer-library-calls-for-saga-chips.md
 sources:
-  - "Not yet collected"
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md), SAGA part"
+  - "Gunnar (core developer, BigGun), Apollo chat, 2026-11-04 (relayed by WDrijver)"
 ---
 
 ## Summary
 
-Arne, the SAGA audio chip.
-
-**This folder is only partly covered.** The official register map is in
-[core/saga-registers/arne-channels.md](../saga-registers/arne-channels.md)
-and [arne-dma-and-interrupts.md](../saga-registers/arne-dma-and-interrupts.md).
-`registers.md` has the values measured in V4 audio driver work. For anything
-else, tell the user that the knowledge base does not cover it yet. Do not
-fill the gap with classic Amiga (Paula) or 68060 knowledge.
+Arne is the SAGA audio chip: 16 DMA channels that play samples from any memory by
+themselves. The CPU never has to mix or copy samples (G).
 
 ## Details
 
-### Planned files
+### How to play sound (G, coding guidelines)
 
-- `registers.md`: values measured in driver work (exists); the official map
-  is in `core/saga-registers/`
-- One file per feature, for example channels or sample formats
+- Give every sound its own channel: point the DMA at the sample and let it play. A
+  sample can be as long as a whole piece of music.
+- Formats: 8-bit mono, 16-bit mono, 16-bit stereo.
+- Loop mode is for music. In one-shot mode the channel switches itself off at the
+  end of the sample: use it for sound effects.
+- The DMA enable bits can be read back: they show which channel is free.
+- Use 44.1 kHz (period 80) for games (G, 2026-11-04).
 
-### For contributors
+### Where to look
 
-Check the SAGA coding pages on apollo-core.com. Start new files from `templates/files/reference.md`.
+| Topic | File |
+|---|---|
+| Channel registers, sample formats, period | [arne-channels.md](../saga-registers/arne-channels.md) |
+| DMA and interrupts of channels 4-15 | [arne-dma-and-interrupts.md](../saga-registers/arne-dma-and-interrupts.md) |
+| Library calls | [toolchain/apollolib/](../../toolchain/apollolib/index.md) |
+
+For anything else, tell the user that the knowledge base does not cover it yet.
 
 ## Differences from AmigaOS / AROS / 68060
 
-No content yet.
+- Paula has 4 channels, 8-bit samples, and plays from Chip RAM only.
 
 ## Do / Don't
 
-- DO prefer the library calls (ApolloLib) to direct register access: a best
-  practice, not a forced rule (see
-  [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
-- DON'T invent register addresses, bit meanings or instruction behavior for
-  the SAGA audio (Arne). Say that the knowledge base does not cover it.
+- DO play all audio with SAGA DMA (G).
+- DON'T mix with the CPU, and don't use AHI or SDL mixer (G).
+- DON'T invent register addresses or bit meanings.

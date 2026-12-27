@@ -1,79 +1,64 @@
 ---
-title: 68080 branches and prediction
+title: "68080 branches: which are fast, which are slow"
 type: reference
-owner: TuKo1982
-status: reviewed
+owner: WDrijver
+status: draft
 origin: ai-assisted
-basis: [core-developer, official]
+basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12841"
+  core: alpha-beta
   os: [any]
-tags: [68080, branches, prediction, btc, rts, predication]
+confirmed_on: "Core 12991"
+tags: [68080, branches, prediction, bra, bsr, rts, dbra, jmp, jsr]
 related:
-  - core/best-practices/predicated-bcc-over-one-instruction.md
   - core/best-practices/close-loops-with-dbra.md
+  - core/cpu-68080/execution-units.md
   - core/cpu-68080/prm/integer/dbcc-l.md
 sources:
-  - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 2.6"
-  - "Gunnar (core developer), answers to questions on the guidelines, 2026-11-03"
-  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), fast and slow instructions"
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods (core/cpu-68080/decoder/index.md)"
+  - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver)"
 ---
 
 ## Summary
 
-A branch misprediction is detected after the ALU stage (G). A `bcc.s` over
-one instruction is executed as a conditional instruction (official). The 080
-adds `dbcc.l`, with a 32-bit counter.
+BRA, BSR, RTS and DBRA take about 1 cycle and can share it with other
+instructions. Jumps to a calculated address take over 4 cycles (G).
 
 ## Details
 
-### Misprediction
+### Fast: about 1 cycle (G, coding guidelines)
 
-- A misprediction is detected after the ALU stage (G); a mispredicted RTS is
-  caught there too.
+| Instruction | Remark |
+|---|---|
+| `bra.s`, `bra.w`, `bra.l` | never mispredicted; can be the last instruction of a group |
+| `bsr.s`, `bsr.w`, `bsr.l` | can be the last instruction of a group |
+| `dbra.w`, `dbra.l` | 16-bit or 32-bit counter in D0-D31; can be the last instruction of a group |
+| `rts` | runs together with other instructions |
+| `jsr $abs`, `jsr d16(pc)`, `jmp $abs`, `jmp d16(pc)`, `rtd` | done by the instruction cache and the branch target cache, early in the pipeline |
 
-### Fast and slow branches (G, coding guidelines)
+### Slow: over 4 cycles (G, coding guidelines)
 
-- Fast, typically 1 cycle, and executed in the same cycle as other
-  instructions: `bra` (`.s`, `.w`, `.l`), `bsr`, `dbra.w`/`dbra.l` (these
-  as the last instruction of a group) and `rts`. `bra` is never
-  mispredicted.
-- Also fast, handled by the I-cache and the branch target cache early in
-  the pipeline, typically 1 cycle: `jsr $abs`, `jsr d16(pc)`, `jmp $abs`,
-  `jmp d16(pc)` and `rtd`.
-- Slow: calculated branches such as `jmp (a0)`, `jmp 16(a1)` or
-  `jsr 16(a2,d0)` are computed by the EA unit and take over 4 cycles.
-- Never change or overwrite the return address on the stack: it is very bad
-  practice and causes a major slowdown.
+`jmp (a0)`, `jmp 16(a1)`, `jsr 16(a2,d0)`: the EA unit computes the target.
 
-See [coding-guidelines.md](coding-guidelines.md), "Fast instructions" and
-"Slow instructions".
+### Conditional branches
 
-### Predication
+- The core predicts branches (G).
+- `bcc.s` reaches -128 to +126 bytes. Use `bcc.w` for more: the decoder sheet has
+  no short form with a longer reach.
 
-A `bcc.s` over **one** instruction is executed as a conditional instruction
-(official).
+### The return address
 
-### 080 branch sizes
-
-- Older texts have a `bcc.s+` with an odd displacement byte. The decoder sheet
-  does not have it, and the sheet is leading (WDrijver, 2026-12-27): use
-  `bcc.w` beyond -128 to +126.
-- `dbcc.l`: an odd displacement word means a 32-bit counter (displacement
-  word = displacement + 1).
+Never change the return address on the stack: it is very bad practice and causes a
+major slowdown (G).
 
 ## Differences from AmigaOS / AROS / 68060
 
-- Close loops with `dbra` (`dbra.l` for a 32-bit counter). Gunnar does not
-  recommend `subq.l` + `bne`: `dbra` is always the recommended loop
-  instruction (G, 2026-12-11).
-- A `bcc.s` over one instruction becoming a conditional instruction is 68080
-  specific.
+- `dbra.l`, with a 32-bit counter, exists on the 68080 only.
 
 ## Do / Don't
 
-- DON'T close loops with `subq.l #1,Dn` + `bne`; use `dbra` or `dbra.l` (G, 2026-12-11).
-- DO call with `bsr` or `jsr $abs`/`jsr d16(pc)` where you can; a calculated
-  `jmp`/`jsr` costs over 4 cycles (G).
-- DON'T change the return address on the stack before `rts` (G).
+- DO close loops with `dbra` or `dbra.l`, not with `subq` + `bne` (G, 2026-12-11).
+- DO call with `bsr`, `jsr d16(pc)` or `jsr $abs` in hot code.
+- DON'T push an address and use `rts` as a jump.

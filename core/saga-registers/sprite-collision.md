@@ -2,12 +2,12 @@
 title: "SAGA detailed sprite collision"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [saga-video-isabelle]
 applies_to:
-  core: "Core 12000+"
+  core: "any"
   os: [any]
 tags: [saga, isabelle, sprites, collision, registers]
 related:
@@ -26,6 +26,8 @@ generated_from: sources/official/saga-registers/index.htm
 SAGA reports, per sprite, which other sprites it touches, in one register per sprite at `$DFF230`–`$DFF23E`.
 
 ## Details
+
+**Not confirmed for Core 12991.** This page comes from the register documentation and library source code only.
 
 ### Registers
 

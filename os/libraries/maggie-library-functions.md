@@ -13,7 +13,7 @@ tags: [maggie, 3d, library, functions, registers, lighting, textures]
 related:
   - os/libraries/maggie-library.md
   - os/pitfalls/maggie-library-side-effects.md
-  - core/saga-3d-maggie/registers.md
+  - core/saga-registers/maggie-3d.md
   - core/best-practices/prefer-library-calls-for-saga-chips.md
 sources:
   - "maggie.library, github.com/RMortenB/MaggieLibrary (golden source), commit 64c78ef (2026-08-18): MaggieLibrary_API.md, fd/maggie.fd, include/maggie_flags.h, maggie_transform.c, maggie_lighting.c"

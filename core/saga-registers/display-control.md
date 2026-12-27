@@ -1,14 +1,15 @@
 ---
-title: "SAGA display control, screen shift and screen mode adjust"
+title: "SAGA display control and screen shift"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official]
 components: [saga-video-isabelle]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, isabelle, scanlines, zoom, registers]
 related:
   - core/saga-registers/index.md
@@ -16,6 +17,7 @@ related:
 sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "WDrijver (maintainer), answers on the SAGA register documentation, 2026-11-04"
+  - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -23,7 +25,7 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-SAGA CONTROL (`$DFF3EC`, write-only) switches scanlines, zoom and a forced OCS mode; SCREEN SHIFT (`$DFF3EE`, read and write) shifts the zoomed screen in pixels; SCREENMODE ADJUST (`$DFF390`) enlarges the SAGA screen modes.
+SAGA CONTROL (`$DFF3EC`, write-only) switches scanlines, zoom and a forced OCS mode; SCREEN SHIFT (`$DFF3EE`, read and write) shifts the zoomed screen in pixels.
 
 ## Details
 
@@ -31,7 +33,6 @@ SAGA CONTROL (`$DFF3EC`, write-only) switches scanlines, zoom and a forced OCS m
 
 | Address | Name | Access | Description (original) |
 |---|---|---|---|
-| `$DFF390`, `$DFF392` | SCREENMODE ADJUST | W | Adjust Y/X for Screenmodes |
 | `$DFF3EC` | SAGA CONTROL REG | W | SAGA Control 1: OCS mode, PAL zoom, zoom mode, scanlines |
 | `$DFF3EE` | SCREEN SHIFT | R/W | SAGA Control 2: zoom shift X and Y in pixels |
 
@@ -77,16 +78,13 @@ The original's page has the title "SAGA CONTROL Register"; its content is the sc
 
 SAGA Control 2: the zoom shift. Read and write; X and Y are in pixels, positive integers (WDrijver, 2026-11-04). The original marks it R.
 
-### SCREENMODE ADJUST (`$DFF390`)
+### SCREENMODE ADJUST
 
-| Bits | Function | Description |
-|---|---|---|
-| 31–24 | Number | 8bit Screenmode-ID |
-| 23–16 | -- | 8bit 00 reserved |
-| 15–8 | -Y | 8bit 0Y more rows |
-| 7–0 | -X | 8bit 0X more widthX |
+The original has this register at `$DFF390`. That address now loads the image of the mouse pointer ([pointer.md](pointer.md)), so don't use it to adjust the screen mode.
 
-The original's example on this page is the one of the planar colour port (it sets colour 0 to red) and is left out.
+### What is confirmed for Core 12991
+
+The use of both registers: WDrijver, 2026-11-04. The ROM's boot screens of ApolloOS R10 use them (SRC).
 
 ## Differences from AmigaOS / AROS / 68060
 

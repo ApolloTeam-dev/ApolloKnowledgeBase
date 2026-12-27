@@ -7,17 +7,18 @@ origin: ai-assisted
 basis: [official]
 components: [cpu-68080, toolchain]
 applies_to:
-  core: "Core 12841"
+  core: "any"
   os: [any]
 tags: [68080, pc-relative, addressing, memory-corruption, vasm]
 related:
   - core/cpu-68080/prm/integer-unit.md
-  - core/cpu-68080/isa-notes-measured.md
   - toolchain/vasm-assembler.md
   - toolchain/pitfalls/vasm-pc-relative-destination.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 22), 7.2 and 9.4"
 ---
+
+**Not confirmed for Core 12991**: from the manual only.
 
 ## Symptom
 

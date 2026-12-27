@@ -1,5 +1,5 @@
 ---
-title: Pointers and indexes in address registers, work variables in data registers
+title: Pointers and indexes in An, work variables in Dn
 type: best-practice
 owner: WDrijver
 status: draft
@@ -7,29 +7,27 @@ origin: ai-assisted
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [68080, registers, addressing, index, ea-unit, alu]
 related:
   - core/cpu-68080/execution-units.md
   - core/pitfalls/alu-to-ea-bubble.md
   - core/best-practices/keep-work-variables-in-registers.md
   - core/best-practices/close-loops-with-dbra.md
-  - core/cpu-68080/coding-guidelines.md
 sources:
   - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver), answer 1"
-  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), rule 6"
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
 ---
 
 ## Goal
 
-Speed: keep the EA units and the ALUs independent of each other, so that no
-address waits for an ALU result.
+Speed: no address waits for the result of an ALU.
 
 ## Technique
 
-This is a general rule for all 68080 code, not a rule for one kind of loop
-(G, 2026-12-11). Gunnar's answer, verbatim:
+A rule for all 68080 code (G, 2026-12-11). The core developer's words:
 
 ```text
 Address register are there for holding pointers
@@ -37,58 +35,49 @@ Always use A-register for pointer .. You can also use Address register for INDEX
 D register are there for holding work variables of ALU operations. MUL/ ADD/ AND/ OR// DIV /SHIFT ...
 ```
 
-So:
+| What | Register |
+|---|---|
+| Pointer | An |
+| Index of `(d8,An,Xn)` | An, stepped with `addq`, `adda` or `lea` |
+| Operands and results of calculations | Dn |
+| Loop counter for `dbra` | Dn |
 
-- **Pointers always in An** (G).
-- **Indexes in An too**: the index of `(d8,An,Xn)` should be an address
-  register, stepped with `addq`, `adda` or `lea` (G). Avoid a data
-  register as index (G).
-- **Work variables of ALU operations in Dn**: the operands and results of
-  `mul`, `add`, `and`, `or`, `div`, the shifts and so on (G).
-- **Loop counters in Dn**, for `dbra`/`dbra.l` (G, coding guidelines rule
-  6; see [close-loops-with-dbra.md](close-loops-with-dbra.md)).
-
-The reason is the split of the core: the EA units own the address
-registers, the ALUs own the data registers (G, see
-[execution-units.md](../cpu-68080/execution-units.md)). A data register used
-for addressing makes the EA unit wait for the ALU, the
-[ALU-to-EA bubble](../pitfalls/alu-to-ea-bubble.md).
-
-Wrong, a data register as index:
+The EA units own the address registers and the ALUs own the data registers. A data
+register in an address makes the EA unit wait for the ALU
+([alu-to-ea-bubble.md](../pitfalls/alu-to-ea-bubble.md)).
 
 ```asm
+; not good: a data register as index
+    bra.s   .start
 .loop:
-    move.l  (a0,d1.l),d2    ; index in d1: avoid
-    addq.l  #4,d1           ; ALU steps the index
+    move.l  (a0,d1.l),d2
+    addq.l  #4,d1           ; the ALU steps the index
     add.l   d2,d3
+.start:
     dbra.l  d0,.loop
+
+; good: an address register as index
+    bra.s   .start2
+.loop2:
+    move.l  (a0,a1.l),d2
+    addq.l  #4,a1           ; the EA unit steps the index
+    add.l   d2,d3
+.start2:
+    dbra.l  d0,.loop2
 ```
 
-Right, the index in an address register:
+When the index only goes forward, `move.l (a0)+,d2` is simpler still.
 
-```asm
-.loop:
-    move.l  (a0,a1.l),d2    ; index in a1
-    addq.l  #4,a1           ; EA unit steps the index
-    add.l   d2,d3           ; ALU work in data registers
-    dbra.l  d0,.loop        ; counter in a data register
-```
-
-Simpler still when the index only walks forward: `move.l (a0)+,d2`.
-
-When an index has to be computed with ALU operations (a hash, a lookup
-from a data value), compute it in Dn, move it to An well before the access
-(at least 2 cycles earlier, G, coding guidelines rule 6), and address
-through the An.
+An index that needs a calculation (a hash, a value from the data): compute it in Dn,
+move it to An and use it at least 2 cycles later (G, coding guidelines rule 6).
 
 ## Evidence
 
-| Claim | Source | Core | Method |
-|---|---|---|---|
-| Always use An for pointers; An may also hold an index; avoid Dn as index; Dn holds the work variables of ALU operations | (G) | any | Answer to "Does pointers in address registers hold on loops that aren't a sieve?", 2026-12-11 |
-| A Dn written by the ALU and used for addressing costs a bubble (4 cycles instead of 2) | (G) | any | Coding guidelines, rule 6 |
+| Claim | Source |
+|---|---|
+| An for pointers and indexes, Dn for calculations | (G, 2026-12-11) |
+| A register that the ALU has just written costs 4 cycles instead of 2 when it is used in an address | (G) coding guidelines, rule 6 |
 
 ## When not to use
 
-No exceptions known. Where register pressure forces a Dn index, keep the
-last ALU write to it at least 2 cycles before the access (G).
+No exceptions known.

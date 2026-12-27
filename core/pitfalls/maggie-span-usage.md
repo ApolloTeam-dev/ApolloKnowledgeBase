@@ -7,15 +7,17 @@ origin: ai-assisted
 basis: [source-code]
 components: [saga-3d-maggie]
 applies_to:
-  core: "Core 12847"
+  core: "any"
   os: [any]
 tags: [maggie, 3d, span, cache, arbitration]
 related:
-  - core/saga-3d-maggie/registers.md
+  - core/saga-registers/maggie-3d.md
 sources:
   - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 15.7"
 ---
+
+**Not confirmed for Core 12991**: from the library source only.
 
 Programs use maggie.library, never the Maggie registers (WDrijver,
 2026-12-21; see

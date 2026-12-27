@@ -33,7 +33,7 @@ Copies 16 bytes and skips the transparent pixels of the source: a cookie cut wit
 | Syntax | Result |
 |---|---|
 | `MOVE16BM <nea>,<nea>` | writes every byte that is not 0 |
-| `MOVE16WM <nea>,<nea>` | writes every word that is not $F18F |
+| `MOVE16WM <nea>,<nea>` | writes every word that is not $F81F |
 
 The condition codes do not change.
 
@@ -67,5 +67,5 @@ The condition codes do not change.
 
 ## Do / Don't
 
-- DO use them to draw game graphics: byte pixels with colour 0, or 16-bit pixels with $F18F, as the transparent colour (G, coding guidelines).
+- DO use them to draw game graphics: byte pixels with colour 0, or 16-bit pixels with $F81F, as the transparent colour (G, coding guidelines).
 - DON'T use d16(An) as the destination (G, 2026-12-06).

@@ -1,103 +1,97 @@
 ---
-title: 68080 BANK prefix and register naming
+title: "BANK prefix: D8-D31 in the old integer instructions"
 type: reference
-owner: TuKo1982
-status: reviewed
+owner: WDrijver
+status: draft
 origin: ai-assisted
 basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12841"
+  core: alpha-beta
   os: [any]
-tags: [68080, bank, e-registers, b-registers, encoding]
+confirmed_on: "Core 12991"
+tags: [68080, bank, d8-d31, a8-a15, encoding, vasm, fpu]
 related:
   - core/cpu-68080/prm/integer/bank.md
   - core/cpu-68080/prm/programming-model.md
-  - core/pitfalls/bank-prefix-pitfalls.md
   - core/best-practices/use-all-32-registers.md
+  - core/cpu-68080/decoder-reading-rules.md
 sources:
-  - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 7.1"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
-  - "Project lesson 2026-12-fpu-bank-core-12969"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods (core/cpu-68080/decoder/index.md)"
+  - "Gunnar (core developer), D8-D31 and A8-A15: names and use, 2026-12-18 (relayed by WDrijver)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (BANK)"
 ---
 
 ## Summary
 
-The BANK prefix (`$71xx`) gives legacy instructions access to E0–E23. On a
-single-register operand both bank fields must be set.
+BANK is a 16-bit word in front of an old integer instruction that gives it access
+to D8-D31. It costs 2 bytes and no time. Newer integer instructions, AMMX and the
+FPU never take it (G).
 
 ## Details
 
-### Register naming
+### When you need it (G, 2026-12-26)
 
-- Team naming (G): D0–D31 and A0–A15, where E0–E7 = D8–D15, E8–E15 =
-  D16–D23, E16–E23 = D24–D31, and B0–B7 = A8–A15.
-- vasm still wants `e0`–`e23` and `b0`–`b7`.
+| Instruction | D8-D31 |
+|---|---|
+| Any old integer instruction | with BANK |
+| Instruction with its own `AA`, `BB`, `CC` or `LL` fields in the [decoder sheet](decoder/index.md): MOVS, MOVZ, MOVE2, MOVEH, MOVEX, MUL.L, DIV.L and others | without BANK; BANK is not allowed |
+| AMMX and FPU | never BANK |
+
+- D0-D7 need no BANK. Put the most used variables there: the code stays shortest.
+- BANK can also give a third operand. Ignore that for now: it is not fully tested
+  (G).
+- D8-D31 are not index registers (G, 2026-12-18).
 
 ### Encoding
 
-- BANK prefix `$71xx`, layout `0111 ccc1 SSCC AABB`.
-- AA banks the register **source**, BB the register **destination**:
-  `01` = E0–E7, `10` = E8–E15, `11` = E16–E23.
-- `$71xx` with SS ≠ 0 is illegal.
+`0111 ccc1 00CC AABB`: AA extends the source register, BB the destination.
 
-### When BANK is needed (G, 2026-12-26)
+| AA or BB | Registers |
+|---|---|
+| 00 | D0-D7 |
+| 01 | D8-D15 |
+| 10 | D16-D23 |
+| 11 | D24-D31 |
 
-- Old integer instructions need BANK to reach D8–D31. BANK allows any of
-  them to use all 32 data registers.
-- Instructions with their own AA, BB or CC fields (MOVS, MOVZ, MOVE2, MOVEH,
-  MOVEX, MUL.L, DIV.L) reach D0–D31 without it. Don't put BANK on them.
-- AMMX and FPU instructions never take BANK.
-- BANK costs no speed, only code size: keep the most used variables in
-  D0–D7.
-- The third operand that BANK can give is not fully tested yet: don't use it.
+- `ccc` and `CC` belong to the third operand: leave them 0.
+- With one register operand (`tst`, `clr`, `neg`, `not`, `ext`, `swap`, `scc`, the
+  counter of `dbra`) and with `#imm,Dn`, set AA and BB to the same value
+  (official).
 
-Older cores had gaps, see
-[bank-prefix-pitfalls.md](../pitfalls/bank-prefix-pitfalls.md). The whole
-coding style is in
-[use-all-32-registers.md](../best-practices/use-all-32-registers.md).
+```asm
+    dc.w    $7105           ; BANK, AA = BB = 01
+    tst.l   d1              ; tests D9
+    dc.w    $7105
+    add.l   #100000,d2      ; D10 = D10 + 100000
+```
 
-### Single register operand
+### Names in the assembler
 
-For instructions with one register operand (tst, clr, neg, not, ext, swap,
-scc, bitfields, the dbcc counter) and for `#imm,Rn`: **AA must equal BB**,
-for example `$7105`, `$710A`, `$710F` (official).
+vasm still uses older names: `e0`-`e23` for D8-D31 and `b0`-`b7` for A8-A15.
+Its BANK words for single operands and `#imm,Dn` can be wrong: see
+[vasm-68080-encoding-issues.md](../../toolchain/pitfalls/vasm-68080-encoding-issues.md).
 
-- AA alone: the plain Dn is used.
+### A8-A15
 
-### B registers
+Don't use them in programs yet: they need more testing (G, 2026-12-18).
 
-- Supported forms: `lea <ea>,Bn`, `lea (Bn),An`, `addq/subq #,Bn` (CCR unchanged) and
-  `cmp.l Bn,Dn`. B registers are fully usable as AMMX address registers.
-- `add.l Bn,Dn`, `move.l An,Bn`, `movea.l <ea>,Bn` and `move.l Bn,<ea>` are not
-  in the decoder sheet, which is leading: don't use them.
+### BANK in front of an FPU instruction
 
-### Task switches
+vasm writes BANK without a warning for an FPU instruction with an `e` register or
+with three operands. Don't use those forms. Use the new FPU encoding
+([fpu-format.md](prm/fpu/fpu-format.md)).
 
-E and B registers survive task switches only with the Apollo bit set (SR
-bit 11, per program) or under ApolloOS. See
-[prm/apollo-bit.md](prm/apollo-bit.md).
-
-### FPU
-
-**Never put BANK on an FPU instruction** (G, 2026-12-26; first announced for
-future cores on 2026-10-26). Use the new FPU encoding instead: it reaches
-FP0-FP31 and has three operands without BANK. The decoder sheet for Core
-12969 marks it as available, see [decoder/3dnow.md](decoder/3dnow.md).
-
-Test runs on Core 12969 agree: the core ignores BANK in front of an FPU
-instruction, without an exception, and the result is wrong. The new encoding
-gave right results in the same test. See
-[bank-prefix-pitfalls.md](../pitfalls/bank-prefix-pitfalls.md).
+To find them, look in the listing for a `$7xxx` word directly in front of an
+`$F2xx` word.
 
 ## Differences from AmigaOS / AROS / 68060
 
-- The 68000–68060 have no BANK prefix, no E and no B registers.
-- The PRM's BANK page says AA = BB for single operands; vasm 2.0f/2.0g does
-  not follow that. See [bank-prefix-pitfalls.md](../pitfalls/bank-prefix-pitfalls.md).
+- The 68000-68060 have no BANK and only D0-D7.
 
 ## Do / Don't
 
-- DO set AA = BB for single-register operands and `#imm,Rn`.
-- DON'T put a BANK prefix on FPU or AMMX instructions in new code, or on an
-  instruction that has its own AA, BB or CC fields.
+- DO set AA = BB for a single register operand.
+- DO check hand-written BANK words with a disassembler that knows the 68080.
+- DON'T put BANK on AMMX, FPU, or an instruction with its own register fields.

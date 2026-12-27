@@ -2,13 +2,14 @@
 title: "SAGA input registers: USB joypads, mouse wheel, DB9"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official, source-code]
 components: [general]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, input, joypad, usb, mouse, registers]
 related:
   - core/saga-registers/index.md
@@ -17,6 +18,7 @@ related:
 sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)"
+  - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -89,6 +91,10 @@ The "vanilla" DB9 ports, with the layout of JOY0DAT/JOY1DAT. The original's inde
 - Bit 10 = Firebutton 2
 - Bit  8 = Firebutton 3
 
+### What is confirmed for Core 12991
+
+The joypad and wheel registers: lowlevel.library and ApolloControllerTest of ApolloOS R10 use them (SRC).
+
 ## Differences from AmigaOS / AROS / 68060
 
 - Classic Amiga input is JOYxDAT, POTGO/POTINP and CIA bits, without USB, wheel or more than 3 buttons.
@@ -98,4 +104,4 @@ The "vanilla" DB9 ports, with the layout of JOY0DAT/JOY1DAT. The original's inde
 - DO prefer the library calls (ApolloLib) to direct access to these registers: a best practice, not a forced rule (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
 - DO test bit 0 (connected) before you trust a joypad register.
 - DO treat the wheel counter as signed and use the difference between two reads.
-- DON'T use `$DFF20A`/`$DFF20C` to tell DB9 devices from USB devices: they stayed 0 in a test on Core 12900 (see [usb-and-db9-input-share-registers.md](../pitfalls/usb-and-db9-input-share-registers.md)).
+- DON'T use `$DFF20A`/`$DFF20C` to tell DB9 devices from USB devices: they stayed 0 in a test (see [usb-and-db9-input-share-registers.md](../pitfalls/usb-and-db9-input-share-registers.md)).

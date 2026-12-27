@@ -1,74 +1,54 @@
 ---
-title: 68080 performance counters
+title: "68080 cycle counter: timing code with movec ccc"
 type: reference
 owner: TuKo1982
-status: reviewed
+status: draft
 origin: ai-assisted
-basis: [official, source-code]
+basis: [official]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12830-12841"
+  core: "any"
   os: [any]
-tags: [68080, counters, ccc, iep, movec, benchmark]
+tags: [68080, counters, ccc, movec, benchmark, timing]
 related:
   - core/cpu-68080/prm/integer/movec.md
-  - core/cpu-68080/prm/integer/movec.md
 sources:
-  - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 7.3 and 8.1"
+  - "AKB test programs tools/v4/tests/fpu-m68881 and tools/v4/tests/akbtest.h (akb_ccc)"
+  - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (update dec 2026)"
 ---
 
 ## Summary
 
-The clock cycle counter (CCC, `$809`) and the per-pipe instruction counters
-(IEP1–IEP3) are readable with `movec` in user mode.
+The clock cycle counter CCC (`$809`) counts clock cycles and can be read in user mode
+with `movec`.
 
 ## Details
 
-### Counters
-
-| Rc | Name | Use |
-|---|---|---|
-| `$809` | CCC | Clock cycles |
-| `$80A` | IEP1 | Instructions issued in pipe 1 |
-| `$80B` | IEP2 | Instructions issued in pipe 2 |
-| `$00C` | IEP3 | Instructions issued in pipe 3 (0 on cores with 2 pipes) |
-| `$808` | PCR | id `$0440`. Bit 0 = second pipe, bit 1 = FPU off |
-
-### Reading the cycle counter
-
 ```asm
-    movec   ccc,a6         ; CCC ($809) before
-    ; ... code to time ...
-    movec   ccc,d7
-    sub.l   a6,d7          ; cycles
+    movec   ccc,a1          ; before
+    ; ... the code to time ...
+    movec   ccc,d0          ; after
+    sub.l   a1,d0           ; cycles, including one MOVEC
 ```
 
-vasm accepts the counter only by name: `movec ccc,d7` assembles to
-`$4E7A 7809`, while `movec $809,d7` is an error ("illegal operand types").
-ApolloLib writes the instruction as `dc.w $4E7A,$x809` (SRC).
+- vasm takes the register by name only: `movec $809,d0` is an error.
+- In GCC inline assembler write the words: `.short 0x4e7a,0x0809` is
+  `movec ccc,d0`.
+- The counter has 32 bits: it wraps after about 43 seconds at 99 MHz. Add up shorter
+  pieces for longer runs.
+- Measure under `Disable()` for a few thousand cycles at most, and repeat the
+  measurement: the first pass fills the caches.
 
-- Measure under exec `Disable()`.
-- For whole-program timing, sum CCC deltas around each call in 64 bits: 32
-  bits wrap after about 43 s at 99 MHz.
-- From GCC inline assembler, use GNU syntax: `.short 0x4e7a,0x0809`
-  (`movec ccc,d0`), not `dc.w`.
+From the manual, not confirmed for Core 12991.
 
-### Counting pipes
-
-Run 6 independent `addq`/`subq` + `dbf`, 32001 turns (n instructions):
-
-- IEP2 < n/16: 1 pipe.
-- IEP3 ≥ n/16 and IEP1 + IEP2 < 7/8 n: 3 pipes.
-- Otherwise: 2 pipes.
+The manual also lists a counter for each pipe (IEP1 to IEP3) and the configuration
+register PCR: see [movec.md](prm/integer/movec.md).
 
 ## Differences from AmigaOS / AROS / 68060
 
-- These counters are 68080 specific. `movec` reads of them work in user
-  mode, unlike classic control registers.
+- The 68060 has no cycle counter, and `movec` is privileged there.
 
 ## Do / Don't
 
-- DO time code with CCC, on trained loops, under `Disable()`.
-- DON'T measure in supervisor mode with interrupts off: a fault there gurus.
-- DO probe an unknown core safely: install a temporary illegal-instruction
-  trap first. Reading 0 means no counters.
+- DO throw away the first pass, and take the lowest of several runs.
+- DON'T keep interrupts off for long measurements.

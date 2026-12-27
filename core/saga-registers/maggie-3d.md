@@ -2,17 +2,16 @@
 title: "SAGA Maggie 3D registers (official names)"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official, source-code]
 components: [saga-3d-maggie]
 applies_to:
-  core: "Core 12000+"
+  core: "any"
   os: [any]
 tags: [saga, maggie, 3d, texture, registers]
 related:
   - core/saga-registers/index.md
-  - core/saga-3d-maggie/registers.md
   - core/pitfalls/maggie-span-usage.md
   - core/best-practices/prefer-library-calls-for-saga-chips.md
 sources:
@@ -26,9 +25,11 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. This file gives the official names; the behaviour is in core/saga-3d-maggie/registers.md. **Programs use maggie.library, never these registers** (WDrijver, 2026-12-21): the layout can change in any future core. They are listed here for work on maggie.library itself.
+Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF250`–`$DFF28F`, with performance counters at `$DFF300`–`$DFF30F`. **Programs use maggie.library, never these registers** (WDrijver, 2026-12-21): the layout can change in any future core. They are listed here for work on maggie.library itself.
 
 ## Details
+
+**Not confirmed for Core 12991.** This page comes from the register documentation and library source code only.
 
 ### Registers
 
@@ -53,7 +54,7 @@ Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF2
 | `$DFF288` | TEXZZzz | W | 3D 32bit ZZZZzzzz |
 | `$DFF28C` | TEXdZZzz | W | 3D 32bit Delta ZZZZzzzz |
 
-Offsets from `$DFF250`, for comparison with the layout in [registers.md](../saga-3d-maggie/registers.md):
+Offsets from `$DFF250`:
 
 | Offset | Name (original) |
 |---|---|
@@ -89,6 +90,12 @@ From the maggie.library source (SRC):
 
 The library describes them as free-running.
 
+### How maggie.library drives it (SRC)
+
+- Textures are DXT1, with a mip chain. U, V and their deltas are 8:24, light is 8:8, depth is 16:16.
+- Per polygon it sets the deltas, mode, texture and size; per span the destination, U, V and light, and TEXSTRT last.
+- The quadratic registers (TEXdd...) keep old values: it clears them once.
+
 ## Differences from AmigaOS / AROS / 68060
 
 - Classic Amiga chipsets have no texture-mapping unit.
@@ -97,4 +104,4 @@ The library describes them as free-running.
 
 - DON'T program these registers in a program, in any execution mode (`os-takeover` included): use maggie.library. Its layout can change in any future core, and maggie.library follows it (WDrijver, 2026-12-21). The registers are listed here for work on maggie.library itself (see [prefer-library-calls-for-saga-chips.md](../best-practices/prefer-library-calls-for-saga-chips.md)).
 - DO write TEXSTRT (`$DFF25E`) last: it starts the span (library work only).
-- DO check core/saga-3d-maggie/registers.md and its pitfalls for the behaviour.
+- DO read [maggie-span-usage.md](../pitfalls/maggie-span-usage.md) before the CPU reads what Maggie has drawn.

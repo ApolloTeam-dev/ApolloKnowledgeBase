@@ -1,51 +1,47 @@
 ---
 title: 68080 FPU performance model
 type: reference
-owner: TuKo1982
-status: reviewed
+owner: WDrijver
+status: draft
 origin: ai-assisted
 basis: [core-developer]
 components: [cpu-68080]
 applies_to:
-  core: "Core 12841"
+  core: alpha-beta
   os: [any]
-tags: [68080, fpu, latency, throughput, scheduling, mac]
+confirmed_on: "Core 12991"
+tags: [68080, fpu, latency, throughput, scheduling, unrolling]
 related:
   - core/cpu-68080/prm/fpu-unit.md
   - core/cpu-68080/prm/fpu/fpu-format.md
   - core/best-practices/use-all-32-registers.md
 sources:
-  - "Gunnar (core developer), Simply 68080 coding guidelines, draft (2026-11-03)"
-  - "Gunnar (core developer), answers on the guidelines, 2026-11-24"
-  - "Gunnar (core developer), Simply 68080 coding guidelines, coding.txt retrieved 2026-12-04 (core/cpu-68080/coding-guidelines.md), rule 8"
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
 ---
 
 ## Summary
 
-The 68080 FPU is pipelined. Expect about 6 cycles latency for fadd and fmul,
-and unroll FPU code to cover it (G).
+The FPU runs in parallel with the integer units. FADD and FMUL have about 6 cycles
+latency: unroll FPU loops and use the 32 registers to cover it (G).
 
 ## Details
 
-- Gunnar's rule (G): **a pipelined unit showing more than 1 cycle per
-  instruction means the schedule is wrong.**
-- Gunnar's rule of thumb (G): expect about 6 cycles latency for fadd and
-  fmul, and unroll FPU code to cover it.
-- The coding guidelines (G, rule 8): "You have 32 FPU register. Use them to
-  avoid latency." See [coding-guidelines.md](coding-guidelines.md).
-- FP0-FP31 are reached with the new FPU encoding
-  ([prm/fpu/fpu-format.md](prm/fpu/fpu-format.md)). The old FPU instructions
+- Expect 6 cycles latency for FADD and FMUL (G, coding guidelines).
+- "Try to unroll FPU code to avoid the latency. You have 32 FPU register. Use them
+  to avoid latency." (G)
+- This is the exception to the rule not to unroll: integer loops gain nothing from
+  it ([code-size-and-placement.md](../best-practices/code-size-and-placement.md)).
+- Always use the new FPU encoding, which reaches FP0-FP31 and has three operands
+  (G, 2026-12-26): [fpu-format.md](prm/fpu/fpu-format.md). The old FPU instructions
   reach FP0-FP7 only.
 
 ## Differences from AmigaOS / AROS / 68060
 
-- The 68881/68882 are not pipelined. The 68080 FPU is, so independent chains
-  in flight keep it busy.
+- The 68881 and 68882 finish one operation before the next one starts. On the 68080
+  independent operations overlap.
 
 ## Do / Don't
 
-- DO unroll FPU code into independent chains to cover the latency (G).
-- DO spread those chains over FP0-FP31 (G, guidelines rule 8).
-- DO always use the new FPU encoding, not the old FPU instructions (G,
-  2026-12-26).
+- DO split a sum or product over several registers, and combine them at the end.
+- DON'T use the result of an FADD or FMUL in the next instruction in a hot loop.

@@ -13,7 +13,7 @@ tags: [maggie, 3d, library, textures, dxt1, rendering]
 related:
   - os/pitfalls/maggie-library-side-effects.md
   - os/libraries/maggie-library-functions.md
-  - core/saga-3d-maggie/registers.md
+  - core/saga-registers/maggie-3d.md
 sources:
   - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 15.1 and 15.3-15.8"

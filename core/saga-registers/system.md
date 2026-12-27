@@ -2,13 +2,14 @@
 title: "SAGA system registers: board ID, core revision, chip ID, SPI"
 type: reference
 owner: WDrijver
-status: reviewed
+status: draft
 origin: official
 basis: [official, source-code]
 components: [general]
 applies_to:
-  core: "Core 12000+"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, board-id, version, registers]
 related:
   - core/saga-registers/index.md
@@ -17,6 +18,7 @@ sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "ApolloOS source, github.com/ApolloTeam-dev/ApolloOS.R10 arch/m68k-amiga/hidd/sagagfx/sagagfx_hw.h, commit ca5ef46 (2025-06-10)"
   - "WDrijver (maintainer), answers on the SAGA register documentation, 2026-11-04"
+  - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
 
@@ -47,22 +49,25 @@ Bits 15–8: board (card) ID. Bits 7–0: CPU clock multiplier.
 
 | ID | Board | Source |
 |---|---|---|
-| $01 | V2-V600 (legacy) | ApolloOS |
-| $02 | V2-V500 (legacy) | ApolloOS |
 | $03 | V4 Firebird (A500); also Salamander (Firebird on an A2000 adapter) and Phoenix (Firebird on an A1000 adapter) | WDrijver, original |
 | $04 | V4 IceDrake (A1200) | WDrijver, original |
 | $05 | V4 Standalone | WDrijver, original |
-| $06 | V2-V1200 (legacy) | ApolloOS |
 | $07 | V4 Manticore (A600) | WDrijver, original |
 | $08 | V4 UniCorn (A6000) | WDrijver, ApolloOS |
 
-The original's list says 1 = V600, 2 = V500, 6 = V1200 without "V2", and lacks `$08`. ApolloOS marks `$09` as future.
+The original's list lacks `$08`. Other IDs are not V4 boards.
 
 All V4 boards run the same core: the board ID tells the board, not different SAGA features (see [hardware/index.md](../../hardware/index.md)).
 
 ### Other registers
 
-CORE REVISION, CHIP ID and the SPI registers have no description in the original. SPI WRITE (`$DFF3F8`) is marked R there, which is unlikely for a write register.
+- CORE REVISION (`$DFF3EA`): the number of the running core, as a word (SRC). It can differ from the number in the file name of the core.
+- The CPU clock is the multiplier times 7.09379 MHz (SRC): x14 is 99.3 MHz.
+- CHIP ID and the SPI registers have no description in the original. SPI WRITE (`$DFF3F8`) is marked R there, which is unlikely for a write register.
+
+### What is confirmed for Core 12991
+
+`$DFF3FC` and `$DFF3EA`: ApolloOS R10 shows clock and core number from them (SRC). The other registers come from the original only.
 
 ## Differences from AmigaOS / AROS / 68060
 

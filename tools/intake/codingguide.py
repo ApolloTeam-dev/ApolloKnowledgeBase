@@ -37,7 +37,10 @@ OUTFILE = "core/cpu-68080/coding-guidelines.md"
 WATCH = "sources/official/watch.json"
 URL = "http://apollo-core.com/coding.txt"
 OWNER = "WDrijver"
-CORE = "any"
+with open(os.path.join(ROOT, "tools/cores.json"), encoding="utf-8") as _f:
+    _CORES = json.load(_f)
+LABEL = "alpha-beta" if _CORES["test"] else "official"
+CORE = (_CORES["test"] or _CORES["official"])["core"]
 
 
 def retrieved():
@@ -120,7 +123,7 @@ def build():
     lines = ["---", f'title: "{title} (core developer)"', "type: reference",
              f"owner: {OWNER}", "status: draft", "origin: official",
              "basis: [core-developer]", "components: [cpu-68080]", "applies_to:",
-             f'  core: "{CORE}"', "  os: [any]",
+             f"  core: {LABEL}", "  os: [any]", f'confirmed_on: "{CORE}"',
              "tags: [68080, coding-guidelines, optimisation, gunnar]", "related:",
              "  - core/cpu-68080/index.md", "  - core/cpu-68080/decoder/index.md",
              "  - core/cpu-68080/prm/index.md",
@@ -145,8 +148,8 @@ def build():
              "as a pull request when the published text changes.",
              "- Gunnar's wording is kept as it is, including typing errors. The "
              "headings are added for navigation; each part's text is in a text block.",
-             "- The text names no core. Instructions it recommends may not exist "
-             "in every core: check [decoder/index.md](decoder/index.md) (implemented "
+             "- The text names no core. Some instructions it names, such as MOVE32, are "
+             "only planned: check [decoder/index.md](decoder/index.md) (implemented "
              "or planned) and [prm/index.md](prm/index.md).",
              f"- Gunnar's additions that are not in the published text yet are in "
              f"`{ADDITIONS}`, relayed by WDrijver. They follow the original, under "

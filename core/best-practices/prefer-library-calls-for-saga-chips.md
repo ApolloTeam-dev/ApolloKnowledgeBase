@@ -4,11 +4,12 @@ type: best-practice
 owner: WDrijver
 status: reviewed
 origin: ai-assisted
-basis: [other]
+basis: [core-developer, other]
 components: [saga-audio-arne, saga-video-isabelle, saga-3d-maggie]
 applies_to:
-  core: "any"
+  core: alpha-beta
   os: [any]
+confirmed_on: "Core 12991"
 tags: [saga, arne, isabelle, maggie, library, apollolib, maggie-library, registers]
 related:
   - core/saga-registers/index.md
@@ -18,6 +19,7 @@ related:
   - core/saga-video-isabelle/index.md
   - core/saga-3d-maggie/index.md
 sources:
+  - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
   - "WDrijver (maintainer), library calls for the SAGA chips, 2026-11-04"
   - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
   - "maggie.library, github.com/RMortenB/MaggieLibrary (the author's source, golden source)"
@@ -27,16 +29,17 @@ sources:
 ## Goal
 
 Code that keeps working when the SAGA hardware or its use changes. A library
-call hides register layouts, core differences and setup order, so the
+call hides register layouts and setup order, so the
 program doesn't depend on them.
 
 ## Technique
 
 | Chip | Use | Strength | Source |
 |---|---|---|---|
-| Maggie (SAGA 3D) | maggie.library | **Required** (WDrijver, 2026-12-21) | github.com/RMortenB/MaggieLibrary (the author's source, golden source) |
+| Maggie (SAGA 3D) | maggie.library | **Required** (G, coding guidelines; WDrijver, 2026-12-21) | github.com/RMortenB/MaggieLibrary (the author's source, golden source) |
+| PIP (picture in picture, part of Isabelle) | ApolloLib | **Required** (G, coding guidelines: "Never code pip directly - Always use Library") | github.com/WDrijver/ApolloCrossDev, `Projects/ApolloLib`. It loads and switches a PIP; position and format are not covered yet: ask the user |
 | Arne (SAGA audio) | ApolloLib | Preferred (WDrijver, 2026-11-04) | github.com/WDrijver/ApolloCrossDev, `Projects/ApolloLib` |
-| Isabelle (SAGA video) | ApolloLib | Preferred (WDrijver, 2026-11-04) | github.com/WDrijver/ApolloCrossDev, `Projects/ApolloLib` |
+| Isabelle (SAGA video), all but PIP | ApolloLib | Preferred (WDrijver, 2026-11-04) | github.com/WDrijver/ApolloCrossDev, `Projects/ApolloLib` |
 
 ### Maggie: maggie.library only
 
@@ -56,13 +59,17 @@ execution mode, `os-takeover` (games, demos) included (WDrijver,
 So never write code that programs the Maggie registers, not even in a
 snippet, a benchmark or a "faster" variant, and don't suggest it. When
 maggie.library seems to lack something, say so and point to the author's
-repository; don't fill the gap with register writes. The register pages
-([core/saga-registers/maggie-3d.md](../saga-registers/maggie-3d.md),
-[core/saga-3d-maggie/registers.md](../saga-3d-maggie/registers.md)) exist
+repository; don't fill the gap with register writes. The register page
+([core/saga-registers/maggie-3d.md](../saga-registers/maggie-3d.md)) exists
 for work on maggie.library itself.
 
 ### Arne and Isabelle: ApolloLib preferred
 
+- Two things the core developer asks for in any case (G, coding guidelines): play
+  every sound with SAGA DMA, without mixing by the CPU, AHI or SDL mixer; and use
+  the hardware pointer sprite instead of drawing a pointer with the CPU.
+- For a game screen, writing the mode (`$DFF1F4`) and the picture address
+  (`$DFF1EC`) directly is fine (G).
 - An official library for Arne and Isabelle is in development. Until it is
   released, ApolloLib is the best choice for library calls to Arne and
   Isabelle. It is described in
@@ -79,15 +86,16 @@ for work on maggie.library itself.
 
 ## Evidence
 
-| Variant | Measurement | Core | Test setup |
-|---|---|---|---|
-| maggie.library instead of the Maggie registers | Required: the registers can change in any future core | any | Statement (WDrijver, 2026-12-21) |
-| ApolloLib instead of the Arne and Isabelle registers | Preferred: a best practice, not a forced rule | any | Statement (WDrijver, 2026-11-04) |
+| Claim | Source |
+|---|---|
+| Never program Maggie or PIP directly | (G) coding guidelines, SAGA part |
+| The Maggie registers can change in any future core | WDrijver, 2026-12-21 |
+| ApolloLib for Arne and Isabelle: a best practice, not a forced rule | WDrijver, 2026-11-04 |
 
 ## When not to use
 
-- **Maggie: never.** The only code that programs the Maggie registers is
-  maggie.library itself.
+- **Maggie and PIP: never.** Only maggie.library, ApolloLib and the OS program
+  those registers.
 - **Arne and Isabelle:** this is a best practice, not a rule. Direct
   register access stays allowed, for example in `os-takeover` code (games,
   demos) or where ApolloLib has no call for what you need. When you write to

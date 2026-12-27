@@ -348,14 +348,14 @@ PAGES = [
          "cut without a mask. The manual calls them MOVE16BM and MOVE16WM.",
          [("VMOVE16.bm", "`MOVE16BM <nea>,<nea>`", "writes every byte that is not 0"),
           ("VMOVE16.wm", "`MOVE16WM <nea>,<nea>`", "writes every word that is not "
-           "$F18F")],
+           "$F81F")],
          None,
          [F_VEA, "- With a register as destination nothing is masked: all 16 bytes "
           "are written."],
          [("VMOVE16.bm", "move16bm (a0)+,(a1)+", 0x0ED8, 0xC419),
           ("VMOVE16.wm", "move16wm (a0)+,(a1)+", 0x0ED8, 0xD419)],
          ["- DO use them to draw game graphics: byte pixels with colour 0, or 16-bit "
-          "pixels with $F18F, as the transparent colour (G, coding guidelines).",
+          "pixels with $F81F, as the transparent colour (G, coding guidelines).",
           "- DON'T use d16(An) as the destination (G, 2026-12-06)."],
          ["vmove16", "mask", "graphics", "cookie-cut"]),
     Page("move16c", "VMOVE16C: move 0 to 16 bytes",
@@ -379,7 +379,7 @@ PAGES = [
          [("VMOVE16C.BM", "`MOVE16CBM Dn,<nea>,<nea>`", "writes the bytes below the "
            "count that are not 0"),
           ("VMOVE16C.WM", "`MOVE16CWM Dn,<nea>,<nea>`", "writes the bytes below the "
-           "count whose word is not $F18F")],
+           "count whose word is not $F81F")],
          None,
          [F_VEA, "- `Reg-count(5)`: the count register D0-D31, with its highest bit "
           "in bit 11 and the low four bits in bits 15-12.",
