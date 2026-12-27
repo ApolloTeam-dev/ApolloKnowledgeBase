@@ -101,9 +101,8 @@ The [decoder map](../cpu-68080/decoder/index.md) shows the sheet of
 
 - On Core 12900, FstoreM and FloadM can't replace FMOVEM yet. Say so in the
   code when you have to use FMOVEM there.
-- The sheet of 2026-12-26 does not say whether DATASTM and DATALDM count
-  registers the way VSTOREM and VLOADM do (Count + 1). Test it on the target
-  core before you rely on it.
+- DATASTM and DATALDM count like VSTOREM and VLOADM: Count is the number of
+  registers minus 1 ([datastm.md](../cpu-68080/prm/ammx/datastm.md)).
 - Before you encode any of these by hand, read
   [decoder-reading-rules.md](../cpu-68080/decoder-reading-rules.md).
 

@@ -48,12 +48,11 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | Registers (D, A, B, E, FP) | [programming-model.md](programming-model.md) |
 | Integer unit, BANK, 3 operands | [integer-unit.md](integer-unit.md) |
 | Floating point unit | [fpu-unit.md](fpu-unit.md) |
-| AMMX unit and vector types | [ammx-unit.md](ammx-unit.md) |
 | B registers | [b-registers.md](b-registers.md) |
 | Apollo bit (SR bit 11) | [apollo-bit.md](apollo-bit.md) |
 | Condition codes | [condition-codes.md](condition-codes.md) |
 | Address modes `<ea>`, `<nea>`, `<vea>` | [address-modes.md](address-modes.md) |
-| AMMX instruction format, <vea> modes | [ammx/ammx-format.md](ammx/ammx-format.md) |
+| AMMX: registers, format, all instructions | [ammx/ammx-format.md](ammx/ammx-format.md) |
 | Apollo FPU 3-operand format | [fpu/fpu-format.md](fpu/fpu-format.md) |
 | Superscalar pipes | [superscalar.md](superscalar.md) |
 | Instruction fusing | [instruction-fusing.md](instruction-fusing.md) |
@@ -63,6 +62,51 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | Optimizing | [optimizing.md](optimizing.md) |
 | Trace | [trace.md](trace.md) |
 | Specifications, documentation and tools links | [specs.md](specs.md) |
+
+### AMMX instructions
+
+| Instruction | Result | Page |
+|---|---|---|
+| VAND | d = (ea) AND b | [vlogic.md](ammx/vlogic.md) |
+| VOR | d = (ea) OR b | [vlogic.md](ammx/vlogic.md) |
+| VEOR | d = (ea) EOR b | [vlogic.md](ammx/vlogic.md) |
+| VANDN | d = NOT (ea) AND b: the first operand is inverted | [vlogic.md](ammx/vlogic.md) |
+| VNOR | d = NOT ((ea) OR b) | [vlogic.md](ammx/vlogic.md) |
+| VADD.B | 16 bytes: d = (ea) + b, wraps around | [vadd.md](ammx/vadd.md) |
+| VADD.W | 8 words: d = (ea) + b, wraps around | [vadd.md](ammx/vadd.md) |
+| VADDus.B | 16 unsigned bytes: d = min(255, (ea) + b) | [vadd.md](ammx/vadd.md) |
+| VADDus.W | 8 unsigned words: d = min(65535, (ea) + b) | [vadd.md](ammx/vadd.md) |
+| VSUB.B | 16 bytes: d = b - (ea), wraps around | [vsub.md](ammx/vsub.md) |
+| VSUB.W | 8 words: d = b - (ea), wraps around | [vsub.md](ammx/vsub.md) |
+| VSUBus.B | 16 unsigned bytes: d = max(0, b - (ea)) | [vsub.md](ammx/vsub.md) |
+| VSUBus.W | 8 unsigned words: d = max(0, b - (ea)) | [vsub.md](ammx/vsub.md) |
+| VAVG.B | 16 unsigned bytes: d = ((ea) + b + 1) >> 1 | [vavg.md](ammx/vavg.md) |
+| VMUL88 | 8 signed words: d = bits 23-8 of (ea) x b | [vmul.md](ammx/vmul.md) |
+| VMULHW | 8 signed words: d = bits 31-16 of (ea) x b | [vmul.md](ammx/vmul.md) |
+| VMULLW | 8 signed words: d = bits 15-0 of (ea) x b | [vmul.md](ammx/vmul.md) |
+| VMULA | 4 pixels, each colour byte: d = (ea) + ((alpha x b) >> 8), at most 255 | [vmula.md](ammx/vmula.md) |
+| VLSR1 | d = (ea) >> 1, 0 into bit 127 | [vshift.md](ammx/vshift.md) |
+| VLSL1 | d = (ea) << 1, 0 into bit 0 | [vshift.md](ammx/vshift.md) |
+| BSEL | d = ((ea) AND b) OR (d AND NOT b) | [bsel.md](ammx/bsel.md) |
+| C2P | word n of d = bit 7-n of the 16 bytes of (ea) | [c2p.md](ammx/c2p.md) |
+| P2C | bit 7-n of the 16 bytes of d = word n of (ea) | [c2p.md](ammx/c2p.md) |
+| MERGEB | d:d+1 = b0, a0, b1, a1, ... (bytes) | [merge.md](ammx/merge.md) |
+| MERGEW | d:d+1 = b0, a0, b1, a1, ... (words) | [merge.md](ammx/merge.md) |
+| MERGEL | d:d+1 = b0, a0, b1, a1, ... (longs) | [merge.md](ammx/merge.md) |
+| PACKPIX | 8 pixels of b and d to 8 RGB565 words at (ea) | [packpix.md](ammx/packpix.md) |
+| UNPACKPIX | 8 RGB565 words of (ea) to 8 pixels in d:d+1 | [packpix.md](ammx/packpix.md) |
+| PACKUSWB | 16 bytes at (ea): the 8 words of d, then the 8 words of b, each limited to 0-255 | [packuswb.md](ammx/packuswb.md) |
+| UNPACKBUSW | 16 words in d:d+1: the 16 bytes of (ea), zero-extended | [packuswb.md](ammx/packuswb.md) |
+| SPLATB | 16 bytes: d = the byte of (ea), repeated | [splat.md](ammx/splat.md) |
+| SPLATW | 8 words: d = the word of (ea), repeated | [splat.md](ammx/splat.md) |
+| SPLATL | 4 longs: d = the long of (ea), repeated | [splat.md](ammx/splat.md) |
+| STOREMask | byte n of (ea) = byte n of b where bit 15-n of the mask is 1; the other bytes stay as they are | [storemask.md](ammx/storemask.md) |
+| VLOADM | Count + 1 registers from StartReg on = memory | [vloadm.md](ammx/vloadm.md) |
+| VSTOREM | memory = Count + 1 registers from StartReg on | [vloadm.md](ammx/vloadm.md) |
+| DATASTM | memory = Count + 1 longs from StartReg on | [datastm.md](ammx/datastm.md) |
+| DATALDM | Count + 1 data registers from StartReg on = longs from memory | [datastm.md](ammx/datastm.md) |
+| TEX | Dn = byte at An + X + Y x Dm | [tex.md](ammx/tex.md) |
+| REX | byte at An + X + Y x Dm = Dn | [tex.md](ammx/tex.md) |
 
 ### Integer instructions
 
@@ -103,30 +147,6 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 | SUBQ | Sub Quick | Subtracts data from destination. | [integer/subq-bn.md](integer/subq-bn.md) |
 | TOUCH | Touch data | Preload data cache. | [integer/touch.md](integer/touch.md) |
 
-### AMMX instructions
-
-| Mnemonic | Name | Short | File |
-|---|---|---|---|
-| AMMX | Apollo Multi Media eXtension |  | [ammx/ammx-format.md](ammx/ammx-format.md) |
-| BSEL | Bit Select | Bitwise selection from &lt;vea&gt; , taken if b=1 | [ammx/bsel.md](ammx/bsel.md) |
-| C2P | Chunky to Planair | Chunky to planar conversion. | [ammx/c2p.md](ammx/c2p.md) |
-| LSdQ | Logical Shift Quad | 64 Bit shift left or right. | [ammx/lsdq.md](ammx/lsdq.md) |
-| PACK3216 | Pack 32 bit color to 16 bit color | Pack 32 Bit ARGB data into 16 Bit RGB565 | [ammx/pack3216.md](ammx/pack3216.md) |
-| PACKUSWB | Pack Unsigned Saturated signed Word to Byte | Pack 2x4 signed words into 8 unsigned byte, saturate to 0..255 | [ammx/packuswb.md](ammx/packuswb.md) |
-| PADD | Vector add | Vector add. | [ammx/padd.md](ammx/padd.md) |
-| PAND | Vector and | Bitwise logical operation. | [ammx/pand.md](ammx/pand.md) |
-| PANDN | Vector and not | Bitwise logical operation, vea bits get flipped before logical “and” operation. Result is stored in d. | [ammx/pandn.md](ammx/pandn.md) |
-| PAVGB | Vector average | Average 8 unsigned bytes with 8 unsigned bytes. | [ammx/pavgb.md](ammx/pavgb.md) |
-| PEOR | Vector eor | Bitwise logical operation. | [ammx/peor.md](ammx/peor.md) |
-| PMUL | Vector multiply | Vector multiply short | [ammx/pmul.md](ammx/pmul.md) |
-| PMULA | Vector multiply | 32bit color vector multiply and add. (64bit, so 2 32bit pixels) | [ammx/pmula.md](ammx/pmula.md) |
-| POR | Vector or | Bitwise logical operation. | [ammx/por.md](ammx/por.md) |
-| PSUB | Vector subtract | Vector subtract. | [ammx/psub.md](ammx/psub.md) |
-| REX | Reverse Texture | Move byte to array An (screenpt) at position Ax,Ay | [ammx/rex.md](ammx/rex.md) |
-| STOREILM | Store Inverted Long masked register into memory | Store 8 byte from register-b in memory when its mask=0 | [ammx/storeilm.md](ammx/storeilm.md) |
-| TEX | Texture, sizeable without modular | Gets a byte from array An (texture) from position Ax,Ay | [ammx/tex.md](ammx/tex.md) |
-| UNPACK1632 | Unpack 16 bit color to 32 bit color | Unpack 16 Bit RGB565 data into 32 Bit ARGB. | [ammx/unpack1632.md](ammx/unpack1632.md) |
-
 ### Floating point instructions
 
 | Mnemonic | Name | Short | File |
@@ -147,10 +167,9 @@ The Apollo 68080 Programmer's Reference Manual (PRM), converted for AI agents. I
 
 ### Instruction lists of the original
 
-The original lists the instructions per unit; those that the current core no longer has are left out. Flag `p`: reading is not privileged on the 68080.
+The original lists the instructions per unit. Its AMMX list is left out: it names the removed 64-bit unit. Flag `p`: reading is not privileged on the 68080.
 
 - Integer Instructions: addiw.l, addq bn, bank, bcc.s+, bra.s+, bsr.s+, clr, cmp bn, cmpiw.l, dbcc.l, div, extub/w, lea bn, mac, move, movea bn, move sr p, move2, move8/ 16/32, move8/ 16/32 bm/wm, move16, mov16c, move16cwm, movec p, moveh, movex, moviw.l, movs, movz, movz2, mul, perm, subq bn, touch
-- Ammx Instructions: bsel, c2p, lsdq, pack3216, packuswb, padd, pand, pandn, pavg, peor pnot (grayed out), pmul, pmula, por, psub, rex, storeilm, tex, unpack1632
 - Floating Point Instructions: fdbcc.l, fmove fstorei (grayed out) floadi (grayed out), fmove(u)rz, fmovem, fadd, fdiv, fmul, fsub, fsqrt
 
 ## Differences from AmigaOS / AROS / 68060

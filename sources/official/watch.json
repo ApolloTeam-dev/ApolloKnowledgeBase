@@ -18,7 +18,7 @@
       "converter": "tools/intake/cpudecoder.py",
       "generated": "core/cpu-68080/decoder",
       "retrieved": "2026-12-27",
-      "core": "Core 12981"
+      "core": "Core 12991"
     }
   ]
 }

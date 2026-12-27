@@ -187,7 +187,7 @@ def covered():
     slots = [("alpha-beta", cores["test"]), ("official", cores["official"])]
     slots = [(label, c) for label, c in slots if c]
     for label, c in slots:
-        if CORE_NUMBER in (c["core"].split()[1], c.get("reports", " ").split(" ")[1]):
+        if CORE_NUMBER in (c["core"].split()[1], (c.get("reports") or c["core"]).split()[1]):
             return label, c
     if CORE_NUMBER:
         # Never label a page for a core that nobody declared.
