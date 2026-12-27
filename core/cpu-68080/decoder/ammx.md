@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -44,7 +44,7 @@ The AMMX opcodes as decoded by development Core 12969. AMMX instructions issue o
 | SPLATL | `1111 111A 0D EA(6)` | `1000 Reg-Dest(4) 0000 0001` | yes |  |  |
 | DATALDM | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0010` | yes |  | works on dataregs!! |
 | VLOADM | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0011` | yes |  | Count =0 => 1 reg , count!= means more regs |
-| STOREBitMask B,mask,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0000 0100` | yes |  | mask reg is datareg |
+| STOREMask B,mask,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Mask(4) 0000 0100` | yes |  | mask reg is datareg |
 | VSTOREM B-D,(Ea) | `1111 111A BD EA(6)` | `StartReg(4) Count Repeat(4) 0000 0101` | yes |  | these instructions are all write to memory |
 | PACKUSWB B,D,(ea) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0110` | yes |  |  |
 | PACKPIX B.D(EA) | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0000 0111` | yes |  |  |

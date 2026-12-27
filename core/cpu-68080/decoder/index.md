@@ -11,7 +11,7 @@ applies_to:
   os: [any]
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -59,8 +59,8 @@ The colour of the "1st p" column, and what the files say for it:
 
 ### Counts
 
-- Integer forms: 303; AMMX: 40; NEWFPU: 16; FPU: 72.
-- Planned, not yet implemented (16): CLR32, MOVZ2.B, MOVZ2.W, VMOVE8.bm (AMMX), VMOVE8.wm (AMMX), VMOVE32.bm (AMMX), VMOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, VMOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), FSUBR (ea),FB,FD.
+- Integer forms: 301; AMMX: 40; NEWFPU: 16; FPU: 72.
+- Planned, not yet implemented (14): CLR32, VMOVE8.bm (AMMX), VMOVE8.wm (AMMX), VMOVE32.bm (AMMX), VMOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, VMOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), FSUBR (ea),FB,FD.
 - Forms that can issue in the second (and third) pipe: 128, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
 
 ## Differences from AmigaOS / AROS / 68060

@@ -13,7 +13,7 @@ tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-26"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for development Core 12969, from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -34,7 +34,7 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (82 forms)
+### Opcodes (80 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe | Remark in the sheet |
 |---|---|---|---|---|---|
@@ -57,7 +57,7 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | SUBI.L | `0000 0100 10 EA(6)` | `32bit mask(16)` | yes | yes |  |
 | CMP2.L (ea),Rn | `0000 0100 11 EA(6)` | `Reg-B(4) 0000 0000 0000` | yes |  |  |
 | CHK2.L (ea),Rn | `0000 0100 11 EA(6)` | `Reg-B(4) 1000 0000 0000` | yes |  |  |
-| VMOV16Count (AMMX) | `0000 0100 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count is datareg |
+| VMOVE16C (AMMX) | `0000 0100 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count is datareg |
 | ADDI.B | `0000 0110 00 EA(6)` | `16bit mask(16)` | yes | yes |  |
 | ADDI.W | `0000 0110 01 EA(6)` | `16bit mask(16)` | yes | yes |  |
 | ADDI.L | `0000 0110 10 EA(6)` | `32bit mask(16)` | yes | yes |  |
@@ -72,13 +72,13 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | EORI to SR | `0000 1010 0111 1100` | `16bit mask(16)` | yes |  |  |
 | EORI.L | `0000 1010 10 EA(6)` | `32bit mask(16)` | yes | yes |  |
 | CAS.B | `0000 1010 11 EA(6)` | `0000 000 Reg(3) 00 0 reg(3)` | yes |  |  |
-| VMOV16Count.BM (AMMX) | `0000 1010 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count using datareg |
+| VMOVE16C.BM (AMMX) | `0000 1010 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count using datareg |
 | CMPI.B | `0000 1100 00 EA(6)` | `16bit mask(16)` | yes | yes |  |
 | CMPI.W | `0000 1100 01 EA(6)` | `16bit mask(16)` | yes | yes |  |
 | CMPI.L | `0000 1100 10 EA(6)` | `32bit mask(16)` | yes | yes |  |
 | CAS.W | `0000 1100 11 EA(6)` | `0000 000 Reg(3) 00 0 reg(3)` | yes |  |  |
 | CAS2.W | `0000 1100 1111 1100` | `A Reg(3) 000 Reg(3) 00 0 reg(3)` | yes |  | A Reg Reg reg |
-| VMOVE16Count (AMMX) | `0000 1100 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count using datareg |
+| VMOVE16C (AMMX) | `0000 1100 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count using datareg |
 | MOVES.B | `0000 1110 00 EA(6)` | `Reg-B(4) D000 0000 0000` | yes |  |  |
 | MOVES.W | `0000 1110 01 EA(6)` | `Reg-B(4) D000 0000 0000` | yes |  |  |
 | MOVES.L | `0000 1110 10 EA(6)` | `Reg-B(4) D000 0000 0000` | yes |  |  |
@@ -95,8 +95,6 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | MOVE2.B | `0000 1110 00 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  | Can write Address and data regs |
 | MOVE2.W | `0000 1110 01 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  |  |
 | MOVE2.L | `0000 1110 10 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  |  |
-| MOVZ2.B | `0000 1110 00 nEA(6)` | `Reg-B(4) 0--- ---- ----` | planned |  |  |
-| MOVZ2.W | `0000 1110 01 nEA(6)` | `Reg-B(4) 0--- ---- ----` | planned |  |  |
 | VMOVE8.bm (AMMX) | `0000 1110 11 nEA(6)` | `1010 01AA BB EA-B(6)` | planned |  |  |
 | VMOVE8.wm (AMMX) | `0000 1110 11 nEA(6)` | `1011 01AA BB EA-B(6)` | planned |  |  |
 | VMOVE16.bm (AMMX) | `0000 1110 11 nEA(6)` | `1100 01AA BB EA-B(6)` | yes |  |  |
