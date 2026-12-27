@@ -12,7 +12,6 @@ applies_to:
 tags: [vasm, bank, ammx, encoding, branches, listing]
 related:
   - core/pitfalls/bank-prefix-pitfalls.md
-  - core/pitfalls/ammx-separate-load-and-store.md
   - toolchain/vasm-assembler.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 9.4"

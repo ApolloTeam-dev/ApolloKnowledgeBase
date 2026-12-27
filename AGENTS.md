@@ -38,6 +38,32 @@ relative to the knowledge base root.
 - **ApolloCrossDev**: the one and only toolchain
   (github.com/WDrijver/ApolloCrossDev).
 
+### One core: the current one
+
+This knowledge base describes **one core: Core 12981**, the latest alpha
+(the core register reports 12979). An alpha is a test release for the
+Apollo team; a beta is a test release for external testers. There is **no
+official core release yet**. When there is one, the knowledge base covers
+that release and the latest alpha or beta, and nothing else (WDrijver,
+2026-12-27).
+
+- The 128-bit design that started with Core 12969 removed instructions
+  that older documents, older code and your training data still use, such as
+  the AMMX instructions LOAD, STORE, PCMPcc, PMIN, PMAX, VPERM,
+  BFLY and MINTERM. An instruction that is not in
+  `core/cpu-68080/decoder/` does not exist, even when vasm accepts it or
+  other code uses it.
+- The cleanup of the older pages is under way. Until it is finished, a page
+  that names an older core in `applies_to.core` or `measured_on` may be
+  outdated: when it disagrees with `core/cpu-68080/decoder/` or
+  `core/cpu-68080/coding-guidelines.md`, those two are right. Tell the user.
+- A question about any other core: say that the knowledge base does not
+  support that core. Don't reconstruct an answer.
+- DON'T use this repository's git history, old branches or an archive of
+  removed pages as a source. What was removed is wrong for the current core.
+- A project's copy of the knowledge base (the submodule) can be old. At the
+  start of a session, compare it with `origin/main` and offer to update it.
+
 ---
 
 ## 2. Your knowledge is probably wrong here
@@ -132,8 +158,8 @@ you read.
 Follow `related:` links in a file's frontmatter when they are relevant to the
 task.
 
-DON'T read `lessons/` by default. Read it only when asked, or when writing a
-new lesson or distilling lessons into other files.
+DON'T read `lessons/`, except to write a new lesson or to distill one. It
+holds only lessons that wait to be distilled; they are not checked.
 
 ---
 
@@ -250,7 +276,9 @@ workaround in the knowledge base. Section 2 explains how to debug it.
   name someone else.
 - Never change the `status` of an existing file. Status changes are human
   decisions.
-- Never delete files. Deprecate them as described in `CONTRIBUTING.md`.
+- Information that is wrong for the current core is removed, not kept or
+  deprecated (`CONTRIBUTING.md` section 9). Remove pages only in a pull
+  request for that purpose.
 - All changes go through a pull request.
 
 ---

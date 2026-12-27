@@ -14,8 +14,8 @@ tags: [testing, remote, ash, acp, apolloexplorer, serial, capture, ffmpeg, power
 related:
   - core/cpu-68080/performance-counters.md
 sources:
-  - "lessons/2026-11-akb-verification.md"
-  - "lessons/2026-11-apolloexplorer.md"
+  - "Project lesson 2026-11-akb-verification"
+  - "Project lesson 2026-11-apolloexplorer"
   - "ApolloKnowledgeBase tools/v4/v4test.py and tools/v4/tests/ (2026-11-09)"
   - "ApolloOS-Port project, mk/card.mk and tools/ (WDrijver, 2026-10)"
   - "github.com/WDrijver/ApolloCrossDev Projects/ApolloLib/ApolloCrossDev_Debug.c"

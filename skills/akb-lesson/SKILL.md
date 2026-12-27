@@ -96,4 +96,5 @@ and uses "Submit a lesson"; paste the approved text there.
 github.com/ApolloTeam-dev/ApolloKnowledgeBase and paste the lesson.
 
 Tell the developer the pull request or issue link. A maintainer merges it;
-the team later distills it into best practices, pitfalls or guides.
+the team later distills it into best practices, pitfalls or guides, and then
+moves the lesson out of the knowledge base.

@@ -17,7 +17,7 @@ related:
   - os/apolloos-specific-on-v4.md
   - os/apolloos-and-amigaos-on-v4.md
 sources:
-  - "lessons/2026-12-apolloos-r10-rad.md"
+  - "Project lesson 2026-12-apolloos-r10-rad"
   - "ApolloOS-R10-Dev (private), docs/dev-workflow.md and the dev Startup-Sequence, 2026-12-09 to 2026-12-11"
   - "Measured on the ApolloOS-R10-Dev test V4, Core 12895 and 12899, 2026-12-09 to 2026-12-11: trial ROMs, library trials, power cycles over a switched plug"
 ---

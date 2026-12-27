@@ -21,7 +21,7 @@ sources:
   - "ApolloOS source: workbench/network/stacks/AROSTCP/bsdsocket/netinet/tcp_usrreq.c, tcp_output.c"
   - "AmiTCP_NG source (github.com/MW0MWZ/AmiTCP_NG): src/netinet/tcp_usrreq.c, src/net/ng_ifconfig.c"
   - "WDrijver/ApolloExplorer pull request #9"
-  - "lessons/2026-11-apolloexplorer.md"
+  - "Project lesson 2026-11-apolloexplorer"
 ---
 
 ## Symptom

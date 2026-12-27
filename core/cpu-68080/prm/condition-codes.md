@@ -37,4 +37,4 @@ Integer instructions set the integer condition codes, except with an address reg
 
 ## Do / Don't
 
-- DON'T branch on condition codes after an AMMX instruction: use PCMPcc with BSEL, PAND/PANDN or STOREILM.
+- DON'T branch on condition codes after an AMMX instruction: they do not set them.

@@ -60,7 +60,7 @@ toolchain/                  ApolloCrossDev
 guides/                     step-by-step how-tos
 examples/                   small, compiling, tested code
 conventions/                team coding style and process
-lessons/                    project retrospectives
+lessons/                    new lessons, until distilled
 ```
 
 | Folder | `type` |
@@ -259,7 +259,6 @@ official AKB finding.
 - **Other measurements** (toolchain, OS, libraries) do not depend on the
   core. An older one may stay as long as no newer one of the same thing
   exists, but it is provisional.
-- Lessons are dated records and keep their measurements.
 
 - `current_core` in `tools/schema.json` names the latest development core.
 - **One measurement per fact.** A file keeps at most one measurement of each
@@ -374,7 +373,10 @@ Lessons carry what a project learned back into the knowledge base.
    agent finds it. The lesson lists those files in `distilled_into`; CI
    checks that each one exists and names the lesson in its `sources`. A
    lesson without `distilled_into` is not distilled yet.
-6. Distilled lessons stay in place as history.
+6. **Archive.** A distilled lesson leaves `lessons/`: a maintainer moves it to
+   the team's private archive (section 9). The files it went into name it in
+   `sources` as "Project lesson YYYY-MM-project-name". `lessons/` is an
+   inbox, never a source for answers.
 
 ---
 
@@ -393,10 +395,21 @@ Lessons carry what a project learned back into the knowledge base.
 
 ---
 
-## 9. Deprecation
+## 9. Outdated information
 
-Do not delete outdated files. Set `status: deprecated`, fill in
-`superseded_by`, and add one line at the top of the body explaining why.
+The knowledge base holds only what is right for the current core (AGENTS.md
+section 1, WDrijver 2026-12-27). Information that a newer core makes wrong
+or redundant is removed from it: the whole page, or the part that no longer
+holds. No page is kept as history.
+
+- A maintainer stores the removed pages in the team's private archive, with
+  the core and the reason. The archive is for internal reference only. It is
+  not linked from here, and AI agents and the question page don't use it.
+- For a page generated from an official document, change its converter so that
+  it leaves the part out (for example `REMOVED` in
+  `tools/intake/prm68080.py`).
+- `status: deprecated` with `superseded_by` is only for a page that is still
+  right but whose topic moved to another page.
 
 ---
 

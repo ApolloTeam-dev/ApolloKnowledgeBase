@@ -17,7 +17,7 @@ sources:
   - "github.com/WDrijver/ApolloCrossDev GCC-6.50-Dev-Linux.sh"
   - "WDrijver (ApolloCrossDev maintainer), 2026-11-02"
   - "github.com/WDrijver/ApolloCrossDev pull request #38 (2026-11-25, fixes issue #32): the GCC-6.50 scripts install ndk-include (NDK 3.2) and ndk13-include, not ndk32-include or ndk39-include"
-  - "lessons/2026-11-lide-device.md (found the missing folders, 2026-11-24)"
+  - "Project lesson 2026-11-lide-device (found the missing folders, 2026-11-24)"
 ---
 
 ## Summary

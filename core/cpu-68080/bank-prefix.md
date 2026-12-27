@@ -18,7 +18,7 @@ related:
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 7.1"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
-  - "lessons/2026-12-fpu-bank-core-12969.md"
+  - "Project lesson 2026-12-fpu-bank-core-12969"
 ---
 
 ## Summary
@@ -88,8 +88,7 @@ FP0-FP31 and has three operands without BANK. The decoder sheet for Core
 Test runs on Core 12969 agree: the core ignores BANK in front of an FPU
 instruction, without an exception, and the result is wrong. The new encoding
 gave right results in the same test. See
-[bank-prefix-pitfalls.md](../pitfalls/bank-prefix-pitfalls.md) and
-[the lesson](../../lessons/2026-12-fpu-bank-core-12969.md).
+[bank-prefix-pitfalls.md](../pitfalls/bank-prefix-pitfalls.md).
 
 ## Differences from AmigaOS / AROS / 68060
 

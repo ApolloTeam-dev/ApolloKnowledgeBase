@@ -15,7 +15,7 @@ tags: [shell, amigados, semicolon, comment, remote-testing, local-transport, scr
 related:
   - os/best-practices/test-roms-and-boot-files-with-fallback.md
 sources:
-  - "lessons/2026-12-apolloos-r10-rad.md"
+  - "Project lesson 2026-12-apolloos-r10-rad"
   - "Measured on the ApolloOS-R10-Dev test V4 (DEV, Core 12900), 2026-12-15"
 ---
 

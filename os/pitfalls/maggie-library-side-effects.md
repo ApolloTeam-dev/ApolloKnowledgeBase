@@ -19,7 +19,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 15.2"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17)"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
-  - "lessons/2026-12-fpu-bank-core-12969.md"
+  - "Project lesson 2026-12-fpu-bank-core-12969"
 ---
 
 ## Symptom
@@ -51,8 +51,7 @@ After the first frame drawn with maggie.library:
   `fmove.s (a2)+,e18`, and `fmoverz.l e13,d3` (which does not exist on the
   V2). FPU instructions never take BANK (G, 2026-12-26). Core 12969 ignores
   the prefix: in test runs, the library's own `LoadMatrix` and `TransformH`
-  gave four wrong results out of four
-  ([lesson](../../lessons/2026-12-fpu-bank-core-12969.md)). A complete program was not tested.
+  gave four wrong results out of four. A complete program was not tested.
 
 ## Wrong
 
@@ -98,4 +97,4 @@ call. Run a draw with other tasks active.
 | The windowed sample sets the Apollo bit with `SetSR(0x800, 0x800)` | (SRC) | any | samples/Windowed |
 | No BANK prefix on FPU instructions in future cores | (G, 2026-10-26) | Future core | Statement |
 | No BANK on FPU instructions; always use the new FPU encoding | (G, 2026-12-26) | newest cores | Addition to the coding guidelines |
-| `LoadMatrix` and `TransformH` give wrong results; the same maths in the new FPU encoding is right | test runs, 2026-12-26 | Core 12969 | [Lesson](../../lessons/2026-12-fpu-bank-core-12969.md) |
+| `LoadMatrix` and `TransformH` give wrong results; the same maths in the new FPU encoding is right | test runs, 2026-12-26 | Core 12969 | Library routines called on their own |

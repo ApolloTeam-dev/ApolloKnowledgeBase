@@ -13,6 +13,10 @@ the platform correctly and to its full potential.
 
 ## What's inside
 
+It describes one core only: the latest one, **Core 12981 (alpha)**. There is no
+official core release yet. Information that a newer core makes outdated is
+removed.
+
 Four pillars of knowledge, each with reference files, best practices and
 pitfalls:
 
@@ -33,7 +37,7 @@ Cross-cutting folders:
 | `guides/` | Step-by-step how-tos |
 | `examples/` | Small, compiling, tested code |
 | `conventions/` | Team coding style and process |
-| `lessons/` | Project retrospectives |
+| `lessons/` | New project lessons, until they are distilled into the pillars |
 
 Supporting folders: `templates/` (templates for knowledge base files, code
 repositories and seed content), `sources/` (original official documents),

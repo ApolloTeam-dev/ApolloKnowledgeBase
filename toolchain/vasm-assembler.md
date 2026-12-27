@@ -12,12 +12,11 @@ tags: [vasm, assembly, ammx, devpac]
 related:
   - toolchain/index.md
   - toolchain/project-makefile.md
-  - toolchain/pitfalls/vasm-bare-load-directive.md
 sources:
   - "github.com/WDrijver/ApolloCrossDev Projects/_makefiles/Makefile"
   - "github.com/WDrijver/ApolloCrossDev GCC-6.50-Dev-Linux.sh"
   - "vasm documentation (Volker Barthelmann, Frank Wille)"
-  - "lessons/2026-11-akb-verification.md"
+  - "Project lesson 2026-11-akb-verification"
   - "Flype44, notes on writing AMMX code (the `machine ac68080` directive, untried GCC inline AMMX), hypotheses checked by WDrijver 2026-12-06"
   - "WDrijver, checks with vasm 2.0g and m68k-amigaos-as of ApolloCrossDev GCC-6.50-Dev (install of 2026-11-25), 2026-12-06"
 ---
@@ -63,18 +62,15 @@ Other useful options:
 `-m68080` and a `machine ac68080` line in the source are equivalent: with
 either, vasm accepts the 68080 and AMMX instructions and writes the same bytes;
 with neither it rejects them. Put the line first in the source, before any
-code (see [vasm-bare-load-directive.md](pitfalls/vasm-bare-load-directive.md)).
-CI assembles this block without `-m68080`:
+code. CI assembles this block without `-m68080`:
 
 ```asm
 ; kb:compile
 ; kb:opts -m68881 -opt-speed
-; kb:expect fe18 0801 fe09 8a14 fe19 a004
+; kb:expect 303d 0005
 	machine	ac68080
 	section	code,code
-	load	(a0)+,e0
-	paddusb	e1,e0,e2
-	store	e2,(a1)+
+	moviw.l	#5,d0
 	rts
 ```
 
@@ -92,29 +88,21 @@ the C objects.
 ### AMMX from C
 
 The GNU assembler of ApolloCrossDev (`m68k-amigaos-as -m68080`, which GCC
-uses for inline assembly) does not know the AMMX mnemonics: `load (%a0)+,%e0`
-gives "Unknown operator". GCC inline assembly therefore cannot contain AMMX
-mnemonics. Two ways work:
+uses for inline assembly) does not know the AMMX mnemonics, so GCC inline assembly cannot contain
+them. Two ways work:
 
 - Write the AMMX code in a `.s` file, assemble it with vasm and link the
   object with the C objects (below).
-- Assemble the AMMX lines with vasm (`-Fbin -L listing.txt`), and put the
-  words of the listing into the C source as `.short` data in inline assembly.
-  Keep the mnemonic next to each word as a comment. Fix the registers the
-  words use with register variables:
+- Put the instruction words into the C source as `.short` data in inline
+  assembly, with the mnemonic next to each word as a comment. Fix the
+  registers the words use with register variables.
 
-```c
-// kb:compile
-void copy8(const void *src, void *dst)
-{
-    register const void *a0 __asm("a0") = src;
-    register void *a1 __asm("a1") = dst;
-    __asm volatile(
-        ".short 0xfe10,0x0801\n"   /* load (a0),e0  (vasm -m68080) */
-        ".short 0xfe11,0x8004\n"   /* store e0,(a1) */
-        : : "a"(a0), "a"(a1) : "memory");
-}
-```
+**vasm 2.0f knows the AMMX of older cores, not that of the current one.** It
+still accepts, for example, LOAD and STORE, which the core no longer has, and
+the opcodes of other AMMX instructions have changed since. Take every AMMX opcode from
+[decoder/ammx.md](../core/cpu-68080/decoder/ammx.md), read with
+[decoder-reading-rules.md](../core/cpu-68080/decoder-reading-rules.md), and
+write it as `dc.w` when vasm's listing differs.
 
 ### Linking with C
 
@@ -145,10 +133,6 @@ _my_function:
 - DO use Motorola syntax.
 - DO pass `-m68080`, or start the source with `machine ac68080`, so 68080
   instructions are accepted.
-- DO write `load.q`, or put a `section` or `machine ac68080` line first: a
-  bare `load` before any of them is vasm's LOAD directive, and the
-  instruction is silently left out (see
-  [vasm-bare-load-directive.md](pitfalls/vasm-bare-load-directive.md)).
 - DO check the listing of code that writes to labels after a
   full-extension-format source, or address such destinations through a
   register.
@@ -157,5 +141,4 @@ _my_function:
   `moviw.l #$FFFF8123,d0`, not `#$8123`. vasm encodes all three the same
   (`$303D 8123`), but warns about `#$8123` ("using signed operand as
   unsigned", warning 2028).
-- DON'T invent AMMX mnemonics. Check `core/cpu-68080/`, or the `AMMX` folder
-  in ApolloCrossDev `Docs/`.
+- DON'T invent AMMX mnemonics. Check `core/cpu-68080/decoder/`.
