@@ -10,7 +10,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 12981"
+confirmed_on: "Core 12991"
 tags: [68080, ammx, bsel, mask, select]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md

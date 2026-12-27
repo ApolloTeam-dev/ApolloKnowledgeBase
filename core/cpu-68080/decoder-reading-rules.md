@@ -136,8 +136,9 @@ style XML misses inherited cell styles.
 - The sheet of 2026-12-26 names no core. It belongs to Core 12969, the
   current development core since 2026-12-26 (WDrijver). It is not the
   sheet for Core 12900.
-- The sheet of 2026-12-27 names no core either. It is labelled Core 12981,
-  the current alpha (WDrijver, 2026-12-27).
+- The sheet of 2026-12-27 names no core either. It is labelled with the
+  current core. Every AMMX instruction in it was tested on that core and works
+  as the sheet encodes it.
 
 ## Differences from AmigaOS / AROS / 68060
 

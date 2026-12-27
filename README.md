@@ -13,7 +13,7 @@ the platform correctly and to its full potential.
 
 ## What's inside
 
-It describes one core only: the latest one, **Core 12981 (alpha)**. There is no
+It describes one core only: the latest one, **Core 12991 (beta)**. There is no
 official core release yet. Information that a newer core makes outdated is
 removed.
 

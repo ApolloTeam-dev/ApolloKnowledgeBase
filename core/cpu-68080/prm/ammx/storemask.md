@@ -10,7 +10,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 12981"
+confirmed_on: "Core 12991"
 tags: [68080, ammx, mask, storeilm, storem2, storemask, transparency]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
