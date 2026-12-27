@@ -131,7 +131,7 @@ shown as in the sheet, with bit 6 = 0 (rule 1).
 
 | Instruction | Sheet 5 | 2026-12-26 |
 |---|---|---|
-| STOREBitMask (was STOREM2) | `$25` | `$04` |
+| STOREMask (was STOREM2, then STOREBitMask) | `$25` | `$04` |
 | BSEL | `$29` | `$0D` |
 | C2P | `$28` | `$0E` |
 | UNPACKPIX | `$1E` | `$20` |
@@ -187,6 +187,8 @@ style XML misses inherited cell styles.
 - The sheet of 2026-12-26 names no core. It belongs to Core 12969, the
   current development core since 2026-12-26 (WDrijver). It is not the
   sheet for Core 12900.
+- The sheet of 2026-12-27 names no core either. It is labelled Core 12981,
+  the current alpha (WDrijver, 2026-12-27).
 
 ## Differences from AmigaOS / AROS / 68060
 

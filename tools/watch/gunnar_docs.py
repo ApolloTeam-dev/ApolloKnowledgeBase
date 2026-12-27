@@ -221,52 +221,22 @@ def mentioning(names, generated):
     return found
 
 
-def schema_core():
-    with open(rel(SCHEMA), encoding="utf-8") as f:
-        return json.load(f)["current_core"]
-
-
-def raise_current_core(core):
-    """Set current_core in tools/schema.json, keeping the file's layout."""
-    p = rel(SCHEMA)
-    text = open(p, encoding="utf-8").read()
-    new = re.sub(r'("current_core":\s*")[^"]*(")', lambda m: m.group(1) + core + m.group(2), text, count=1)
-    with open(p, "w", encoding="utf-8") as f:
-        f.write(new)
-
-
 def core_update(converter):
-    """The decoder sheet's core release against current_core: raise current_core
-    for a newer core and say what follows. Returns report lines."""
+    """What the decoder sheet says about its core, for the report. A new
+    sheet never changes the covered cores: only WDrijver declares a core,
+    in tools/cores.json."""
     r = subprocess.run([sys.executable, converter, "--core"], cwd=ROOT,
                        capture_output=True, text=True)
     if r.returncode != 0:
         return ["**The converter could not determine the core:**", "", "```text",
                 (r.stdout + r.stderr).strip()[-1500:], "```", ""]
     number, origin = r.stdout.strip().split(" ", 1)
-    current = schema_core()
-    cur = int(re.sub(r"\D", "", current))
-    if origin != "sheet header":
-        return [f"- The sheet names no core in its header, so the files were generated "
-                f"for `current_core` ({current}). If this version belongs to a newer "
-                "core, note it as `\"core\": \"Core NNNNN\"` with the sheet in "
-                "`sources/official/watch.json` (or raise `current_core` in "
-                "`tools/schema.json` for a new reference core) and run the converter "
-                "again.", ""]
-    if int(number) == cur:
-        return [f"- The sheet names Core {number}, the current development core.", ""]
-    if int(number) < cur:
-        return [f"- **The sheet names Core {number}, older than `current_core` "
-                f"({current}).** Check with the core developer before merging.", ""]
-    raise_current_core(f"Core {number}")
-    return [f"- **New development core: the sheet names Core {number}.** This PR "
-            f"raises `current_core` in `tools/schema.json` from {current} to "
-            f"Core {number}.",
-            "- Measurements on the previous core are now provisional "
-            "(CONTRIBUTING.md section 4): agents warn when they use them. "
-            "`check_frontmatter` lists those files as warnings; measure them again "
-            f"on Core {number} to make them official.",
-            "- Check hand-written files that name the old core as the current one.", ""]
+    if origin == "sheet header":
+        return [f"- The sheet names Core {number}, a covered core (`tools/cores.json`).", ""]
+    return [f"- The sheet names no core in its header, so the files were generated "
+            f"for Core {number} (`tools/cores.json`). **Check that the sheet belongs to "
+            "that core.** If it belongs to a newer one, don't merge it before WDrijver "
+            "has declared that core.", ""]
 
 
 def write_watch(watch):
@@ -365,7 +335,7 @@ def main():
     report += ["### Review checklist", "",
                "- [ ] The generated files match the original (spot-check the changes above)",
                "- [ ] Hand-written files listed above checked; conflicts fixed",
-               "- [ ] Core release checked; on a new core, the files with now provisional measurements noted",
+               "- [ ] Checked that the sheet belongs to a core in `tools/cores.json`",
                "- [ ] Generated files set to `reviewed` where correct", ""]
     os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
     with open(args.report, "w", encoding="utf-8") as f:

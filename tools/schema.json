@@ -61,10 +61,15 @@
     "source-code": "(SRC) source code",
     "other": "Anything else"
   },
-  "core_pattern": "^(any|Core \\d+(\\+|-\\d+)?)$",
-  "core_examples": ["any", "Core 12841", "Core 12830-12840", "Core 12841+"],
-  "current_core": "Core 12969",
-  "current_core_comment": "The latest development core release. Measurements on it are official AKB findings; measurements on an older core are provisional (agents warn and offer to measure again). measured_on in a file is the oldest core of its measurements and may not be newer than this (CONTRIBUTING.md section 4).",
+  "core_pattern": "^(any|official|alpha-beta|both|Core \\d+(\\+|-\\d+)?)$",
+  "core_labels": {
+    "any": "Does not depend on the core (not allowed under core/)",
+    "official": "Holds on the official core",
+    "alpha-beta": "Holds on the alpha or beta core",
+    "both": "Holds on both"
+  },
+  "core_examples": ["any", "official", "alpha-beta", "both"],
+  "core_comment": "The cores themselves are in tools/cores.json. The 'Core NNNNN' forms are the old notation, only for the files in tools/cores_unconfirmed.txt until they are confirmed on a covered core.",
   "required": ["title", "type", "owner", "status", "origin", "components", "applies_to"],
   "needs_sources": ["reference", "best-practice"],
   "lesson_only_fields": {

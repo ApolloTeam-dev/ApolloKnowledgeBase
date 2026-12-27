@@ -84,7 +84,7 @@ them from there (G, 2026-12-26):
 | Instruction | Takes from Dn |
 |---|---|
 | SPLATB, SPLATW, SPLATL | the byte, word or long to fill a vector with |
-| STOREBitMask ("storewithbitmask") | the bit mask |
+| STOREMask ("storewithbitmask") | the bit mask |
 | VMOVE16Count | the count |
 
 ### Check the core first

@@ -18,6 +18,10 @@ SKIP_DIRS = {"templates", "seed", "sources", "tools", "skills", "evals", "build"
 with open(os.path.join(ROOT, "tools", "schema.json"), encoding="utf-8") as _f:
     SCHEMA = json.load(_f)
 
+# The one or two cores the knowledge base covers.
+with open(os.path.join(ROOT, "tools", "cores.json"), encoding="utf-8") as _f:
+    CORES = json.load(_f)
+
 # The four knowledge pillars. Files in a pillar are references, except in
 # its best-practices/ and pitfalls/ subfolders.
 PILLARS = set(SCHEMA["pillars"])
