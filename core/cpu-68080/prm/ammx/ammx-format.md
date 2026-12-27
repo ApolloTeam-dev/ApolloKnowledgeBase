@@ -71,8 +71,13 @@ two sources and a destination.
 | -(An) | 100 | An | 0 |
 | d16(An) | 101 | An | 0 |
 | d8(An,Xn) | 110 | An | 0 |
+| #imm | 111 | 4 | 0 |
 
 - A memory operand is 16 bytes. (An)+ and -(An) move the pointer by 16.
+- An immediate is 4 words (64 bits) after word 2, and both 64-bit halves use it.
+  That was measured with 4 equal words only, so prefer SPLAT for constants.
+- Checked by test: V registers, (An), (An)+ and #imm. The other modes are the
+  manual's.
 - SPLAT takes a data register or a smaller memory operand here, and the
   store instructions write to it: see their pages.
 

@@ -27,7 +27,7 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-PACKUSWB stores 16 signed words as unsigned bytes, limited to 0-255; UNPACKBUSW widens 16 unsigned bytes to words.
+PACKUSWB packs 16 signed words to unsigned bytes, limited to 0-255; UNPACKBUSW widens 16 unsigned bytes to words.
 
 ## Details
 
@@ -56,7 +56,7 @@ The assemblers don't know the current AMMX names and opcodes yet, so write the w
     dc.w    $FE02,$0461      ; unpackbusw v2,v4:v5
 ```
 
-**The words of d come first**, although b is written first. Both instructions keep the natural order, so UNPACKBUSW to v4:v5 and PACKUSWB with b = v5 and d = v4 give the original bytes back.
+**The words of d come first**, although b is written first. Both instructions keep the natural order, so UNPACKBUSW to v4:v5 and PACKUSWB with b = v5 and d = v4 give the original bytes back. The destination of PACKUSWB can also be a V register.
 
 ```text
 b         00 09 00 0A 00 0B 00 0C  00 0D 00 0E 7F FF 80 00

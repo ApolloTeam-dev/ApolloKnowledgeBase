@@ -982,7 +982,8 @@ RULES = {
     "MOVE8BM": ["DON'T use a data register as source or destination.",
                 "DON'T expect masking when the destination is a register.",
                 "DO check the core: from core 12898, not on V2."],
-    "MOV16C": ["DON'T use Dn, (An)+ or -(An) as source or destination.",
+    "MOV16C": ["DO mask the count to 0-15 when a loop counts the remaining bytes: a count above 15 copies 16 bytes.",
+               "DON'T use Dn, (An)+ or -(An) as source or destination.",
                "DO check the core: from core 12898, not on V2."],
     "MOV16CBM": ["DON'T use Dn, (An)+ or -(An) as source or destination.",
                  "DO check the core: from core 12898, not on V2."],
@@ -1016,6 +1017,23 @@ RULES = {
     "BANK": ["DON'T use banked address modes (AA/BB = 10 or 11 for the ea): the manual marks them not implemented yet."],
     "PERM": ["DON'T bank address registers in PERM: they show up as En."],
 }
+
+
+# Statements of the manual that a test on the current core proved wrong:
+# (mnemonic, text, right text).
+CORRECTIONS = [
+    ("MOV16C", "Count register Dn is modulo 16, so 0 to 15.",
+     "Use a count of 0 to 15 in Dn: every larger count copies 16 bytes. (The "
+     "manual says modulo 16; a test on the current core showed otherwise.)"),
+]
+
+
+def corrected(m, vals):
+    """The lines of a field, with CORRECTIONS applied."""
+    for name, old, new in CORRECTIONS:
+        if name == m:
+            vals = [v.replace(old, new) for v in vals]
+    return vals
 
 
 def entry_meta(m):
@@ -1146,6 +1164,8 @@ def rule_md(rule):
 
 def render_entry(unit, mnemonic, pages):
     slug = entry_meta(mnemonic)[0]
+    for p in pages:
+        p["fields"] = [(k, corrected(mnemonic, v)) for k, v in p["fields"]]
     main = pages[0]
     name = " ".join(main["name"])
     title = f"{mnemonic}: {name}" if name else mnemonic

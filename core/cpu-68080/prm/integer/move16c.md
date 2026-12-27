@@ -29,7 +29,7 @@ generated_from: sources/official/AC68080PRM.odt
 |---|---|
 | Operation | `source → destination` |
 | Syntax | `MOVE16C Dn,<nea>,<nea>` |
-| Description | Move less than 16 bytes. The number depends on counter Dn. Count register Dn is modulo 16, so 0 to 15. Dn & (An)+ & -(An) not allowed as source or destination. |
+| Description | Move less than 16 bytes. The number depends on counter Dn. Use a count of 0 to 15 in Dn: every larger count copies 16 bytes. (The manual says modulo 16; a test on the current core showed otherwise.) Dn & (An)+ & -(An) not allowed as source or destination. |
 | Condition codes | not affected |
 
 ### Encoding
@@ -59,5 +59,6 @@ generated_from: sources/official/AC68080PRM.odt
 
 ## Do / Don't
 
+- DO mask the count to 0-15 when a loop counts the remaining bytes: a count above 15 copies 16 bytes.
 - DON'T use Dn, (An)+ or -(An) as source or destination.
 - DO check the core: from core 12898, not on V2.

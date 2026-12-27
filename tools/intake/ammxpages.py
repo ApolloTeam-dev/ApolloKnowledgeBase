@@ -397,7 +397,7 @@ PAGES = [
           "only."],
          ["pack3216", "unpack1632", "rgb565", "argb", "pixel-format"]),
     Page("packuswb", "PACKUSWB, UNPACKBUSW: words to bytes and back",
-         "PACKUSWB stores 16 signed words as unsigned bytes, limited to 0-255; "
+         "PACKUSWB packs 16 signed words to unsigned bytes, limited to 0-255; "
          "UNPACKBUSW widens 16 unsigned bytes to words.",
          [("PACKUSWB", "`b,d,(ea)`", "16 bytes at (ea): the 8 words of d, then the 8 "
            "words of b, each limited to 0-255"),
@@ -407,7 +407,8 @@ PAGES = [
           ("UNPACKBUSW", "unpackbusw v2,v4:v5", 2, 0, 4)],
          ["**The words of d come first**, although b is written first. Both "
           "instructions keep the natural order, so UNPACKBUSW to v4:v5 and PACKUSWB "
-          "with b = v5 and d = v4 give the original bytes back.", ""]
+          "with b = v5 and d = v4 give the original bytes back. The destination of "
+          "PACKUSWB can also be a V register.", ""]
          + (lambda b, d: example([("b", b), ("d", d), ("PACKUSWB", packuswb(b, d))]))(
              bytes.fromhex("0009000A000B000C000D000E7FFF8000"),
              bytes.fromhex("0001000200030004000500060100FFFF"))
@@ -541,8 +542,13 @@ two sources and a destination.
 | -(An) | 100 | An | 0 |
 | d16(An) | 101 | An | 0 |
 | d8(An,Xn) | 110 | An | 0 |
+| #imm | 111 | 4 | 0 |
 
 - A memory operand is 16 bytes. (An)+ and -(An) move the pointer by 16.
+- An immediate is 4 words (64 bits) after word 2, and both 64-bit halves use it.
+  That was measured with 4 equal words only, so prefer SPLAT for constants.
+- Checked by test: V registers, (An), (An)+ and #imm. The other modes are the
+  manual's.
 - SPLAT takes a data register or a smaller memory operand here, and the
   store instructions write to it: see their pages.
 
