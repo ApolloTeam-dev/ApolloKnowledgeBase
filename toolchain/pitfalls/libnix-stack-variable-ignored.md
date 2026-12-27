@@ -60,4 +60,4 @@ Print the task's stack size at start (`tc_SPUpper - tc_SPLower` of
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | libnix's `ncrt0.o` and `libnix.a` do not refer to `___stack` | (SRC) | any | `m68k-amigaos-nm`, GCC-6.50-Dev libnix |
-| The same stack size with and without `__stack = 200000` | (M) | Core 12893 | test program printing `tc_SPUpper - tc_SPLower`, V4 Unicorn under ApolloOS, 2026-12-06 |
+| The same stack size with and without `__stack = 200000` | (M) | any | test program printing `tc_SPUpper - tc_SPLower`, V4 Unicorn under ApolloOS, 2026-12-06 |

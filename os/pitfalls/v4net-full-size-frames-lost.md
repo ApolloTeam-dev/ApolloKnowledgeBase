@@ -7,7 +7,7 @@ origin: ai-assisted
 basis: [source-code]
 components: [devs]
 applies_to:
-  core: "Core 12856"
+  core: "any"
   os: [apolloos-r10, amigaos-3.9]
   mode: [os-friendly]
   board: [v4-unicorn]
@@ -35,8 +35,8 @@ arrives fine, so the connection looks alive but "unstable".
 `v4net.device` 3.0 does not transmit a 1513- or 1514-byte Ethernet frame
 (a 1499- or 1500-byte IP packet). The reason is in the driver (SRC): since
 2.97.2, `v4l_TransmitFrame` declares the TX length rounded up to a longword, the length it actually
-pushes into the TX FIFO (a fix for dropped frames on IceDrake cores 11901
-and 12205, `CHANGELOG.txt`). A 1513- or 1514-byte frame is then declared as
+pushes into the TX FIFO (a fix for dropped frames on the IceDrake,
+`CHANGELOG.txt`). A 1513- or 1514-byte frame is then declared as
 1516 bytes, 1520 with the CRC: over the 1518-byte Ethernet limit, so the MAC
 never sends it.
 

@@ -7,7 +7,7 @@ origin: ai-assisted
 basis: [source-code]
 components: [libraries, saga-3d-maggie]
 applies_to:
-  core: "Core 12841+"
+  core: "any"
   os: [any]
 tags: [maggie, 3d, library, functions, registers, lighting, textures]
 related:
@@ -29,13 +29,15 @@ so. The overview, frame setup and performance notes are in
 [maggie-library-side-effects.md](../pitfalls/maggie-library-side-effects.md)
 first.
 
+**Expect wrong results from the published library, 4.0, on Core 12991** (BANK in front of
+FPU instructions; see [maggie-library.md](maggie-library.md)).
+
 ## Details
 
 ### Conventions (SRC)
 
 - The library base goes in `a6` (`MaggieBase`); the bias is 30.
-- d0, d1, a0 and a1 are scratch. Some functions also destroy all E
-  registers (D8–D31).
+- d0, d1, a0 and a1 are scratch. Some functions also destroy D8–D31.
 - Floats go in fp0–fp2, as `maggie.fd` lists them.
 - Only the Maggie registers are written; no other hardware register.
 - The library expects the FPU rounding mode round-to-zero (RZ) and sets it

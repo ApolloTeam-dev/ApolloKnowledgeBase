@@ -7,7 +7,7 @@ origin: ai-assisted
 basis: [source-code]
 components: [toolchain, cpu-68080]
 applies_to:
-  core: "Core 12841"
+  core: "any"
   os: [any]
 tags: [gcc, m68080, code-generation, portable, assembler, fpu]
 related:
@@ -30,7 +30,9 @@ pays off.
   off.
 - **FPU**: `-m68080` alone gives soft-float; add `-m68881` for FPU code
   (see [float-settings-mismatch.md](../pitfalls/float-settings-mismatch.md)).
-  For full control, write FPU kernels in assembler.
+  GCC writes the 68881 form with FP0-FP7. For FP0-FP31 and three operands,
+  write the kernel in assembler with the new encoding
+  ([fpu-format.md](../../core/cpu-68080/prm/fpu/fpu-format.md)).
 - **Float-heavy C with `-std=c11`**: add `-fexcess-precision=fast`.
   `-std=c11` alone forces `-fexcess-precision=standard`, which rounds every
   float temporary through a Dn; in maggie.library that caused about 1320

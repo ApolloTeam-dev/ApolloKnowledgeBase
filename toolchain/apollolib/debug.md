@@ -15,7 +15,7 @@ related:
   - toolchain/project-makefile.md
   - guides/testing-on-v4-hardware.md
 sources:
-  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Debug.h, _Debug.c, _Defines.h), commit 639e195 (2026-11-04)"
+  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Debug.h, _Debug.c, _Defines.h), commit 07a73ef (2026-12-27)"
 ---
 
 ## Summary

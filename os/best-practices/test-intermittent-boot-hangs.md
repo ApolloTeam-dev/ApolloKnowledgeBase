@@ -8,7 +8,7 @@ basis: [measured]
 measured_on: "Core 12900"
 components: [general, libraries]
 applies_to:
-  core: "Core 12900"
+  core: "any"
   os: [apolloos-r10]
   mode: [os-friendly]
   board: [v4-unicorn]

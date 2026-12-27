@@ -58,8 +58,8 @@ FPGA core ("ApolloCore"). MB #6 and #7:
   packed (`NOVA`, long unpacked size, long packed size including this
   12-byte header, then the tokens; packer `pknova7.c` in ApolloMapFlash). A
   NOVA block has no checksum. The boot picture is stored unpacked.
-- **The FPU block belongs to the core.** It differs between cores (12952 and
-  12969), so never copy it from another `.jic`.
+- **The FPU block belongs to the core.** It differs between cores,
+  so never copy it from another `.jic`.
 - **User settings** are empty (`$FF`) in a `.jic`: a core flash clears them.
 
 ### ApolloRAM (2 MB, `$E00000`-`$FFFFFF`)
@@ -112,9 +112,8 @@ JIC for an EPCS64. All numbers are little-endian:
 ## Do / Don't
 
 - DO check that the ROM inside a new core's `.jic` uses only instructions the
-  core supports before flashing it. A core that drops instructions (such as
-  the 64-bit AMMX LOAD/STORE) cannot boot the ROM bundled in its `.jic` if
-  that ROM still uses them. Swap in a matching ROM: write both ROM slots and
+  core supports before flashing it. The core has no 64-bit AMMX
+  (LOAD, STORE and others): a ROM that still uses it does not boot. Swap in a matching ROM: write both ROM slots and
   a new CRC.
 - DO keep the previous `.jic` to go back to, and a USB-Blaster at hand when a
   flash may fail to boot.

@@ -16,14 +16,14 @@ related:
   - os/os-takeover.md
   - toolchain/pitfalls/apollolib-known-bugs.md
 sources:
-  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibC.c, _LibASM.s), commit 639e195 (2026-11-04)"
+  - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_LibC.c, _LibASM.s), commit 07a73ef (2026-12-27)"
 ---
 
 ## Summary
 
 ApolloLib waits for VBlank, reads the 68080 cycle counter and waits a
 number of milliseconds, counts VBlanks in an interrupt server, and has
-three takeover helpers. From commit 639e195 every one of them has a
+three takeover helpers. Every one of them has a
 counterpart that undoes it; call it before the program exits.
 
 ## Details
@@ -40,17 +40,13 @@ counterpart that undoes it; call it before the program exits.
 | `ApolloForbid()` / `ApolloPermit()` | Call exec `Forbid()` / `Permit()` |
 | `ApolloDisable()` / `ApolloEnable()` | Call exec `Disable()` / `Enable()` |
 
-`ApolloTimerStop`, `ApolloRelease`, `ApolloPermit` and `ApolloEnable`
-exist from ApolloLib commit 639e195.
-
 ### Limits
 
 - **`ApolloWaitVBL` clears VERTB** itself. Under a running OS that takes
   the event away from the OS's VBlank handling; use it in takeover code.
 - **`ApolloCPUDelay`** counts `multiplier × 7.094` MHz cycles per ms, so
   it follows the clock the board reports at `$DFF3FC` (see
-  [system.md](../../core/saga-registers/system.md)). Before 639e195 it
-  assumed 92 MHz, about 7 % short on a 99.31 MHz V4.
+  [system.md](../../core/saga-registers/system.md)).
 - **`ApolloRelease`** restores the priority that `ApolloTakeOver` saved.
   Call it only after `ApolloTakeOver`; otherwise it sets priority 0.
 
@@ -79,5 +75,4 @@ takeover program: restore multitasking and the Workbench screen on exit.
 - DO call `ApolloTimerStop`, `ApolloRelease`, `ApolloPermit` and
   `ApolloEnable` in your exit code, in the reverse order of their
   counterparts.
-- DON'T use `ApolloTimer` with an ApolloLib older than 639e195 in a
-  program that exits back to the OS: there is no way to remove the server.
+- DON'T leave `ApolloTimer` running when a program exits back to the OS.

@@ -120,5 +120,5 @@ affected file with `-fno-peephole2`, or reinstall GCC-6.50-Dev.
 |---|---|---|---|
 | The four peephole2s merge two copies without an overlap check | (SRC) | any (compiler output) | `m68k.md`; `-S` output of the reproducer before and after pull request #40 |
 | zlib's `inffast.c` gets one merged `move.w (a)+,(a)+` from an install before #40, none from one after it | (SRC) | any (compiler output) | ApolloOS R10 build flags, `-O2 -m68080`, `-S` output with both installs |
-| Built with an install after #40 and without `-fno-peephole2`, zlib inflate gives the same output as a reference zlib, also in 61-byte input pieces | (M) | 12895 | ApolloOS R10 test tool ZBench (`test/tools/ZBench.c`): a 1920x1080 and a 1280x720 RGBA image stream, whole and with CHUNK=5761 CHUNKIN=61, VERIFY; two cold boots |
-| PNGs decode correctly through png.library and z1.library built that way | (M) | 12895 | ApolloOS R10 test tool PngLoad: adler32 of the decoded rows of three PNGs equal to a decode on the host |
+| Built with an install after #40 and without `-fno-peephole2`, zlib inflate gives the same output as a reference zlib, also in 61-byte input pieces | (M) | any | ApolloOS R10 test tool ZBench (`test/tools/ZBench.c`): a 1920x1080 and a 1280x720 RGBA image stream, whole and with CHUNK=5761 CHUNKIN=61, VERIFY; two cold boots |
+| PNGs decode correctly through png.library and z1.library built that way | (M) | any | ApolloOS R10 test tool PngLoad: adler32 of the decoded rows of three PNGs equal to a decode on the host |

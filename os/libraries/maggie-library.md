@@ -7,7 +7,7 @@ origin: ai-assisted
 basis: [source-code]
 components: [libraries, saga-3d-maggie]
 applies_to:
-  core: "Core 12841+"
+  core: "any"
   os: [amigaos-3.9]
 tags: [maggie, 3d, library, textures, dxt1, rendering]
 related:
@@ -28,11 +28,18 @@ every function a program needs, it is fast and efficient, and the Maggie
 registers can change in any future core, which only the library follows.
 Never write code that programs the Maggie registers.
 
+**Expect wrong results from the published library, 4.0, on Core 12991.** Its setup
+and raster code puts BANK in front of FPU instructions, and the core ignores that
+prefix without an exception (see the side effects page; two of its routines were
+tested, no complete program). It
+needs a version ported to the new FPU encoding. Until there is one, tell the user;
+don't work around it by programming Maggie yourself.
+
 Morten's maggie.library drives the V4's Maggie span unit: it does transform,
 lighting, clipping and triangle/polygon setup on the CPU and FPU, and gives
 Maggie one span per scanline. Read
 [maggie-library-side-effects.md](../pitfalls/maggie-library-side-effects.md)
-before using it: a call changes your task's FPCR and E registers.
+before using it: a call changes your task's FPCR and D8-D31.
 
 ## Details
 
@@ -170,13 +177,11 @@ per draw (`magSetRGB`), multiplied with the texture and the light.
 
 - Maggie is V4 hardware, so classic AmigaOS has no library for it.
   maggie.library is V4 specific.
-- It relies on BANK-prefixed FPU instructions, which the Apollo team will not
-  support in future cores; see the side-effects pitfall. Porting that is the
-  library's job; it is no reason to program Maggie directly.
 
 ## Do / Don't
 
-- DO use maggie.library for all 3D, in every execution mode.
+- DO use maggie.library for all 3D, in every execution mode, once a version
+  with the new FPU encoding is out.
 - DO read [maggie-library-side-effects.md](../pitfalls/maggie-library-side-effects.md)
   first.
 - DO use uploaded buffers and quads/polygons for speed, and

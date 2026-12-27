@@ -37,8 +37,7 @@ The V4 Standalone and the V4 UniCorn are different models.
 ### One core architecture for all models (rule)
 
 All V4 boards share the same core architecture. A core number has exactly
-the same features and architecture on every model: Core 12600 on the V4
-UniCorn is the same as Core 12600 on the V4 IceDrake, including the 68080,
+the same features and architecture on every model, including the 68080,
 SAGA and the memory controller. Models differ only in small physical
 properties, for example: the V4 IceDrake has no second SPI port.
 

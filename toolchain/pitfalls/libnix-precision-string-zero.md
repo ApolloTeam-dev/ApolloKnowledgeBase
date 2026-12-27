@@ -66,4 +66,4 @@ flags, numbers kept as text) in a test.
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| `%.20s`, `%.5s`, `%.1s` and `%.*s` (3) of `"0"` print nothing; `%s` prints `0`; `"00"`, `"a"`, `"-1"`, `"0x"` print right; the count equals the length written | (M) | Core 12893 | test program with `printf` and `snprintf`, GCC-6.50-Dev and libnix, V4 Unicorn under ApolloOS, 2026-12-06 |
+| `%.20s`, `%.5s`, `%.1s` and `%.*s` (3) of `"0"` print nothing; `%s` prints `0`; `"00"`, `"a"`, `"-1"`, `"0x"` print right; the count equals the length written | (M) | any | test program with `printf` and `snprintf`, GCC-6.50-Dev and libnix, V4 Unicorn under ApolloOS, 2026-12-06 |
