@@ -52,10 +52,8 @@ def sheet_rows():
                              r"([a-z ]+) \|", ln)
                 if m and m.group(4).strip() in ("yes", "drawbacks"):
                     name = re.sub(r" \((AMMX|marked)\)", "", m.group(1))
-                    # The sheet uses the name VMOVE16C twice: the second one is
-                    # the word mask, as MOVE16CWM in the manual.
-                    if name == "VMOVE16C" and m.group(2).startswith("0000 1100"):
-                        name = "VMOVE16C.WM"
+                    # The sheet writes VMOVE16C.BM but VMOVE16C.wm.
+                    name = re.sub(r"^VMOVE16C\.wm$", "VMOVE16C.WM", name)
                     rows[name] = (m.group(2), m.group(3) or "",
                                   os.path.basename(path))
     return rows
@@ -383,9 +381,7 @@ PAGES = [
            "count whose word is not $F81F")],
          None,
          [F_VEA, "- `Reg-count(5)`: the count register D0-D31, with its highest bit "
-          "in bit 11 and the low four bits in bits 15-12.",
-          "- In the sheet both VMOVE16C rows have the same name; $0CC0 is the one "
-          "with the word mask."],
+          "in bit 11 and the low four bits in bits 15-12."],
          [("VMOVE16C.BM", "move16cbm d0,(a0),(a1)", 0x0AD0, 0x0411),
           ("VMOVE16C.WM", "move16cwm d0,(a0),(a1)", 0x0CD0, 0x0411)],
          ["- DO keep the count between 0 and 15.",

@@ -46,7 +46,6 @@ The condition codes do not change.
 
 - `nEA` and `EA-B` can be memory or, in mode 000, one of the vector registers V0-V31, not a data register (G, 2026-12-11). `AA` and `BB` extend that register number.
 - `Reg-count(5)`: the count register D0-D31, with its highest bit in bit 11 and the low four bits in bits 15-12.
-- In the sheet both VMOVE16C rows have the same name; $0CC0 is the one with the word mask.
 
 ### Example
 
