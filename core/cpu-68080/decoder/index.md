@@ -12,7 +12,7 @@ applies_to:
 confirmed_on: "Core 12991"
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-28"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -29,7 +29,7 @@ Every opcode form that Core 12991 (beta) decodes, from the core developer's deco
 
 - **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md): the rules that go with the sheet, the current colour legend and the known errors. Check it with every new sheet release.
 - Original: `sources/official/cpu-decoder/decoder_cpu.ods`, Gunnar's decoder sheet. It is leading; these files are generated from it by `tools/intake/cpudecoder.py`.
-- Each release of the sheet belongs to one core release; this one to Core 12991 (beta) (taken from the core in sources/official/watch.json: the sheet itself names none, and the core developer has not confirmed the number). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
+- Each release of the sheet belongs to one core release; this one to Core 12991 (beta) (taken from the tools/cores.json: the sheet names none). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
 - The sheet gives encodings and the two colour marks, no descriptions or cycle counts. What the new instructions do: [../prm/index.md](../prm/index.md).
 
 ### Legend (Gunnar, 2026-12-20)
@@ -60,9 +60,9 @@ The colour of the "1st p" column, and what the files say for it:
 
 ### Counts
 
-- Integer forms: 301; AMMX: 40; NEWFPU: 16; FPU: 72.
-- Planned, not yet implemented (14): CLR32, VMOVE8.bm (AMMX), VMOVE8.wm (AMMX), VMOVE32.bm (AMMX), VMOVE32.wm (AMMX), MOVE.byte, MOVE.word, MOVE.tripple, MOVE.long, VMOVE32 (AMMX), HINT, TOUCH, TOUCH d8,(An,Xn*S), FSUBR (ea),FB,FD.
-- Forms that can issue in the second (and third) pipe: 128, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
+- Integer forms: 289; AMMX: 42; NEWFPU: 15; FPU: 72.
+- Planned, not yet implemented (0): none.
+- Forms that can issue in the second (and third) pipe: 129, all integer; see the integer files. AMMX and FPU instructions issue only in the first pipe.
 
 ## Differences from AmigaOS / AROS / 68060
 

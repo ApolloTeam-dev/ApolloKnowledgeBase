@@ -14,7 +14,7 @@ tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-28"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -35,7 +35,7 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (80 forms)
+### Opcodes (70 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe | Remark in the sheet |
 |---|---|---|---|---|---|
@@ -79,7 +79,7 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | CMPI.L | `0000 1100 10 EA(6)` | `32bit mask(16)` | yes | yes |  |
 | CAS.W | `0000 1100 11 EA(6)` | `0000 000 Reg(3) 00 0 reg(3)` | yes |  |  |
 | CAS2.W | `0000 1100 1111 1100` | `A Reg(3) 000 Reg(3) 00 0 reg(3)` | yes |  | A Reg Reg reg |
-| VMOVE16C (AMMX) | `0000 1100 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count using datareg |
+| VMOVE16C.wm (AMMX) | `0000 1100 11 nEA(6)` | `Reg-count(5) 1AA BB EA-B(6)` | yes |  | Count using datareg |
 | MOVES.B | `0000 1110 00 EA(6)` | `Reg-B(4) D000 0000 0000` | yes |  |  |
 | MOVES.W | `0000 1110 01 EA(6)` | `Reg-B(4) D000 0000 0000` | yes |  |  |
 | MOVES.L | `0000 1110 10 EA(6)` | `Reg-B(4) D000 0000 0000` | yes |  |  |
@@ -92,23 +92,13 @@ The integer opcodes of line 0: immediates, bit operations, MOVEP, CAS, the 68080
 | MOVZ.W | `0000 1110 01 nEA(6)` | `0 Reg-B(3) D0AA BB01 0110` | yes | yes |  |
 | CLR8 | `0000 1110 00 nEA(6)` | `0000 10AA 0001 1110` | yes |  |  |
 | CLR16 | `0000 1110 01 nEA(6)` | `0000 10AA 0001 1110` | yes |  |  |
-| CLR32 | `0000 1110 10 nEA(6)` | `0000 10AA 0001 1110` | planned |  |  |
 | MOVE2.B | `0000 1110 00 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  | Can write Address and data regs |
 | MOVE2.W | `0000 1110 01 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  |  |
 | MOVE2.L | `0000 1110 10 nEA(6)` | `Reg-B(4) D1AA BBCC Reg-C(4)` | yes |  |  |
-| VMOVE8.bm (AMMX) | `0000 1110 11 nEA(6)` | `1010 01AA BB EA-B(6)` | planned |  |  |
-| VMOVE8.wm (AMMX) | `0000 1110 11 nEA(6)` | `1011 01AA BB EA-B(6)` | planned |  |  |
 | VMOVE16.bm (AMMX) | `0000 1110 11 nEA(6)` | `1100 01AA BB EA-B(6)` | yes |  |  |
 | VMOVE16.wm (AMMX) | `0000 1110 11 nEA(6)` | `1101 01AA BB EA-B(6)` | yes |  |  |
-| VMOVE32.bm (AMMX) | `0000 1110 11 nEA(6)` | `1110 01AA BB EA-B(6)` | planned |  |  |
-| VMOVE32.wm (AMMX) | `0000 1110 11 nEA(6)` | `1111 01AA BB EA-B(6)` | planned |  |  |
-| MOVE.byte | `0000 1110 11 nEA(6)` | `0000 01AA BB EA-B(6)` | planned |  |  |
-| MOVE.word | `0000 1110 11 nEA(6)` | `0001 01AA BB EA-B(6)` | planned |  |  |
-| MOVE.tripple | `0000 1110 11 nEA(6)` | `0010 01AA BB EA-B(6)` | planned |  |  |
-| MOVE.long | `0000 1110 11 nEA(6)` | `0011 01AA BB EA-B(6)` | planned |  |  |
 | VMOVE8 (AMMX) | `0000 1110 11 nEA(6)` | `0100 01AA BB EA-B(6)` | yes |  |  |
 | VMOVE16 (AMMX) | `0000 1110 11 nEA(6)` | `0101 01AA BB EA-B(6)` | yes |  |  |
-| VMOVE32 (AMMX) | `0000 1110 11 nEA(6)` | `0110 01AA BB EA-B(6)` | planned |  |  |
 | CAS.L | `0000 1110 11 EA(6)` | `0000 000 Reg(3) 00 0 reg(3)` | yes |  |  |
 | CAS2.L | `0000 1110 1111 1100` | `0 Reg(3) 000 Reg(3) 00 0 reg(3)` | yes |  |  |
 | BTST Dn,(ea) | `0000 REG(3) 1 00 EA(6)` |  | yes | yes |  |
