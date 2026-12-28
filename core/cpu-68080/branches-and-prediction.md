@@ -45,8 +45,12 @@ instructions. Jumps to a calculated address take over 4 cycles (G).
 ### Conditional branches
 
 - The core predicts branches (G).
-- `bcc.s` reaches -128 to +126 bytes. Use `bcc.w` for more: the decoder sheet has
-  no short form with a longer reach.
+- `bcc.s` reaches -128 to +126 bytes. The decoder sheet of 2026-12-28 also lists
+  `Bcc.B+`, `BRA.B+` and `BSR.B+`: a short branch whose displacement byte has
+  bit 0 set (`8bit(7) 1`). Older texts give its reach as +128 to +254 and -256 to
+  -132 bytes (`$FF` stays the `.l` form); the sheet itself gives no range, and the
+  reach has not been measured on Core 13012. `BRA.B+` can issue in the second
+  pipe, `Bcc.B+` and `BSR.B+` can't (sheet). Use `bcc.w` beyond that reach.
 
 ### The return address
 
