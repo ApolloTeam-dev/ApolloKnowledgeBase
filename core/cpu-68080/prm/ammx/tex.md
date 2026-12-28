@@ -43,7 +43,7 @@ No condition codes change.
 | Instruction | Word 1 | Word 2 bits 15-8 | Word 2 bits 7-0 |
 |---|---|---|---|
 | TEX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) DestDataR(4)` | `$3E` |
-| REX | `1111 111A BD10 1 An-Base(3)` | `---- ----` | `$3F` |
+| REX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4)` | `$3F` |
 
 A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 

@@ -147,6 +147,8 @@ The instructions that the 68080 adds to the 68000 family, one page per instructi
 | VSTOREM | memory = Count + 1 registers from StartReg on | [vloadm.md](ammx/vloadm.md) |
 | DATASTM | memory = Count + 1 longs from StartReg on | [datastm.md](ammx/datastm.md) |
 | DATALDM | Count + 1 data registers from StartReg on = longs from memory | [datastm.md](ammx/datastm.md) |
+| ADDRSTM | address registers to memory (by its name, not tested) | [addrstm.md](ammx/addrstm.md) |
+| ADDRLDM | memory to address registers (by its name, not tested) | [addrstm.md](ammx/addrstm.md) |
 | TEX | Dn = byte at An + X + Y x Dm | [tex.md](ammx/tex.md) |
 | REX | byte at An + X + Y x Dm = Dn | [tex.md](ammx/tex.md) |
 

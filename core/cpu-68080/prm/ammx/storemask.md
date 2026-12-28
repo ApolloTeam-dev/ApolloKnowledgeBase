@@ -41,7 +41,7 @@ No condition codes change.
 
 | Instruction | Word 1 | Word 2 bits 15-8 | Word 2 bits 7-0 |
 |---|---|---|---|
-| STOREMask | `1111 111A BD EA(6)` | `b(4) Mask(4)` | `$44` |
+| STOREMask | `1111 111A BD EA(6)` | `b(4) Mask Dn(4)` | `$44` |
 
 A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 

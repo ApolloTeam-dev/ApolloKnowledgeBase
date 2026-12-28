@@ -123,6 +123,8 @@ two sources and a destination.
 | VSTOREM | memory = Count + 1 registers from StartReg on | [vloadm.md](vloadm.md) |
 | DATASTM | memory = Count + 1 longs from StartReg on | [datastm.md](datastm.md) |
 | DATALDM | Count + 1 data registers from StartReg on = longs from memory | [datastm.md](datastm.md) |
+| ADDRSTM | address registers to memory (by its name, not tested) | [addrstm.md](addrstm.md) |
+| ADDRLDM | memory to address registers (by its name, not tested) | [addrstm.md](addrstm.md) |
 | TEX | Dn = byte at An + X + Y x Dm | [tex.md](tex.md) |
 | REX | byte at An + X + Y x Dm = Dn | [tex.md](tex.md) |
 
