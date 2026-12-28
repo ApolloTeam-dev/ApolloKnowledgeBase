@@ -25,7 +25,7 @@ body:
     id: target
     attributes:
       label: Target
-      description: Core (for example "Core 12991"), target OS, execution mode and V4 model.
+      description: Core (for example "Core 13012"), target OS, execution mode and V4 model.
     validations:
       required: true
   - type: textarea

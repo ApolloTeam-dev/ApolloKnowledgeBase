@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 12991"
+confirmed_on: "Core 13012"
 tags: [68080, integer, bank, prefix, registers]
 related:
   - core/cpu-68080/prm/index.md

@@ -28,7 +28,7 @@ every function a program needs, it is fast and efficient, and the Maggie
 registers can change in any future core, which only the library follows.
 Never write code that programs the Maggie registers.
 
-**Expect wrong results from the published library, 4.0, on Core 12991.** Its setup
+**Expect wrong results from the published library, 4.0, on Core 13012.** Its setup
 and raster code puts BANK in front of FPU instructions, and the core ignores that
 prefix without an exception (see the side effects page; two of its routines were
 tested, no complete program). It

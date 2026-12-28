@@ -25,7 +25,7 @@ instruction with 64-bit data or 3 operands.
 ## Details
 
 The instructions must follow each other directly. The list is from the manual and
-is not confirmed for Core 12991.
+is not confirmed for Core 13012.
 
 | Instruction 1 | Instruction 2 | Remark |
 |---|---|---|

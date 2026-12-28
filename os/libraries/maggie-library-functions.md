@@ -29,7 +29,7 @@ so. The overview, frame setup and performance notes are in
 [maggie-library-side-effects.md](../pitfalls/maggie-library-side-effects.md)
 first.
 
-**Expect wrong results from the published library, 4.0, on Core 12991** (BANK in front of
+**Expect wrong results from the published library, 4.0, on Core 13012** (BANK in front of
 FPU instructions; see [maggie-library.md](maggie-library.md)).
 
 ## Details

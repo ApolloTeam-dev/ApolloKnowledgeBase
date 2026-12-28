@@ -99,7 +99,7 @@ does the same with plain arguments. Both use libnix `fopen`/`fread`.
 ### Versions
 
 Use commit 07a73ef (2026-12-27) or later. Older versions don't work on Core
-12991: before 1f9a295 the fill, endian swap and blit routines use 64-bit AMMX, which
+13012: before 1f9a295 the fill, endian swap and blit routines use 64-bit AMMX, which
 the core no longer has, and before 07a73ef `ApolloShowPointer` writes the image to
 an address that is gone. Rebuild programs that were made with an older one. The
 limits that remain are in

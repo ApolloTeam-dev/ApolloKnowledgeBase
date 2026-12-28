@@ -4,13 +4,12 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, measured, official]
-measured_on: "Core 12991"
+basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 12991"
+confirmed_on: "Core 13012"
 tags: [68080, ammx, fixed-point, pmul, pmulh, pmull, vmul88, vmulhw, vmullw]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -30,6 +29,8 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 Multiplies 8 signed words and keeps 16 bits of each 32-bit product: the middle, high or low part.
 
 ## Details
+
+**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -74,7 +75,7 @@ VMUL88 multiplies 8.8 fixed-point numbers. The core has no vector shift by more 
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (M, Core 12991) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 

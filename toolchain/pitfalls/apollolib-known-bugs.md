@@ -29,7 +29,7 @@ sources:
 ## Cause
 
 **An old ApolloLib.** Versions before commit 07a73ef (2026-12-27) don't work on
-Core 12991: they use 64-bit AMMX and an old address for the pointer image.
+Core 13012: they use 64-bit AMMX and an old address for the pointer image.
 
 **A missing counterpart at exit.** `ApolloTimer`, `ApolloTakeOver`, `ApolloForbid`
 and `ApolloDisable` must be undone by the program.
