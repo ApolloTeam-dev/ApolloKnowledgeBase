@@ -14,7 +14,7 @@ tags: [68080, decoder, opcodes, 3dnow]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-28"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -35,7 +35,7 @@ The NEWFPU (FPU operations in the AMMX encoding) opcodes as decoded by Core 1299
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (16 forms)
+### Opcodes (15 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
@@ -45,7 +45,6 @@ The NEWFPU (FPU operations in the AMMX encoding) opcodes as decoded by Core 1299
 | FstoreM | `1111 110A BD EA(6)` | `Reg-B(4) Count Repeat(4) RFF0 0110` | yes |  |
 | FADD (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1000` | yes |  |
 | FSUB (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1001` | yes |  |
-| FSUBR (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1010` | planned |  |
 | FMUL (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1011` | yes |  |
 | FDIV (ea),FB,FD | `1111 110A BD EA(6)` | `Reg-B(4) Reg-Dest(4) RFF0 1100` | yes |  |
 | FSQRT (ea),FD | `1111 110A BD EA(6)` | `0000 Reg-Dest(4) RFF0 1101` | yes |  |

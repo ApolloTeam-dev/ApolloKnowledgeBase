@@ -14,7 +14,7 @@ tags: [68080, decoder, opcodes, pipes, integer]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-27"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 12991 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-28"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -35,7 +35,7 @@ The integer opcodes of lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP, as
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (35 forms)
+### Opcodes (33 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
@@ -67,8 +67,6 @@ The integer opcodes of lines E-F: shifts, bit fields, MOVE16, caches, LPSTOP, as
 | MOVE16 $1234,(An)+ | `1111 0110 0000 1 REG(3)` | `32bit(16)` | yes |  |
 | MOVE16 (An),$1234 | `1111 0110 0001 0 REG(3)` | `32bit(16)` | yes |  |
 | MOVE16 $1234,(An) | `1111 0110 0001 1 REG(3)` | `32bit(16)` | yes |  |
-| TOUCH | `1111 0110 0010 1 REG(3)` |  | planned |  |
-| TOUCH d8,(An,Xn*S) | `1111 0110 0011 0 REG(3)` |  | planned |  |
 | PFLUSH | `1111 0101 000 Mode(2) REG(3)` |  | yes |  |
 | PTEST | `1111 0101 01R0 1 REG(3)` |  | not stated |  |
 | CINV | `1111 0100 Cache(2) 0 Scop(2) REG(3)` |  | yes |  |
