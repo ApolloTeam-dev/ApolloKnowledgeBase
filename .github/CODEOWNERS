@@ -57,6 +57,7 @@
 /core/cpu-68080/prm/instruction-timing.md @WDrijver
 /core/cpu-68080/prm/integer-unit.md @WDrijver
 /core/cpu-68080/prm/programming-model.md @WDrijver
+/core/cpu-68080/prm/ammx/addrstm.md @WDrijver
 /core/cpu-68080/prm/ammx/ammx-format.md @WDrijver
 /core/cpu-68080/prm/ammx/bsel.md @WDrijver
 /core/cpu-68080/prm/ammx/c2p.md @WDrijver
