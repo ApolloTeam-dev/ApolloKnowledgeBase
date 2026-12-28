@@ -35,7 +35,7 @@ The integer opcodes of lines 5-7: ADDQ/SUBQ, Scc, DBcc, Bcc, MOVEQ, BANK, as dec
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
-### Opcodes (31 forms)
+### Opcodes (34 forms)
 
 | Instruction | First word (bits 15..0) | Extension word(s) | In this core | 2nd/3rd pipe |
 |---|---|---|---|---|
@@ -59,13 +59,16 @@ The integer opcodes of lines 5-7: ADDQ/SUBQ, Scc, DBcc, Bcc, MOVEQ, BANK, as dec
 | TRAPcc | `0101 cc(4) 1111 1010` | `16bit(16)` | yes |  |
 | TRAPcc | `0101 cc(4) 1111 1011` | `32bit(16)` | yes |  |
 | TRAPcc | `0101 cc(4) 1111 1100` |  | yes |  |
-| BRA.B | `0110 0000 8bit(8)` |  | yes | yes |
+| BRA.B | `0110 0000 8bit(7) 0` |  | yes | yes |
+| BRA.B+ | `0110 0000 8bit(7) 1` |  | yes | yes |
 | BRA.W | `0110 0000 0000 0000` | `16bit(16)` | yes | yes |
 | BRA.L | `0110 0000 1111 1111` | `32bit(16)` | yes | yes |
-| BSR.B | `0110 0001 8bit(8)` |  | yes |  |
-| BSR.W | `0110 0001 0000 0000` | `16bit(16)` | yes |  |
+| BSR.B | `0110 0001 8bit(7) 0` |  | yes |  |
+| BSR.B+ | `0110 0001 8bit(7) 1` |  | yes |  |
+| BSR.W | `0110 0001 0000 0000` |  | yes |  |
 | BSR.L | `0110 0001 1111 1111` | `32bit(16)` | yes |  |
-| BCC.B | `0110 cc(4) 8bit(8)` |  | yes |  |
+| BCC.B | `0110 cc(4) 8bit(7) 0` |  | yes |  |
+| BCC.B+ | `0110 cc(4) 8bit(7) 1` |  | yes |  |
 | BCC.W | `0110 cc(4) 0000 0000` | `16bit(16)` | yes |  |
 | BCC.L | `0110 cc(4) 1111 1111` | `32bit(16)` | yes |  |
 | MOVEQ | `0111 REG(3) 0 8bit(8)` |  | yes | yes |

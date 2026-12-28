@@ -180,4 +180,4 @@ The instructions that the 68080 adds to the 68000 family, one page per instructi
 ## Do / Don't
 
 - DO look up a mnemonic here before you write 68080 code.
-- DON'T use an instruction from the manual or from older texts that has no page here, such as TOUCH, MOVZ2, CLR32, MOVE32, Bcc.S+ or MOVE.L with A8-A15.
+- DON'T use an instruction from the manual or from older texts that has no page here, such as TOUCH, MOVZ2, CLR32, MOVE32 or MOVE.L with A8-A15. Bcc.S+ is on the decoder sheet since 2026-12-28, as Bcc.B+: see [branches-and-prediction.md](../branches-and-prediction.md).

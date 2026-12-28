@@ -36,7 +36,7 @@ vasm calls D8-D31 `e0`-`e23` and A8-A15 `b0`-`b7`.
 | BANK single operand (`tst e6`, `clr e2`) | Sets AA only | Uses the plain Dn: `tst e6` tests d6 |
 | `add.l #imm,En` | Sets BB only (`$7101`) | Writes plain Dn + imm into En |
 | `add.l b1,d0` | Emits `$71F1`, a BANK word with SS ≠ 0 | Illegal instruction. Don't use A8-A15 yet (G, 2026-12-18) |
-| An out-of-range `.s` branch with `-m68080` | Silently emits `.s+`, a short branch with an odd displacement byte | The decoder sheet, which is leading, does not have this form |
+| An out-of-range `.s` branch with `-m68080` | Silently emits `.s+`, a short branch with an odd displacement byte | A valid 68080 form (decoder sheet 2026-12-28: `Bcc.B+`), but 68080 only: such code faults or branches wrong on a 68060 or older |
 
 ## Wrong
 
@@ -48,8 +48,8 @@ vasm calls D8-D31 `e0`-`e23` and A8-A15 `b0`-`b7`.
 
 - Hand-encode BANK single-operand and `#imm,Rn` forms with AA = BB (see
   [bank-prefix.md](../../core/cpu-68080/bank-prefix.md)).
-- Write `.w` for a branch beyond -128 to +126 bytes, so that vasm never makes
-  a `.s+`.
+- Write `.w` for a branch beyond -128 to +126 bytes when the code must also run
+  on other CPUs; on 68080-only code vasm's `.s+` is allowed.
 - Decode every hand-encoded `dc.w` back with an 080-aware disassembler and
   check its length.
 
