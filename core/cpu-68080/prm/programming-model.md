@@ -73,6 +73,8 @@ The decoder sheet has these forms:
 
 BANK does not reach them. The manual also has MOVE.L and MOVEA.L for A8-A15. The
 sheet does not, and the sheet is leading (WDrijver, 2026-12-27): don't use them.
+The words of `MOVEA.L (An)+,A8-A15` ($1058-$1E58) are MOVE3Q in the sheet of
+2026-12-28 (G): code that still has them writes to memory and loads no register.
 
 ## Differences from AmigaOS / AROS / 68060
 

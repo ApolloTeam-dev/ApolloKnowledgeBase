@@ -27,7 +27,7 @@ DMACON2, INTENA2 and INTREQ2 control DMA and interrupts of Arne audio channels 4
 
 ## Details
 
-**Not confirmed for Core 12991.** This page comes from the register documentation and library source code only.
+**Not confirmed for Core 13012.** This page comes from the register documentation and library source code only.
 
 ### Registers
 

@@ -158,14 +158,14 @@ owner: github-handle                      # required, one GitHub handle
 status: draft                             # required, see allowed values
 origin: human                             # required, see allowed values
 basis: [measured, core-developer]         # optional, kinds of source used
-measured_on: "Core 12991"                # only with measured: oldest core measured
+measured_on: "Core 13012"                # only with measured: oldest core measured
 components: [cpu-68080, saga-video-isabelle]  # required, see allowed values
 applies_to:                               # required
   core: alpha-beta                        # required, see allowed values
   os: [any]                               # see allowed values
   mode: [os-takeover]                     # optional, see allowed values
   board: [v4-standalone]                  # optional, see allowed values
-confirmed_on: "Core 12991"                # with a core label: last confirmed on
+confirmed_on: "Core 13012"                # with a core label: last confirmed on
 last_verified: 2026-10-31                 # required once status is verified
 tags: [ammx, graphics, blitting]          # optional, free keywords for search
 related:                                  # optional, paths to related files
@@ -212,7 +212,7 @@ together.
   - `alpha-beta`: holds on the alpha or beta core
   - `both`: holds on both
 - **confirmed_on:** required with `official`, `alpha-beta` and `both`: the core
-  the content was last confirmed on, `"Core 12991"`
+  the content was last confirmed on, `"Core 13012"`
 - **applies_to.os:** a list of target operating systems the file is valid for:
   - `any`: valid whatever the OS (all hardware facts); not combined with others
   - `apolloos-r10`: ApolloOS R10, the current 10.x versions from ApolloTeam-dev
@@ -300,7 +300,7 @@ official AKB finding.
   official.
 - **Where the core is recorded:** `measured_on` is the oldest core among the
   file's measurements. A bare (M) tag means `measured_on`; a fact measured
-  on another core names it in the tag, `(M, Core 12991)`, or in the Core
+  on another core names it in the tag, `(M, Core 13012)`, or in the Core
   column of the Evidence table.
 - `check_frontmatter` fails on a missing or malformed `measured_on`, on a
   core newer than the newest covered core, and on an (M) tag older than
@@ -583,7 +583,7 @@ passes again.
 
 The decoder pages get the label of the core the sheet belongs to: the core in
 the sheet's header, else the core a maintainer noted with the sheet in
-`sources/official/watch.json` (`"core": "Core 12991"`; the nightly check removes the
+`sources/official/watch.json` (`"core": "Core 13012"`; the nightly check removes the
 note when a new sheet arrives), else the test core in `tools/cores.json`. The
 converter refuses a sheet of a core that `tools/cores.json` does not cover, and
 the nightly check then opens an issue: a sheet never declares a core.

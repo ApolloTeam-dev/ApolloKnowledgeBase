@@ -19,7 +19,7 @@ sources:
   - "ApolloOS R10 ApolloControllerTest, sys/Tools/ApolloControllerTest/input.c"
 ---
 
-**Not confirmed for Core 12991**: measured on an earlier core.
+**Not confirmed for Core 13012**: measured on an earlier core.
 
 ## Symptom
 

@@ -2,12 +2,15 @@
 # (CONTRIBUTING.md section 4, "Cores"). Confirm a file, give it a core label
 # and take it off, or remove the file. Only tools/newcore.py adds files, when a
 # new core changes what they describe.
+core/best-practices/use-all-32-registers.md
+core/cpu-68080/decoder-reading-rules.md
 core/cpu-68080/performance-counters.md
 core/cpu-68080/prm/apollo-bit.md
 core/cpu-68080/prm/instruction-fusing.md
 core/cpu-68080/prm/instruction-timing.md
 core/cpu-68080/prm/integer/move-sr.md
 core/cpu-68080/prm/integer/movec.md
+core/pitfalls/fpu-precision-and-rounding.md
 core/pitfalls/maggie-span-usage.md
 core/pitfalls/pc-relative-destination.md
 core/pitfalls/usb-and-db9-input-share-registers.md

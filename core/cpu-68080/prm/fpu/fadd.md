@@ -4,13 +4,12 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, measured, official]
-measured_on: "Core 12991"
+basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 12991"
+confirmed_on: "Core 13012"
 tags: [68080, fpu, fadd, float, fsub]
 related:
   - core/cpu-68080/prm/fpu/fpu-format.md
@@ -32,6 +31,8 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 Adds the first operand to FPb, or subtracts it from FPb, and writes the result to FPd.
 
 ## Details
+
+**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -66,7 +67,7 @@ The result is a double, but its last bit can differ from C on another computer: 
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/3dnow.md](../../decoder/3dnow.md) |
-| The results above | (M, Core 12991) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
+| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 
 ## Differences from AmigaOS / AROS / 68060
 

@@ -29,7 +29,7 @@ Maggie, the SAGA texture-mapping unit, is programmed through registers at `$DFF2
 
 ## Details
 
-**Not confirmed for Core 12991.** This page comes from the register documentation and library source code only.
+**Not confirmed for Core 13012.** This page comes from the register documentation and library source code only.
 
 ### Registers
 

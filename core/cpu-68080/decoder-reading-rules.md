@@ -4,13 +4,11 @@ type: reference
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [core-developer, measured, official]
-measured_on: "Core 12991"
+basis: [core-developer, official]
 components: [cpu-68080]
 applies_to:
-  core: alpha-beta
+  core: "any"
   os: [any]
-confirmed_on: "Core 12991"
 tags: [68080, decoder, ammx, 128-bit, encoding, vloadm, vstorem, fload, newfpu]
 related:
   - core/cpu-68080/decoder/index.md
@@ -38,6 +36,8 @@ wrong. Read it before you encode or test anything from the sheet, and check
 it again with every new sheet release.
 
 ## Details
+
+**Not confirmed for Core 13012.** This page was written for an earlier core and has not been checked against this one yet.
 
 ### Encoding rules the sheet does not show
 
@@ -76,9 +76,9 @@ units, semantics come from Gunnar, then from the PRM
   - R=0: FF=00 signed long, 01 single, 10 double (memory only);
   - R=1 FF=00: store signed long, round to zero;
   - R=1 FF=11: store unsigned long, round to zero.
-  - On Core 12991 the two store forms with R=1 give wrong, changing results
-    (M). Use FINTRZ and Fstore.L ([prm/fpu/fload.md](prm/fpu/fload.md)).
-  - A data register operand is D0-D7 only (M, Core 12991), see
+  - On an earlier core the two store forms with R=1 give wrong, changing results
+    (not tested on Core 13012 yet). Use FINTRZ and Fstore.L ([prm/fpu/fload.md](prm/fpu/fload.md)).
+  - A data register operand is D0-D7 only (not tested on Core 13012 yet), see
     [prm/fpu/fpu-format.md](prm/fpu/fpu-format.md).
   - Fload/Fstore reach all 32 FP registers (G, 2026-12-25). FP8-FP31 are
     not D8-D31: separate register files.
