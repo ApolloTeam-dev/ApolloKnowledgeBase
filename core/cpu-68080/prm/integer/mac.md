@@ -56,7 +56,9 @@ The condition codes do not change.
 - Bits 3-2 (`<<>>`): 00 = no shift, 01 = product x 2 (`<<`), 11 = product / 2 (`>>`).
 - The sheet has a word mode: a `w` in bit 1 ("w=word mode") and in bit 15 ("pick low/high halve of reg"). It says no more about it. For 32 x 32 bits both are 0.
 - An accumulator has 48 bits: 8 for overflow, then bits 63-32 of the product, then bits 31-24 for precision. The other 24 bits of the product are lost.
-- Read an accumulator with MOVEC: ACC0 is $81C, ACC1 is $81D (G, 2026-12-18). Reading clears it, so write the value back to keep it.
+- Read an accumulator with MOVEC: ACC0 is $81C, ACC1 is $81D (G, 2026-12-18). MOVEC reads bits 63-32 of the product, and reading clears the accumulator.
+- MOVEC can't write an accumulator: `MOVEC Dn,ACC0` ($4E7B) has no effect (tested on a V4 UniCorn with a newer test core, 2026-12-28), and ADDRSTM and ADDRLDM don't reach it ([addrstm.md](../ammx/addrstm.md)).
+- To put a value back, clear the accumulator with a MOVEC read, then subtract value x $80000000 x 2 with MSAC: $80000000 is -2^31, so this adds value x 2^32, which is the value in bits 63-32 (as in TuKo's VampireSupport 40.57; same test). The 8 overflow bits and the 8 precision bits are lost, because MOVEC doesn't read them.
 - It reaches D0-D31 by itself. BANK is not used on it (G, 2026-12-26).
 
 ### Example
@@ -64,6 +66,11 @@ The condition codes do not change.
 ```asm
     masac   d1,d2,acc0,acc1     ; acc0 + d1 x d2, acc1 - d1 x d2
     masac   d1,d2<<,acc0,acc1   ; the same with the product x 2
+
+    ; put d0 in ACC0 and d2 in ACC1; both were cleared by a MOVEC read
+    move.l  #$80000000,d1
+    dc.w    $4C00,$1C24         ; msac d0,d1<<,acc0
+    dc.w    $4C02,$1C35         ; msac d2,d1<<,acc1
 ```
 
 ### Evidence
@@ -79,5 +86,6 @@ The condition codes do not change.
 
 ## Do / Don't
 
-- DO save and restore ACC0 and ACC1 in a task switch.
+- DO save and restore ACC0 and ACC1 in a task switch: read them with MOVEC, put them back with MSAC.
+- DON'T write them with MOVEC: nothing happens, and both read 0 after the task switch.
 - DON'T read an accumulator twice: the second read gives 0.

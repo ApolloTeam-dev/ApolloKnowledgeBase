@@ -98,8 +98,9 @@ units, semantics come from Gunnar, then from the PRM
 - **Not in the sheet, needed for a context switch** (G, 2026-12-18):
   - MOVE16 Vn,(a0)+ = `$0EC0+(n&7), $5418|((n>>3)<<8)`;
   - MOVE16 (a0)+,Vn = `$0ED8, $5400|((n>>3)<<6)|(n&7)`;
-  - ACC0/ACC1 are read through MOVEC $81C/$81D. A read clears them, so a
-    save writes the value back.
+  - ACC0/ACC1 are read through MOVEC $81C/$81D. A read clears them. A
+    MOVEC write has no effect (tested on a V4, 2026-12-28):
+    put the value back with MSAC, see [mac.md](prm/integer/mac.md).
 
 ### Colour legend (G, 2026-12-20)
 

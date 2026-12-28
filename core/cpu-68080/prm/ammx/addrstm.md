@@ -23,14 +23,14 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The address register forms of DATASTM and DATALDM. Only their encoding is known: what the fields mean exactly is not confirmed.
+Store or load a row of the address registers A0-A15, 32 bits each, with one instruction. They reach no other register, so not ACC0 or ACC1.
 
 ## Details
 
 | Instruction | Operands | Result |
 |---|---|---|
-| ADDRSTM | `An-Am,(ea)` | address registers to memory (by its name, not tested) |
-| ADDRLDM | `(ea),An-Am` | memory to address registers (by its name, not tested) |
+| ADDRSTM | `An-Am,(ea)` | address registers to memory, 4 bytes each |
+| ADDRLDM | `(ea),An-Am` | memory to address registers, 4 bytes each |
 
 ### Encoding
 
@@ -44,9 +44,11 @@ A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 ### Notes
 
 - The sheet's only remark is "works on addr register".
-- The fields have the same names and places as those of DATASTM and DATALDM ([datastm.md](datastm.md)).
-- **Not confirmed:** which address register each StartReg number selects (A0-A15), whether Count is the number of registers minus 1 as in DATASTM, and whether bit 6 of word 2 matters. The sheet shows it as 0.
-- There is no example here, because the register numbers are not confirmed.
+- StartReg is the number of the first register: 0-15 = A0-A15. Count is the number of registers minus 1, as in DATASTM ([datastm.md](datastm.md)).
+- They only do A0-A15 for now (TuKo, 2026-12-28). Tested on a V4 UniCorn with a newer test core, 2026-12-28, ADDRSTM only: StartReg 0 and Count 15 store A0-A15 in 64 bytes. With B = 1 or D = 1 the same registers come out again. A = 1 takes the address register of the EA from A8-A15. Bit 6 of word 2 makes no difference.
+- No form stores ACC0 or ACC1: every StartReg, with Count 0 and 1, all values of A, B and D, and both values of bit 6 were tried in that test. To save the accumulators see [mac.md](../integer/mac.md).
+- The short form for A8-A15 (TuKo, 2026-12-28) needs a core newer than Core 13012: `$FE18,$8780` saves A8-A15 to `(a0)+`, `$FE18,$8782` restores them from `(a0)+`. For older cores use LEA with MOVE.L.
+- **Not tested yet:** ADDRLDM.
 
 ### Evidence
 
@@ -60,4 +62,5 @@ A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 
 ## Do / Don't
 
-- DON'T use them before the register numbering is confirmed: a wrong number loads another address register, which can be the stack pointer.
+- DO check the core number before you use the short form.
+- DON'T let an ADDRLDM row include A7 by accident: it is the stack pointer.

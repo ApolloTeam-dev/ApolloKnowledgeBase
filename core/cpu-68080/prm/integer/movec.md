@@ -53,8 +53,8 @@ The condition codes do not change.
 | $80A | IEP1 | instructions executed in pipe 1 |
 | $80B | IEP2 | instructions executed in pipe 2 |
 | $00C | IEP3 | instructions executed in pipe 3 |
-| $81C | ACC0 | accumulator of the MAC instructions; a read clears it |
-| $81D | ACC1 | the second one; a read clears it |
+| $81C | ACC0 | accumulator of the MAC instructions; a read clears it, a write has no effect ([mac.md](mac.md)) |
+| $81D | ACC1 | the second one; a read clears it, a write has no effect |
 
 | PCR bits | Meaning |
 |---|---|
