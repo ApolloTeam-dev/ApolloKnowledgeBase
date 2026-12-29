@@ -14,7 +14,7 @@ tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13012 (alpha), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-28"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13012 (alpha), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-29"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -79,8 +79,8 @@ The AMMX opcodes as decoded by Core 13012 (alpha). AMMX instructions issue only 
 | VAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1000` | yes |  |  |
 | VLSR1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0000` | yes |  | Does a shift by 1 bit |
 | VLSL1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0001` | yes |  | Does a shift by 1 bit |
-| TEX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) DestDataR(4) 0011 1110` | yes |  | AN-Y An-X |
-| REX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4) 0011 1111` | yes |  | AN-Y An-X |
+| TEX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) DestDataR(4) 0011 1110` | yes |  | AN-Y An-X |
+| REX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4) 0011 1111` | yes |  | AN-Y An-X |
 
 ## Differences from AmigaOS / AROS / 68060
 

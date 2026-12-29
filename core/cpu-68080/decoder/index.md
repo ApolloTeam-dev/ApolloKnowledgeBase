@@ -12,7 +12,7 @@ applies_to:
 confirmed_on: "Core 13012"
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13012 (alpha), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-28"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13012 (alpha), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-29"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
