@@ -18,6 +18,8 @@ sources:
   - "WDrijver (maintainer), Maggie only through maggie.library, 2026-12-21"
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 15.1 and 15.3-15.8"
   - "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 64c78ef (2026-08-17), MaggieLibrary_API.md"
+  - "maggie.library source, github.com/RMortenB/MaggieLibrary, version 5.0, tag v0.5.3, commit 77448c5 (2026-12-28)"
+  - "Test on a V4 UniCorn, 2026-12-29: samples Windowed, QuadCube, ZBuffer and Lighting"
 ---
 
 ## Summary
@@ -28,29 +30,28 @@ every function a program needs, it is fast and efficient, and the Maggie
 registers can change in any future core, which only the library follows.
 Never write code that programs the Maggie registers.
 
-**Expect wrong results from the published library, 4.0, on Core 13012.** Its setup
-and raster code puts BANK in front of FPU instructions, and the core ignores that
-prefix without an exception (see the side effects page; two of its routines were
-tested, no complete program). It
-needs a version ported to the new FPU encoding. Until there is one, tell the user;
-don't work around it by programming Maggie yourself.
+**Use version 5.0 or newer** (`OpenLibrary("maggie.library", 5)`). It picks its
+setup and raster code at start by the core number, and on the current cores that is
+the new FPU encoding. Four of its samples drew correctly on a V4 (2026-12-29). With 4.0,
+which puts BANK in front of FPU instructions, the two samples tried stayed black.
+ApolloSoftware has 5.0 as `Libraries/maggie.library/5.0-beta`.
 
 Morten's maggie.library drives the V4's Maggie span unit: it does transform,
 lighting, clipping and triangle/polygon setup on the CPU and FPU, and gives
 Maggie one span per scanline. Read
 [maggie-library-side-effects.md](../pitfalls/maggie-library-side-effects.md)
-before using it: a call changes your task's FPCR and D8-D31.
+before using it: a call changes your task's FPCR and FP8–FP31.
 
 ## Details
 
 Source: <https://github.com/RMortenB/MaggieLibrary>, the golden source.
-These notes were read against commit `64c78ef` (2026-08-17); the full API is
+These notes were read against commit `64c78ef` (2026-08-17), before 5.0; the full API is
 in `MaggieLibrary_API.md`, and every function with its registers is in
 [maggie-library-functions.md](maggie-library-functions.md).
 
 ### Linking and building (SRC)
 
-- **Shared:** `OpenLibrary("maggie.library", 0)` + `<proto/Maggie.h>`.
+- **Shared:** `OpenLibrary("maggie.library", 5)` + `<proto/Maggie.h>`.
 - **Static:** `make static` gives `libmaggie.a`. Include
   `<proto/Maggie_static.h>`, replace OpenLibrary/CloseLibrary with
   `magCreateContext()` / `magDeleteContext(base)`, store the result in the
@@ -180,8 +181,7 @@ per draw (`magSetRGB`), multiplied with the texture and the light.
 
 ## Do / Don't
 
-- DO use maggie.library for all 3D, in every execution mode, once a version
-  with the new FPU encoding is out.
+- DO use maggie.library for all 3D, in every execution mode, version 5.0 or newer.
 - DO read [maggie-library-side-effects.md](../pitfalls/maggie-library-side-effects.md)
   first.
 - DO use uploaded buffers and quads/polygons for speed, and
