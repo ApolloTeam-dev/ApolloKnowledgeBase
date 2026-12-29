@@ -17,6 +17,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rules 19 and 21) and 9.1-9.2"
   - "WDrijver/gcc, gcc/config/m68k/m68k.c (branch gcc-6-base-amiga): no 680x0 CPU option sets FL_68881 for the AmigaOS target"
   - "Project lesson 2026-11-akb-verification"
+  - "github.com/WDrijver/ApolloCrossDev pull request #47 (merged 2026-12-29)"
   - "Flype44, a report that soft-float doubles need -lm, the hypothesis; checked by WDrijver 2026-12-06 with ApolloCrossDev GCC-6.50-Dev (-m68080 without -m68881, linked with and without -lm)"
 ---
 
@@ -26,6 +27,7 @@ sources:
 - A library built with `-nostartfiles` crashes (CHK error) on some inputs
   only, for example when a ReplayGain value has to be computed.
 - C code with floats runs slowly although it targets the 68080.
+- A `long double` is wrong between two files of one program.
 
 ## Cause
 
@@ -36,6 +38,8 @@ sources:
 - Objects built with different float settings, linked together (for example
   `-m68080` objects with a libnix `printf` built for the other setting), pass
   doubles in a way the other side does not expect.
+- `long double` has 64 bits with the new FPU instructions (the default) and
+  96 bits with `-mno-new-fpu`, so objects of the two kinds don't fit together.
 - Any `double` or `exp()` in a `-nostartfiles` library pulls in `__divdf3`
   and friends, which call mathieeedoub* libraries through a base that was
   never opened.
@@ -51,7 +55,8 @@ m68k-amigaos-gcc lib.o app.o -noixemul -o app            # mixed
 ## Right
 
 - Compile **and** link everything with the same flags, including `-m68881`:
-  the standard set is in [c-compiler-options.md](../c-compiler-options.md).
+  the standard set is in [c-compiler-options.md](../c-compiler-options.md). The
+  same goes for `-mno-new-fpu`.
 - Keep library code (`-nostartfiles`) integer (fixed point), and check its
   objects for soft-float symbols.
 - Write FPU kernels in assembler when you need full control over the FPU
@@ -72,7 +77,7 @@ CI checks both cases on every run. With the standard flags
 
 ```c
 // kb:compile
-// kb:expect fsmul.s
+// kb:expect fmul.s
 // kb:expect-not ___mulsf3
 float scale(float a, float b) { return a * b; }
 ```
@@ -83,7 +88,7 @@ With `-m68080` alone it calls the soft-float routine:
 // kb:compile
 // kb:opts -O2 -m68080 -ffast-math -fomit-frame-pointer
 // kb:expect ___mulsf3
-// kb:expect-not fsmul
+// kb:expect-not fmul
 float scale(float a, float b) { return a * b; }
 ```
 
@@ -91,5 +96,5 @@ float scale(float a, float b) { return a * b; }
 
 | Claim | Source | Core | Method |
 |---|---|---|---|
-| `-m68080` alone emits soft-float calls; with `-m68881` it emits `fsmul.s` | CI `kb:compile` check | any | GCC `-S` output, blocks above |
+| `-m68080` alone emits soft-float calls; with `-m68881` it emits `fmul.s` | CI `kb:compile` check | any | GCC `-S` output, blocks above |
 | No 680x0 CPU option sets the FPU flag for AmigaOS; `-m68881` sets hard float explicitly | (SRC) | any | GCC source, `m68k.c` |

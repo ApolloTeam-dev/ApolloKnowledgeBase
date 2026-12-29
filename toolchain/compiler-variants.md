@@ -21,6 +21,7 @@ sources:
   - "WDrijver (ApolloCrossDev maintainer), 2026-11-04"
   - "WDrijver (maintainer), 2026-11-11: LineA instructions are not yet implemented; only a few unreleased test cores had them"
   - "github.com/WDrijver/ApolloCrossDev pull requests #26, #28, #29, #30, #34, #35 and #37 (merged 2026-11-16 to 2026-11-25), install scripts at commit c1fba26a4"
+  - "github.com/WDrijver/ApolloCrossDev pull requests #47, #50, #52 and #53 (merged 2026-12-29) and Docs/new-fpu-and-128bit-plan.md"
   - "WDrijver, GCC-6.50-Dev install of 2026-11-25: the -Os long long sign test (toolchain/pitfalls/gcc-ifconv-long-long-sign-test.md), 2026-12-06"
 ---
 
@@ -36,7 +37,7 @@ and differ mainly in which Apollo 68080 patches they apply. Use GCC-6.50-Dev.
 
 | Variant | Script | Apollo patches applied | Use |
 |---|---|---|---|
-| GCC-6.50-Dev | `GCC-6.50-Dev-Linux.sh`, `-MacOS.sh` | 19 (see below) | Default, latest |
+| GCC-6.50-Dev | `GCC-6.50-Dev-Linux.sh`, `-MacOS.sh` | 27 for GCC (see below) | Default, latest |
 | GCC-6.50-Stable | `GCC-6.50-Stable-Linux.sh`, `-MacOS.sh` | 7 | Fallback if GCC-6.50-Dev gives problems |
 | GCC-6.50-Base | `GCC-6.50-Base-Linux.sh`, `-MacOS.sh` | none | Original baseline (November 2024) |
 
@@ -44,8 +45,8 @@ Each variant installs into its own folder `Compilers/<variant>`, so several
 can be installed side by side. All three set `MUIMASTER_VMIN` to 19 in
 `mui.h`, so MUI programs also open on MUI 3.8 (from 2026-11-03).
 
-Patches applied by GCC-6.50-Dev (install scripts at ApolloCrossDev commit
-`c1fba26a4`, 2026-11-25), from `Compilers/_archives/patches/`. The first
+GCC patches applied by GCC-6.50-Dev (install scripts at ApolloCrossDev commit
+`755936b87`, 2026-12-29), from `Compilers/_archives/patches/`. The first
 twelve date from ApolloCrossDev pull request #15 (2026-11-04):
 
 | Patch | Author |
@@ -69,8 +70,20 @@ twelve date from ApolloCrossDev pull request #15 (2026-11-04):
 | `bbb-autoinc-fixup-constraints-fix.patch` (PR #34, 2026-11-24) | WDrijver |
 | `bbb-propagate-moves-bb-boundary-fix.patch` (PR #35, 2026-11-25) | WDrijver |
 | `bbb-propagate-moves-addr-exit-fix.patch` (PR #37, 2026-11-25) | WDrijver |
+| `bbb-strcpy-skipped-reader-fix.patch` (2026-12-09) | WDrijver |
+| `m68k-peephole2-overlap-copy-fix.patch` (2026-12-05) | WDrijver |
+| `m68k-setmem-fill-word-fix.patch` (2026-12-10) | WDrijver |
+| `bbb-eh-handler-live-fix.patch` (PR #52, 2026-12-29) | WDrijver |
+| `libgcc-unwind-fpu-regs-fix.patch` (PR #52, 2026-12-29) | WDrijver |
+| `dwarf2out-eh-frame-align-fix.patch` (PR #52, 2026-12-29) | WDrijver |
+| `m68k-new-fpu.patch` (PR #47, 2026-12-29) | WDrijver |
+| `m68k-move3q.patch` (PR #51, 2026-12-29): the option `-mmove3q`, off by default | WDrijver |
 
-Until then GCC-6.50-Dev also applied `double-indirect-fix.patch` by Marcel
+The new FPU also has patches for binutils, newlib, libnix and clib2
+(`*-new-fpu.patch`); see
+[c-compiler-options.md](c-compiler-options.md#the-fpu-instructions).
+
+Until pull request #15 GCC-6.50-Dev also applied `double-indirect-fix.patch` by Marcel
 (r3dbug). It stopped GCC from generating memory indirect addressing, and
 made GCC crash on computed gotos through a table (`jmp ([table,dN.l*4])`,
 for example in Lua's `lvm.c`). It was removed because the 68080 has full
@@ -99,9 +112,10 @@ It applies none by TuKo1982 and none of the bbb fixes.
 | At `-Os`, if-conversion and bbb test a `long long` against 0 by its high half | [gcc-ifconv-long-long-sign-test.md](pitfalls/gcc-ifconv-long-long-sign-test.md) | **Not fixed** (2026-12-06) | Not checked | Not checked |
 | bbb pass s drops a load whose register is still read; stale pointer | [gcc-bbb-strcpy-skipped-reader.md](pitfalls/gcc-bbb-strcpy-skipped-reader.md) | Fixed (2026-12-09) | Not checked | Not checked |
 | peephole2 merges two overlapping byte copies into one word copy | [gcc-peephole2-overlapping-copy.md](pitfalls/gcc-peephole2-overlapping-copy.md) | Fixed (2026-12-09) | Not checked | Not checked |
+| C++ exceptions: crash, abort or wrong `double` after a `catch` | [gcc-cpp-exceptions-wrong-values.md](pitfalls/gcc-cpp-exceptions-wrong-values.md) | Fixed (2026-12-29) | Not checked | Not checked |
 
 "Fixed" means the install script applies the patch at ApolloCrossDev commit
-`aeefb2a9d` (2026-12-09). "Not fixed" means the bug was reproduced with an
+`755936b87` (2026-12-29). "Not fixed" means the bug was reproduced with an
 install of the date given and that no patch for it was added since; the bbb
 pass is not free of bugs in GCC-6.50-Dev. A fix only reaches you when you reinstall the
 variant; an older install still has the bug. Each pitfall gives the date from
@@ -149,11 +163,15 @@ long sum(const long *p, long n)
 }
 ```
 
-On the ApolloCrossDev roadmap: `move2.b`. Not planned: `mov3q`, `clr.q`,
-`movs.b/w` and `movz.b/w`.
+With an FPU option it also writes the new FPU instructions, see
+[c-compiler-options.md](c-compiler-options.md#the-fpu-instructions).
 
-These four names were LineA instructions in older texts. The decoder sheet has no
-LineA instructions. MOVS and MOVZ exist with another encoding
+On the ApolloCrossDev roadmap: `move2.b`. Not planned: `clr.q`,
+`movs.b/w` and `movz.b/w`. MOVE3Q has an option, `-mmove3q`. It is off by
+default; leave it off.
+
+`mov3q`, `clr.q`, `movs` and `movz` were LineA instructions in older texts.
+The decoder sheet has no LineA instructions. MOVS and MOVZ exist with another encoding
 ([core/cpu-68080/prm/index.md](../core/cpu-68080/prm/index.md)), which GCC does
 not generate. The fused pairs (`moveq #0` + `move.b`, `move.w` + `ext.l`) give the
 same effect.

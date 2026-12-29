@@ -15,6 +15,7 @@ related:
   - toolchain/pitfalls/float-settings-mismatch.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 9.1 and 15.1"
+  - "github.com/WDrijver/ApolloCrossDev pull request #47 (merged 2026-12-29)"
 ---
 
 ## Goal
@@ -30,8 +31,9 @@ pays off.
   off.
 - **FPU**: `-m68080` alone gives soft-float; add `-m68881` for FPU code
   (see [float-settings-mismatch.md](../pitfalls/float-settings-mismatch.md)).
-  GCC writes the 68881 form with FP0-FP7. For FP0-FP31 and three operands,
-  write the kernel in assembler with the new encoding
+  GCC writes the new FPU encoding with three operands, on FP0-FP7
+  ([c-compiler-options.md](../c-compiler-options.md#the-fpu-instructions)). For
+  FP8-FP31, write the kernel in assembler
   ([fpu-format.md](../../core/cpu-68080/prm/fpu/fpu-format.md)).
 - **Float-heavy C with `-std=c11`**: add `-fexcess-precision=fast`.
   `-std=c11` alone forces `-fexcess-precision=standard`, which rounds every

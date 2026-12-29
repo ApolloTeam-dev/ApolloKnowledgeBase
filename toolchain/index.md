@@ -51,14 +51,15 @@ All binaries are in `<prefix>/bin`, where the prefix is
 ### Standard flags
 
 C and C++: `-O2 -m68080 -m68881 -ffast-math -fomit-frame-pointer`. Details in
-`toolchain/c-compiler-options.md`.
+`toolchain/c-compiler-options.md`. FPU code uses the new FPU encoding by
+default.
 
 ### What else is installed
 
 - Amiga NDK 3.2 in `<prefix>/m68k-amigaos/ndk-include` (the default) and
   NDK 1.3 in `.../ndk13-include`; no NDK 3.9, see
   `toolchain/target-os-headers.md`
-- C runtime libnix (`-noixemul`); clib2 is not installed
+- C runtimes libnix (`-noixemul`, the default) and clib2 (`-mcrt=clib2`)
 - Libraries and headers: MUI 5 (`include/mui`), SDL (base, mixer, ttf,
   image, net), Vorbis, Ogg, GL, FreeType, Timidity, zlib, minizip, Lua,
   MPEGA, P96 headers
