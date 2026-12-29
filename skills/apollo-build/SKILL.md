@@ -63,7 +63,7 @@ The project's Makefile comes from ApolloCrossDev's template
 | Setting | Rule | KB file |
 |---|---|---|
 | Compiler variant | GCC-6.50-Dev; GCC-6.50-Stable only to test a suspected compiler bug; never GCC 13/15 | `toolchain/compiler-variants.md` |
-| C/C++ flags | `-O2 -m68080 -m68881 -ffast-math -fomit-frame-pointer`, libnix (`-noixemul`) | `toolchain/c-compiler-options.md` |
+| C/C++ flags | `-O2 -m68080 -m68881 -ffast-math -fomit-frame-pointer`, libnix (`-noixemul`); gives new-FPU code, `-mno-new-fpu` only on request | `toolchain/c-compiler-options.md` |
 | NDK headers | NDK 3.2 for AmigaOS 3.2 and ApolloOS R10; NDK 3.9 as soon as AmigaOS 3.9 is a target | `toolchain/target-os-headers.md` |
 | Assembler | vasm, `-Fhunk -m68080 -m68881` | `toolchain/vasm-assembler.md` |
 | ApolloLib | compiled from its sources by the template (`APOLLOLIB`) | `toolchain/apollolib/index.md` |
@@ -81,6 +81,7 @@ code around a symptom, check whether it is a known trap:
 |---|---|
 | Internal compiler error, or wrong code that looks like a compiler bug | First an `UPDATE=compiler` from step 2: the fix may only need a reinstall. Then `toolchain/compiler-variants.md` (bug table: fixed only in a reinstalled GCC-6.50-Dev) and the pitfall it names |
 | Floats wrong, or link errors about float functions | `toolchain/pitfalls/float-settings-mismatch.md` |
+| C++: crash, abort or wrong doubles after a `catch` | `toolchain/pitfalls/gcc-cpp-exceptions-wrong-values.md` |
 | vasm rejects or mis-encodes a 68080 instruction | `toolchain/pitfalls/vasm-68080-encoding-issues.md`, `toolchain/pitfalls/vasm-pc-relative-destination.md` |
 | A function missing on one target OS | `toolchain/target-os-headers.md` (build against the oldest target's NDK) |
 | ApolloLib misbehaves | `toolchain/pitfalls/apollolib-known-bugs.md` |

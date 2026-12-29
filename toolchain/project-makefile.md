@@ -55,7 +55,7 @@ in `~/.bashrc` or `~/.zshrc`. The compiler is then
 |---|---|---|
 | `ACD_ROOT` | `$APOLLOCROSSDEV`, else `../..` | The ApolloCrossDev folder (v1.2) |
 | `C_COMPILER` | `m68k-amigaos-gcc` | Switch to `m68k-amigaos-g++` for C++ |
-| `C_LIB` | `-noixemul` | C runtime (libnix). The `-mcrt=clib2` line is there, but clib2 is not installed |
+| `C_LIB` | `-noixemul` | C runtime (libnix). clib2: the `-mcrt=clib2` line |
 | `C_INCL_NDK` | `ndk-include` (NDK 3.2) | NDK headers, see `toolchain/target-os-headers.md` |
 | `C_OPTIONS` | `-O2 -m68080 -m68881 -ffast-math -fomit-frame-pointer -DREGPARM=4` | Compiler options. Ignore `-DREGPARM=4`. |
 | `C_DEBUG` | `-g` | Debug information |

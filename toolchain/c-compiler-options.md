@@ -8,7 +8,7 @@ components: [toolchain, cpu-68080]
 applies_to:
   core: "any"
   os: [any]
-tags: [gcc, flags, libnix, clib2, linking]
+tags: [gcc, flags, fpu, new-fpu, long-double, libnix, clib2, linking]
 related:
   - toolchain/index.md
   - toolchain/target-os-headers.md
@@ -17,6 +17,7 @@ sources:
   - "github.com/WDrijver/ApolloCrossDev Projects/_makefiles/Makefile"
   - "WDrijver (ApolloCrossDev maintainer), 2026-11-02"
   - "Project lesson 2026-11-akb-verification"
+  - "github.com/WDrijver/ApolloCrossDev pull request #47 (merged 2026-12-29): m68k-new-fpu.patch, README.md"
   - "Flype44, reports on C11 atomics and on ULONG with printf, the hypotheses; checked by WDrijver 2026-12-06 with ApolloCrossDev GCC-6.50-Dev (-Wall at -std=gnu89/gnu99/c99/gnu11 and the default, links with and without -latomic)"
 ---
 
@@ -24,7 +25,8 @@ sources:
 
 Compile C with `m68k-amigaos-gcc` and C++ with `m68k-amigaos-g++`, using
 `-O2 -m68080 -m68881 -ffast-math -fomit-frame-pointer` and the libnix
-runtime (`-noixemul`). Link with `m68k-amigaos-gcc` and the same flags.
+runtime (`-noixemul`). Link with `m68k-amigaos-gcc` and the same flags. FPU code
+uses the new FPU encoding by default.
 
 ## Details
 
@@ -44,12 +46,61 @@ size).
 For more on code generation, see
 [gcc-code-generation-for-68080.md](best-practices/gcc-code-generation-for-68080.md).
 
+### The FPU instructions
+
+With `-m68080` and an FPU option (`-m68881` or `-mhard-float`), GCC-6.50-Dev
+writes the new FPU encoding with three operands, and links libraries built with
+it (SRC). An install from before 2026-12-29 writes the old 68881 instructions.
+
+| Option | Effect |
+|---|---|
+| `-m68080 -m68881` | New FPU instructions; defines `__M68K_NEW_FPU__` |
+| `-mno-new-fpu` | The old 68881 instructions and their libraries, for a core without the new encoding. Pass it when compiling **and** when linking |
+| `-mnew-fpu-strict` | Convert every `float` result to single precision (slower) |
+| `-mnew-fpu-regs=N` | Use FP0 to FP(N-1), N from 8 (default) to 14. The OS must save FP8 and up at a task switch |
+
+- **`long double` is 64 bits** with the new FPU, the same as `double`, and
+  96 bits with `-mno-new-fpu`. Rebuild all objects of a program together.
+- Branches and sets on an FPU compare (`fbcc`, `fscc`) and moves of the FPU
+  control registers stay old instructions: the new encoding has no form for them.
+- `-fbaserel32` and `-resident32` have no new-FPU libraries and use the old
+  instructions.
+- A 68881 instruction in your own `asm()` stays as you wrote it. Test
+  `__M68K_NEW_FPU__` when the source must build both ways.
+- `sin()`, `exp()`, `log()` and the like are library calls.
+- GCC and the GNU assembler call the new forms of FSQRT, FNEG, FABS, FINT,
+  FINTRZ, FCMP and FTST `fsqrtn`, `fnegn`, `fabsn`, `fintn`, `fintrzn`,
+  `fcmpn` and `ftstn`.
+
+CI checks both forms. The default:
+
+```c
+// kb:compile
+// kb:expect fmul.s
+// kb:expect-not fsmul
+#ifndef __M68K_NEW_FPU__
+#error "the new FPU must be the default"
+#endif
+_Static_assert(sizeof(long double) == 8, "long double is 64 bits");
+float scale(float a, float b) { return a * b; }
+```
+
+With `-mno-new-fpu`:
+
+```c
+// kb:compile
+// kb:opts -O2 -m68080 -m68881 -mno-new-fpu -ffast-math -fomit-frame-pointer
+// kb:expect fsmul.s
+_Static_assert(sizeof(long double) == 12, "long double is 96 bits");
+float scale(float a, float b) { return a * b; }
+```
+
 ### C runtime
 
 | Runtime | Option | Include path |
 |---|---|---|
 | libnix (default) | `-noixemul` | `<prefix>/m68k-amigaos/libnix/include` |
-| clib2 | `-mcrt=clib2` | `<prefix>/m68k-amigaos/clib2/include`, not installed by the GCC-6.50 scripts |
+| clib2 | `-mcrt=clib2` | `<prefix>/m68k-amigaos/clib2/include` |
 
 Pass the runtime option both when compiling and when linking.
 
@@ -84,10 +135,10 @@ generated code is the same.
 | Math | `-lm` |
 | C11 atomics | `-latomic` (see [gcc-c11-atomics-need-libatomic.md](pitfalls/gcc-c11-atomics-need-libatomic.md)) |
 
-GCC picks the libraries by CPU and FPU options (multilib). `-m68080`, with
-or without `-m68881`, links the base libraries (multilib folder `.`), not
-the `libm020` or `libm020/libm881` builds (SRC: `m68k-amigaos-gcc
--print-multi-directory` and `-print-multi-lib`, GCC-6.50-Dev).
+GCC picks the libraries by CPU and FPU options (multilib). `-m68080 -m68881`
+links the new-FPU set, `libm020/libm881/libnfpu`; a library without a copy there
+comes from the parent folder (SRC: `m68k-new-fpu.patch`). Check a set of flags with
+`m68k-amigaos-gcc <flags> -print-multi-directory`.
 
 ### ULONG and printf formats
 
@@ -133,5 +184,5 @@ m68k-amigaos-gcc main.o -noixemul -O2 -m68080 -m68881 -ffast-math -fomit-frame-p
   otherwise.
 - DO use libnix (`-noixemul`) unless the project uses clib2.
 - DON'T mix libnix and clib2 objects in one program.
-- DON'T mix objects built with and without `-m68881`, and link with the same
-  flags you compile with.
+- DON'T mix objects built with and without `-m68881`, or with and without
+  `-mno-new-fpu`, and link with the same flags you compile with.
