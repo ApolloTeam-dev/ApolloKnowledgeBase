@@ -10,23 +10,28 @@ applies_to:
   core: alpha-beta
   os: [any]
 confirmed_on: "Core 12991"
-tags: [68080, cache, line-size, prefetch, alignment, miss, write-combining]
+tags: [68080, cache, icache, line-size, prefetch, alignment, miss, write-combining]
 related:
   - core/best-practices/memory-access-patterns.md
   - core/best-practices/one-stream-per-loop.md
+  - core/best-practices/code-size-and-placement.md
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
+  - "Gunnar (core developer), answer about the instruction cache, relayed by WDrijver, 2026-12-30"
 ---
 
 ## Summary
 
 Cache lines are 64 bytes. The data cache does one read and one write per cycle, at
 any alignment, for free. A miss costs about 16 cycles, and the prefetcher removes
-it for one stream of increasing addresses (G).
+it for one stream of increasing addresses (G). The instruction cache is 1-way, so
+code at two addresses a multiple of 32 KB apart shares one place in it (G,
+2026-12-30).
 
 ## Details
 
-All facts are from the coding guidelines (G).
+All facts are from the coding guidelines (G), except the instruction cache
+(G, 2026-12-30).
 
 ### Per cycle
 
@@ -53,6 +58,19 @@ All facts are from the coding guidelines (G).
 - The data cache is write-through.
 - The core collects writes for a few cycles, combines them into 16-byte chunks and
   then sends them to memory. That makes clear and copy loops efficient.
+
+### Instruction cache
+
+- It is 32 KB and 1-way (direct mapped): every address has exactly one place, given
+  by the address modulo 32 KB.
+- Two pieces of code that run in turn and share a place push each other out, and
+  are fetched from memory again every time. This happens even when the two are small
+  and the rest of the cache is unused.
+- What to do about it:
+  [code-size-and-placement.md](../best-practices/code-size-and-placement.md).
+- Planned by the core developer, after the first official 128-bit core: a 2-way
+  instruction cache, instruction prefetching in the background, and early
+  predecoding of the instruction size, which makes misses cheaper.
 
 ## Differences from AmigaOS / AROS / 68060
 

@@ -17,6 +17,7 @@ related:
   - core/best-practices/fewer-and-shorter-instructions.md
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
+  - "Gunnar (core developer), answer about the instruction cache, relayed by WDrijver, 2026-12-30"
 ---
 
 ## Goal
@@ -36,6 +37,18 @@ instruction cache.
   page in two blocks, such as 2 KB of code and then 2 KB of constants. Many small
   pieces in turn are bad.
 - **Never put writable data in a code page** (G).
+- **Keep functions that run in turn from sharing a place in the instruction cache.**
+  The cache is 32 KB and 1-way, so two functions a multiple of 32 KB apart push each
+  other out ([caches-and-memory.md](../cpu-68080/caches-and-memory.md)). In a program
+  with more than 32 KB of code:
+  - put the busy functions next to each other, together under 32 KB. The linker
+    places object files in the order in which they are named;
+  - check the link map: two busy functions in the same code hunk collide when their
+    addresses modulo `$8000` overlap. The load address doesn't change that, because
+    it moves both by the same amount.
+- **Compare speeds with this in mind.** A change that makes code longer or shorter
+  moves everything behind it, and can make a large program faster or slower by
+  itself. To time a change to an instruction, keep all functions at the same address.
 - **Walk memory with `(An)+`** instead of `d16(An)` where you can: it is shorter
   and moves the pointer for free (G).
 
@@ -45,9 +58,12 @@ instruction cache.
 |---|---|
 | No unrolling, limited unrolling for copies | (G) coding guidelines, rule 4 |
 | Code and constants in two blocks, no writable data in a code page | (G) coding guidelines, rule 5 |
+| The instruction cache is 1-way, which explains collisions 32 KB apart | (G, 2026-12-30) |
 | Unroll FPU code | (G) coding guidelines, rule 8 (FPU) |
 | `(An)+` instead of `d16(An)` | (G) coding guidelines, rule 2 |
 
 ## When not to use
 
-FPU loops, see above.
+- FPU loops: unroll them, see above.
+- Placing functions by hand: not for programs whose code fits in 32 KB, nor before a
+  profile shows which functions are busy.
