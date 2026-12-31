@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, integer, copy, memory, move16, vmove16, vmove8]
 related:
   - core/cpu-68080/prm/index.md

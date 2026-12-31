@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, ammx, simd, encoding]
 related:
   - core/cpu-68080/prm/index.md
@@ -31,7 +31,7 @@ The 128-bit AMMX unit of the current core: 32 vector registers V0-V31, 3-operand
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 AMMX is a line-F coprocessor with id 7. It has 32 vector registers of its own,
 V0-V31, each 128 bits (16 bytes) wide. Most instructions take three operands:

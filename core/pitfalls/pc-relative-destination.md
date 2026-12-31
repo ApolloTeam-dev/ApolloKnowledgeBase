@@ -18,7 +18,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 0 (rule 22), 7.2 and 9.4"
 ---
 
-**Not confirmed for Core 13012**: from the manual only.
+**Not confirmed for Core 13062**: from the manual only.
 
 ## Symptom
 

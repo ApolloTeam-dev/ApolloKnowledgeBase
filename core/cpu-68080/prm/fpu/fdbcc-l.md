@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, fpu, fdbcc, loop]
 related:
   - core/cpu-68080/prm/fpu-unit.md
@@ -31,7 +31,7 @@ Ends a loop on an FP condition or when the counter in Dn runs out. The 68080 add
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 `FDBcc.L Dn,<label>`: when the condition is true, go on with the next
 instruction. Otherwise subtract 1 from Dn, and branch to the label unless Dn is
@@ -66,7 +66,7 @@ with bit 0 = 0 it is the FDBcc.W of the 68040. No condition codes change.
 | Claim | Source | Method |
 |---|---|---|
 | Operation and encoding | (official) | PRM, FDBcc page |
-| FDBF.L counts with all 32 bits | (not tested on Core 13012 yet) | `tools/v4/tests/fpu-new-forms`: 65539 rounds from a counter of $10002 |
+| FDBF.L counts with all 32 bits | (not tested on Core 13062 yet) | `tools/v4/tests/fpu-new-forms`: 65539 rounds from a counter of $10002 |
 
 ## Differences from AmigaOS / AROS / 68060
 

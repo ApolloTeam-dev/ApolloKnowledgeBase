@@ -2,8 +2,8 @@
   "_comment": "The cores this knowledge base covers (CONTRIBUTING.md section 4, 'Cores'). At most two: the latest official release, and the latest test release (level alpha: team only, beta: external testers). null = none. Only WDrijver declares a core; tools/newcore.py then changes this file. 'reports' is the number the core register gives when it differs from the name. 'tested': the core on which the hardware tests behind the generated pages last passed (ammx: tools/v4/tests/ammx-128bit; fpu: fpu-new-encoding and fpu-new-forms; integer: MOVE16C counts; saga: the SAGA pages against ApolloOS and the guidelines). Change it only after a new run. Read by the CI checks, the converters and the nightly check.",
   "official": null,
   "test": {
-    "core": "Core 13012",
-    "level": "alpha",
+    "core": "Core 13062",
+    "level": "beta",
     "reports": null
   },
   "tested": {

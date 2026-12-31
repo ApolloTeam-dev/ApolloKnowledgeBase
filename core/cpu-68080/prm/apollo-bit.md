@@ -29,7 +29,7 @@ of this program when it switches tasks. ApolloOS always saves them.
   a privilege violation.
 - The bit belongs to the program that sets it. It says nothing about other
   programs, so there is no need to clear it at the end.
-- Not confirmed for Core 13012 (manual only).
+- Not confirmed for Core 13062 (manual only).
 
 ## Differences from AmigaOS / AROS / 68060
 

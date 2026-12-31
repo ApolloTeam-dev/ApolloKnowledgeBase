@@ -80,7 +80,7 @@ void MovePointer(WORD x, WORD y)
 
 Programs built with an older ApolloLib show no new pointer: rebuild them. The
 registers are in [pointer.md](../core/saga-registers/pointer.md). The example
-itself has not been run on Core 13012.
+itself has not been run on Core 13062.
 
 ## Expected result
 
