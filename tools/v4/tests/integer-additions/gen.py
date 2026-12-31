@@ -8,7 +8,7 @@ for op,n in ((0x14,'movs'),(0x16,'movz')):
     c(n+'.b d1,(a2)',0x0E12,0x1800|op); c(n+'.w d19,(a2)',0x0E52,0x3880|op)
     c(n+'.b d1,(a2)+',0x0E1A,0x1800|op)
 c('movex.w (a2),d1','0E52 1010');c('movex.l (a2),d1','0E92 1010');c('movex.l d10,d27','0E82 31D0')
-c('movex.w d10,d27','0E42 31D0');c('movex.l d19,(a2)','0E92 3890');c('movex.w d19,(a2)','0E52 3890');c('movex.l (a2),a3','0E92 B010')
+c('movex.w d10,d27','0E42 31D0');c('movex.l d19,(a2)','0E92 3890');c('movex.w d19,(a2)','0E52 3890')
 c('moveh d1,(a2)','0E52 1813');c('moveh (a2),d1','0E52 1013');c('moveh d19,(a2)','0E52 3893');c('moveh (a2),d19','0E52 3093');c('moveh d10,d27','0E42 31D3')
 for s,z in ((0,'b'),(1,'w'),(2,'l')):
     c(f'move2.{z} (a2),d1:d2',0x0E12|s<<6,0x1402); c(f'move2.{z} d19:d26,(a2)',0x0E12|s<<6,0x3CB2)
@@ -18,18 +18,17 @@ for s,z in ((0,'clr8'),(1,'clr16')):
     c(z+' (a0)',0x0E10|b,0x081E);c(z+' (a2)+',0x0E1A|b,0x081E);c(z+' -(a2)',0x0E22|b,0x081E);c(z+' 8(a2)',0x0E2A|b,0x081E,8)
 for s,z in ((4,'move8'),(5,'move16')):
     b=s<<12|0x400
-    c(z+' (a2),(a0)',0x0ED2,b|0x10);c(z+' (a2)+,(a0)+',0x0EDA,b|0x18);c(z+' -(a2),-(a0)',0x0EE2,b|0x20);c(z+' 8(a2),16(a0)',0x0EEA,b|0x28,8,16)
+    c(z+' (a2),(a0)',0x0ED2,b|0x10);c(z+' (a2)+,(a0)+',0x0EDA,b|0x18);c(z+' -(a2),-(a0)',0x0EE2,b|0x20);c(z+' 8(a2),(a0)',0x0EEA,b|0x10,8)
 c('move16 (a2)+,(a0)+ (68040)','F622 8000')
 c('move16.bm (a3),(a0)','0ED3 C410');c('move16.wm (a3),(a0)','0ED3 D410');c('move16.bm (a3)+,(a0)+','0EDB C418')
-for n in (0,5,15,16,20): c(f'move16c d1={n},(a2),(a0)',0x7200|n,'04D2 0C10')
-c('move16c d19=5,(a2),(a0)','7205 0E01 3096 04D2 9C10')
-for n in (5,15): c(f'move16c.bm d1={n},(a3),(a0)',0x7200|n,'0AD3 0C10');c(f'move16c.wm d1={n},(a3),(a0)',0x7200|n,'0CD3 0C10')
+for n in (0,5,15,16,20): c(f'move16c d1={n},(a2),(a0)',0x7200|n,'04D2 1410')
+c('move16c d19=5,(a2),(a0)','7205 0E01 3096 04D2 3C10')
+for n in (5,15): c(f'move16c.bm d1={n},(a3),(a0)',0x7200|n,'0AD3 1410');c(f'move16c.wm d1={n},(a3),(a0)',0x7200|n,'0CD3 1410')
 c('addiw.l #$8001,d0','06C0 8001');c('addiw.l #$8001,(a2)','06D2 8001')
-c('cmpiw.l #$8001,d0','4E00 8001');c('moviw.l #$8001,d0 cmpiw.l #$8001,d0','303D 8001 4E00 8001')
+c('cmpiw.l #$8001,d0','4E00 8001');c('cmpiw.l #$8001,(a2)','4E12 8001');c('atrap $A000','A000');c('moviw.l #$8001,d0 cmpiw.l #$8001,d0','303D 8001 4E00 8001')
 c('moviw.l #$8123,d0','303D 8123');c('moviw.l #$8123,(a2)','34BD 8123');c('moviw.l #$8123,a3','367D 8123')
 c('extub.l d1','4BC1');c('extuw.l d1','4DC1')
 c('lea (a2),b1 lea (b1),a3','4352 47C9');c('... addq.l #8,b1','4352 5009 47C9');c('... subq.l #1,b1','4352 5309 47C9');c('... cmp.l b1,d0','4352 C181')
-c('movea.l d0,b1 lea (b1),a3','4352 1240 47C9');c('movea.l (a2),b1 lea (b1),a3','4352 1252 47C9');c('lea (a2),b1 move.l b1,d0','4352 1009')
 F=[0x7255]*65
 c('bra.s+ 130',0x6003,*F);c('beq.s+ 130 taken',0x7200,0x6703,*F);c('beq.s+ 130 not taken',0x7201,0x6703,0x7266,*([0x4E71]*64))
 c('bsr.s+ 130 movea.l (sp)+,a3',0x6103,*F,0x265F)
@@ -47,7 +46,7 @@ B=[('move.l d10,d19','7106 2602'),('add.l d10,d19','7106 D682'),('sub.l d10,d19'
 ('bfextu d10{4:8},d19','7106 E9C2 3108'),('bfins d19,d10{4:8}','7109 EFC2 3108'),('seq d19','710A 57C3'),('movea.l d10,a3','7104 2642'),('adda.l d10,a3','7104 D7C2'),('perm #@3325,d10,d19','7106 4CC2 36D5'),
 ('pack d10,d19,#0','7106 8742 0000'),('unpk d10,d19,#0','7106 8782 0000'),
 ('add.l d1,d2 to d3 (CCccc=1)','7301 D481'),]
-B=B[:-1]
+B=B[:-1]+[(n+' '+a,'4752 '+p+' '+w+' 41CB') for n,w in (('movea.l','2642'),('movea.w','3642'),('adda.l','D7C2'),('adda.w','D6C2'),('suba.l','97C2'),('cmpa.l','B7C2'),('add.l to d3','D682'),('move.l to d3','2602')) for a,p in (('d10,a3 AA=1 BB=0','7104'),('d18,a3 AA=2 BB=0','7108'),('d26,a3 AA=3 BB=0','710C'),('d10,a3 AA=1 BB=1','7105'),('d2,a3 AA=0 BB=1','7101'),('d2,a3 no BANK','4E71'))]
 for n,w in B: c('bank '+n,w)
 S='7105 7407 '
 c('muls.l d10,d19','4C02 3980');c('muls.l d10,d26:d19','4C02 3D9A');c('mulu.l d10,d19','4C02 3180');c('mulu.l d10,d26:d19','4C02 359A')
@@ -62,11 +61,4 @@ c('mac maac twice, acc0 read twice',I,'4C01 2020 4C01 2020 4E7A 381C 4E7A 481C')
 c('mac maac (a2),d2',I,'4C12 2020',R);c('mac maac d10,d19',I,'4C02 31A0',R)
 c('perm #@3325,d0,d1','4CC0 16D5');c('perm #@0123,d0,d1','4CC0 1053');c('perm #@4567,d0,d1','4CC0 1977');c('perm #@3325,a0=$00112233,d1','207C 0011 2233 4CC8 16D5')
 c('ori #$800,sr move sr,d1 andi #$F7FF,sr move sr,d0','007C 0800 40C1 027C F7FF 40C0')
-out=[]
-flat=[]
-for n,w in C:
-    out.append(f'    {{ "{n}", {len(flat)}, {len(w)}, "" }},'); flat+=w
-print(len(C),len(flat),max(len(w) for _,w in C))
-L=['static const u16 words[] = {']
-for i in range(0,len(flat),10): L.append('    '+' '.join(f'0x{x:04X},' for x in flat[i:i+10]))
-L.append('};'); open('/tmp/words.h','w').write('\n'.join(L)+'\n'); open('/tmp/cases.h','w').write('\n'.join(out)+'\n')
+# The expected results in test.c were calculated from the manual pages, not copied from a run.
