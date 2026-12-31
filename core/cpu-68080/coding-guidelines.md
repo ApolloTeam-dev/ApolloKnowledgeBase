@@ -743,7 +743,6 @@ Coding Style (update 26-12-2026 by Gunnar)
 
 All integer instruction can do 32 data regs
 Some can do this by themselves, for the others use BANK prefix
-This means for integer code you have today 8 address reg and 32 data reg
 
 This should make coding nice and easy
 
@@ -800,7 +799,6 @@ in 16bit you can NOT have 32 regs , or 3 opp
 We can not remove banking without breaking 68K compatibility
 this means that motoroles 68k encodingh is size tuned for 2 opp , with 8 regs
 BANK allows any instruction to access 32 regs
-and BANK also gives you 3opp (not all tested for this release) -ignore this now
 You can use the short encoding ... to same space ... if it makes sense
 and if you want the power of 3 opp or 32 regs
 then bank gives you this

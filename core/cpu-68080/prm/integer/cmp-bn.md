@@ -68,4 +68,4 @@ Compares a data register with one of the address registers A8-A15.
 
 ## Do / Don't
 
-- DON'T use A8-A15 in programs yet: they need more testing (G, 2026-12-18).
+- DO copy A8-A15 to one of A0-A7 before an integer instruction reads or writes memory through them: it can't use `(A8)`.

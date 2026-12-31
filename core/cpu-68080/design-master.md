@@ -75,7 +75,7 @@ Source: Gunnar, as received. Only the layout is adapted to Markdown.
 | 128-bit AMMX | Implemented. Use only the 128-bit forms | [prm/ammx/ammx-format.md](prm/ammx/ammx-format.md) |
 | 64-bit FPU, FP0-FP31 | Implemented, with a new encoding | [prm/fpu-unit.md](prm/fpu-unit.md) |
 | D0-D31 | Implemented for every integer instruction | [bank-prefix.md](bank-prefix.md) |
-| A0-A15 | A8-A15 only in a few instructions; don't use them in programs yet (G) | [prm/programming-model.md](prm/programming-model.md) |
+| A0-A15 | Implemented. A8-A15 only in a few instructions | [prm/programming-model.md](prm/programming-model.md) |
 | Memory controller, prefetcher, data cache | Implemented | [caches-and-memory.md](caches-and-memory.md) |
 
 ## Differences from AmigaOS / AROS / 68060

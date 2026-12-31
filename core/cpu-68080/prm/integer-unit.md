@@ -37,8 +37,8 @@ by themselves, old ones with the BANK prefix.
   instruction is (G, 2026-12-26).
 - BANK makes an instruction 2 bytes longer, not slower (G, 2026-12-26). So keep
   the most used variables in D0-D7.
-- An instruction that BANK makes a 3-operand instruction: ignore this for now (G,
-  2026-12-26). The core makes some 3-operand instructions itself, by fusing two
+- BANK can also add a third operand ([bank-prefix.md](../bank-prefix.md)). The
+  core makes some 3-operand instructions itself, by fusing two
   instructions ([instruction-fusing.md](instruction-fusing.md)).
 - The design is three ALUs that read 6 registers and write 3 in each cycle (G,
   2026-12-26). More registers in use means fewer waits.

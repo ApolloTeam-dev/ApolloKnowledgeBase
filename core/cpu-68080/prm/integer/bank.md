@@ -46,7 +46,7 @@ The word is `0111 ccc1 00CC AABB`:
 |---|---|---|
 | AA | 3-2 | extends the source data register |
 | BB | 1-0 | extends the destination data register |
-| ccc, CC | 11-9, 5-4 | third operand; leave 0 |
+| CC, ccc | 5-4, 11-9 | third operand; 0 = none (see [bank-prefix.md](../../bank-prefix.md)) |
 
 | AA or BB | Data register |
 |---|---|
@@ -81,5 +81,4 @@ The word is `0111 ccc1 00CC AABB`:
 
 - DO use it on old integer instructions only. MOVS, MOVZ, MOVE2, MOVEH, MOVEX, MUL.L and DIV.L have their own AA and BB fields (G, 2026-12-26).
 - DON'T put it on an AMMX or FPU instruction (G, 2026-12-26).
-- DON'T use the third operand yet (G, 2026-12-26: "ignore this now").
 - DON'T use D8-D31 as an index register (G, 2026-12-18).

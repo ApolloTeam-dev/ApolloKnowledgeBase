@@ -18,6 +18,7 @@ related:
   - core/cpu-68080/fpu-performance-model.md
   - core/best-practices/keep-work-variables-in-registers.md
 sources:
+  - "Summary of the core development status, relayed by WDrijver, 2026-12-31"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods of 2026-12-26 (core/cpu-68080/decoder/index.md)"
   - "Hardware tests ammx-128bit, fpu-new-encoding and fpu-new-forms (tools/v4/tests) on a V4 UniCorn"
@@ -41,12 +42,10 @@ relayed by WDrijver". This page puts it in working order.
 | Registers | Use them for | Instructions | BANK |
 |---|---|---|---|
 | A0-A7 | pointers | EA unit | no |
+| A8-A15 | pointers for AMMX; for integer code, addresses to copy to A0-A7 | AMMX; LEA, ADDQ, SUBQ, CMP.L | never |
 | D0-D31 | control flow, counting, integer work | integer | only for old instructions, see below |
 | FP0-FP31 | floating point | the new FPU encoding only, never the old FPU instructions | never |
 | V0-V31 (128-bit) | heavy data moving and processing | 128-bit AMMX | never |
-
-The Design Master names 16 address registers; integer code has 8 "today"
-(G, 2026-12-26).
 
 ### When an integer instruction needs BANK
 
@@ -62,8 +61,8 @@ BANK costs no speed, only size: one 16-bit word per instruction. That word
 counts towards the 16 bytes of a group
 ([execution-units.md](../cpu-68080/execution-units.md)).
 
-BANK can also make a third operand. Don't use that yet: it is not fully
-tested in this release (G, 2026-12-26).
+BANK can also make a third operand: see
+[bank-prefix.md](../cpu-68080/bank-prefix.md).
 
 ### Saving and restoring registers
 
