@@ -31,7 +31,7 @@ The key facts of the 68080 on one page, with links to the details.
 
 | Item | Value |
 |---|---|
-| Registers | A0-A7 and D0-D31 (32 bits), FP0-FP31 (64 bits), V0-V31 (128 bits) (G, 2026-12-26). A8-A15 exist, but programs don't use them yet: [programming-model.md](prm/programming-model.md) |
+| Registers | A0-A15 and D0-D31 (32 bits), FP0-FP31 (64 bits), V0-V31 (128 bits) (2026-12-31). Only a few instructions reach A8-A15: [programming-model.md](prm/programming-model.md) |
 | Instruction groups | 1 to 6 instructions, at most 16 bytes, per cycle (G): [execution-units.md](execution-units.md) |
 | Decoders | 2 or 3 enabled, depending on the core (G) |
 | Pipeline | About 10 stages (G) |

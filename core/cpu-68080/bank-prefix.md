@@ -48,8 +48,7 @@ FPU never take it (G).
 | AMMX and FPU | never BANK |
 
 - D0-D7 need no BANK. Put the most used variables there: the code stays shortest.
-- BANK can also give a third operand. Ignore that for now: it is not fully tested
-  (G).
+- BANK can also give a third operand (2026-12-31): see "Third operand" below.
 - D8-D31 are not index registers (G, 2026-12-18).
 
 ### Encoding
@@ -63,7 +62,7 @@ FPU never take it (G).
 | 10 | D16-D23 |
 | 11 | D24-D31 |
 
-- `ccc` and `CC` belong to the third operand: leave them 0.
+- `CC` and `ccc` belong to the third operand: 0 when there is none.
 - With one register operand (`tst`, `clr`, `neg`, `not`, `ext`, `swap`, `scc`, the
   counter of `dbra`) and with `#imm,Dn`, set AA and BB to the same value
   (official).
@@ -75,6 +74,17 @@ FPU never take it (G).
     add.l   #100000,d2      ; D10 = D10 + 100000
 ```
 
+### Third operand
+
+`CCccc` is the number of the destination register, XORed with the number of the
+second operand `BBbbb` (official). With 0 the result goes to the second operand,
+as in a plain old instruction.
+
+```asm
+    dc.w    $7300           ; BANK, CCccc = 2 XOR 3 = 1
+    add.l   d1,d2           ; D3 = D2 + D1, D2 stays
+```
+
 ### Names in the assembler
 
 vasm still uses older names: `e0`-`e23` for D8-D31 and `b0`-`b7` for A8-A15.
@@ -83,7 +93,8 @@ Its BANK words for single operands and `#imm,Dn` can be wrong: see
 
 ### A8-A15
 
-Don't use them in programs yet: they need more testing (G, 2026-12-18).
+BANK does not reach them. The instructions that do are in
+[programming-model.md](prm/programming-model.md).
 
 ### BANK in front of an FPU instruction
 

@@ -150,15 +150,15 @@ PAGES = [
           ("SUBQ.L #,Bn", "`SUBQ.L #<data>,An`", "An = An - data")],
          None, ["- `REG(3)` is the register number minus 8. Data 0 means 8.", NAMES],
          ["    addq.l  #8,b1           ; A9 = A9 + 8"],
-         ["- DON'T use A8-A15 in programs yet: they need more testing (G, "
-          "2026-12-18)."], ["a8-a15", "subq"]),
+         ["- DO copy A8-A15 to one of A0-A7 before an integer instruction "
+          "reads or writes memory through them: it can't use `(A8)`."], ["a8-a15", "subq"]),
     Page("cmp-bn", "CMP with A8-A15",
          "Compares a data register with one of the address registers A8-A15.",
          [("CMP.L Bn,Dn", "`CMP.L An,Dn`", "flags of Dn - An")],
          CC_CMP, ["- The low `REG(3)` is the address register number minus 8.", NAMES],
          ["    cmp.l   b1,d0           ; compare D0 with A9"],
-         ["- DON'T use A8-A15 in programs yet: they need more testing (G, "
-          "2026-12-18)."], ["a8-a15", "compare"]),
+         ["- DO copy A8-A15 to one of A0-A7 before an integer instruction "
+          "reads or writes memory through them: it can't use `(A8)`."], ["a8-a15", "compare"]),
     Page("lea-bn", "LEA with A8-A15",
          "Loads an effective address into one of A8-A15, or copies A8-A15 to "
          "A0-A7.",
@@ -169,8 +169,8 @@ PAGES = [
                 "through A0-A7.", NAMES],
          ["    lea     1(a0),b1        ; A9 = A0 + 1",
           "    lea     (b1),a0         ; A0 = A9"],
-         ["- DON'T use A8-A15 in programs yet: they need more testing (G, "
-          "2026-12-18)."], ["a8-a15", "address"]),
+         ["- DO copy A8-A15 to one of A0-A7 before an integer instruction "
+          "reads or writes memory through them: it can't use `(A8)`."], ["a8-a15", "address"]),
     Page("bank", "BANK: prefix for D8-D31",
          "A word in front of an old integer instruction that gives it the extra "
          "register bits for D8-D31.",
@@ -181,7 +181,8 @@ PAGES = [
           "| Field | Bits | What it does |", "|---|---|---|",
           "| AA | 3-2 | extends the source data register |",
           "| BB | 1-0 | extends the destination data register |",
-          "| ccc, CC | 11-9, 5-4 | third operand; leave 0 |", "",
+          "| CC, ccc | 5-4, 11-9 | third operand; 0 = none (see [bank-prefix.md]"
+          "(../../bank-prefix.md)) |", "",
           "| AA or BB | Data register |", "|---|---|", "| 00 | D0-D7 |",
           "| 01 | D8-D15 |", "| 10 | D16-D23 |", "| 11 | D24-D31 |", "",
           "- With one register operand (also the counter of DBcc) BB selects it. "
@@ -193,7 +194,6 @@ PAGES = [
          ["- DO use it on old integer instructions only. MOVS, MOVZ, MOVE2, MOVEH, "
           "MOVEX, MUL.L and DIV.L have their own AA and BB fields (G, 2026-12-26).",
           "- DON'T put it on an AMMX or FPU instruction (G, 2026-12-26).",
-          "- DON'T use the third operand yet (G, 2026-12-26: \"ignore this now\").",
           "- DON'T use D8-D31 as an index register (G, 2026-12-18)."],
          ["registers", "prefix"]),
     Page("dbcc-l", "DBcc.L: loop with a 32-bit counter",
