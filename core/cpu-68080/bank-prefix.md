@@ -4,7 +4,8 @@ type: reference
 owner: TuKo1982
 status: draft
 origin: ai-assisted
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
@@ -22,6 +23,7 @@ sources:
   - "Gunnar (core developer), D8-D31 and A8-A15: names and use, 2026-12-18 (relayed by WDrijver)"
   - "Summary of the core development status, relayed by WDrijver, 2026-12-31"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (BANK)"
+  - "Cycle and result tests on a V4 UniCorn, core 13083, cycle counter CCC, 2026-12-31"
 ---
 
 ## Summary
@@ -53,6 +55,10 @@ FPU never take it (G).
 - **D8-D31 don't work as the source of MOVEA, ADDA or SUBA** (measured with AA
   alone, BB alone and AA = BB, 2026-12-31): MOVEA takes D0-D7, and ADDA and SUBA can write to
   another address register. Copy the value to D0-D7 first. CMPA works, with BB = 0.
+- Tested (M): 3174 forms of the old integer instructions with BANK, with two operands
+  and most address modes. Result, memory and condition codes are the same as without
+  BANK, and D0-D7 with the same number stay as they are. Third operands and
+  D8-D31 as a source for an address register were not in this test.
 
 ### Encoding
 
@@ -66,7 +72,8 @@ FPU never take it (G).
 | 11 | D24-D31 |
 
 - With an address register as source, AA stays 0: `move.l a0,d11` is
-  `$7101,$2608` (measured, 2026-12-31).
+  `$7101,$2608`. With AA set, `$7104` or `$7105`, the result is wrong (measured,
+  2026-12-31).
 - `CC` and `ccc` belong to the third operand: 0 when there is none.
 - With one register operand (`tst`, `clr`, `neg`, `not`, `ext`, `swap`, `scc`, the
   counter of `dbra`) and with `#imm,Dn`, set AA and BB to the same value

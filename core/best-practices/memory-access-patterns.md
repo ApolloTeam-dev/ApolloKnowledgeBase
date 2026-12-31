@@ -4,7 +4,8 @@ type: best-practice
 owner: TuKo1982
 status: draft
 origin: ai-assisted
-basis: [core-developer]
+basis: [core-developer, measured]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
@@ -18,6 +19,7 @@ related:
   - core/best-practices/compute-without-tables.md
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
+  - "Cycle and result tests on a V4 UniCorn, core 13083, cycle counter CCC, 2026-12-31"
 ---
 
 ## Goal
@@ -37,13 +39,26 @@ help random access (G).
 - Don't align pointers for copies below 1 KB: a simple copy loop is best (G).
 - Don't use a table for what instructions can compute: a miss costs around 16
   cycles (G), see [compute-without-tables.md](compute-without-tables.md).
-- Copy with MOVE16, clear with CLR8 and CLR16 (G, guidelines for AI).
+- Copy with MOVE16, clear with CLR8 and CLR16 (G, guidelines for AI). Both work at
+  every address, and leave the condition codes alone (M). Cycles per loop turn, data in
+  the cache, loop included (M):
+
+  | Bytes | `move.l` | MOVE16 | `clr.l` | CLR16 |
+  |---|---|---|---|---|
+  | 16 | 10 | 4 | 5 | 2 |
+  | 32 | 18 | 6-7 | 9 | 3-4.4 |
+  | 64 | 34 | 10-11 | 17 | 5.9-8.3 |
+
+- Reading data back right after writing it takes the gain away: writing 16 bytes,
+  copying them and reading the copy takes 18 cycles either way (M).
 
 ## Evidence
 
 | Claim | Source |
 |---|---|
 | Streams, prefetching, misses, write combining, alignment | (G) coding guidelines, rule 9 |
+| The table, and the copy that is read back | (M), Core 13083, cycle counter, source and destination at four different offsets |
+| Every address | (M), Core 13083, 528 checks of MOVE16 and CLR16 |
 
 ## When not to use
 

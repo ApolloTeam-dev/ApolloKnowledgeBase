@@ -4,7 +4,8 @@ type: reference
 owner: TuKo1982
 status: draft
 origin: ai-assisted
-basis: [core-developer]
+basis: [core-developer, measured]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
@@ -19,6 +20,7 @@ sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods (core/cpu-68080/decoder/index.md)"
   - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver)"
+  - "Cycle and result tests on a V4 UniCorn, core 13083, cycle counter CCC, 2026-12-31"
 ---
 
 ## Summary
@@ -45,6 +47,11 @@ instructions. Jumps to a calculated address take over 4 cycles (G).
 ### Conditional branches
 
 - The core predicts branches (G).
+- `bcc.s` over one integer instruction takes about 2 cycles together with that
+  instruction, taken or not. With random conditions it is 2.3 to 2.5 cycles: it hardly
+  suffers from bad prediction (M).
+- `bcc.s` over two or three instructions takes 2 to 3 cycles when the pattern can be
+  predicted, and about 7 with random conditions (M).
 - `bcc.s` reaches -128 to +126 bytes. The decoder sheet of 2026-12-28 also lists
   `Bcc.B+`, `BRA.B+` and `BSR.B+`: a short branch whose displacement byte has
   bit 0 set (`8bit(7) 1`). Older texts give its reach as +128 to +254 and -256 to
