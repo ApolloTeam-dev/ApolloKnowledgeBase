@@ -22,6 +22,7 @@ sources:
   - "WDrijver (maintainer), 2026-11-11: LineA instructions are not yet implemented; only a few unreleased test cores had them"
   - "github.com/WDrijver/ApolloCrossDev pull requests #26, #28, #29, #30, #34, #35 and #37 (merged 2026-11-16 to 2026-11-25), install scripts at commit c1fba26a4"
   - "github.com/WDrijver/ApolloCrossDev pull requests #47, #50, #52 and #53 (merged 2026-12-29) and Docs/new-fpu-and-128bit-plan.md"
+  - "github.com/WDrijver/ApolloCrossDev pull requests #60 to #75 (merged 2026-12-30 and 2026-12-31), GCC-6.50-Dev-Linux.sh at commit bde77fc68"
   - "WDrijver, GCC-6.50-Dev install of 2026-11-25: the -Os long long sign test (toolchain/pitfalls/gcc-ifconv-long-long-sign-test.md), 2026-12-06"
 ---
 
@@ -37,7 +38,7 @@ and differ mainly in which Apollo 68080 patches they apply. Use GCC-6.50-Dev.
 
 | Variant | Script | Apollo patches applied | Use |
 |---|---|---|---|
-| GCC-6.50-Dev | `GCC-6.50-Dev-Linux.sh`, `-MacOS.sh` | 27 for GCC (see below) | Default, latest |
+| GCC-6.50-Dev | `GCC-6.50-Dev-Linux.sh`, `-MacOS.sh` | 63 for GCC (see below) | Default, latest |
 | GCC-6.50-Stable | `GCC-6.50-Stable-Linux.sh`, `-MacOS.sh` | 7 | Fallback if GCC-6.50-Dev gives problems |
 | GCC-6.50-Base | `GCC-6.50-Base-Linux.sh`, `-MacOS.sh` | none | Original baseline (November 2024) |
 
@@ -46,7 +47,7 @@ can be installed side by side. All three set `MUIMASTER_VMIN` to 19 in
 `mui.h`, so MUI programs also open on MUI 3.8 (from 2026-11-03).
 
 GCC patches applied by GCC-6.50-Dev (install scripts at ApolloCrossDev commit
-`755936b87`, 2026-12-29), from `Compilers/_archives/patches/`. The first
+`bde77fc68`, 2026-12-31), from `Compilers/_archives/patches/`. The first
 twelve date from ApolloCrossDev pull request #15 (2026-11-04):
 
 | Patch | Author |
@@ -78,6 +79,17 @@ twelve date from ApolloCrossDev pull request #15 (2026-11-04):
 | `dwarf2out-eh-frame-align-fix.patch` (PR #52, 2026-12-29) | WDrijver |
 | `m68k-new-fpu.patch` (PR #47, 2026-12-29) | WDrijver |
 | `m68k-move3q.patch` (PR #51, 2026-12-29): the option `-mmove3q`, off by default | WDrijver |
+
+Added by pull requests #60 to #74 (2026-12-30 and 2026-12-31), all by WDrijver:
+
+| Patches | What for |
+|---|---|
+| `m68k-68080-fpu-latency`, `-pipeline`, `-dbra-counter`, `-fpu-unroll` | Order of instructions for the 68080 pipeline; loop counter of `dbra` in Dn |
+| `m68k-bbb-wide-reg-masks`, `m68k-new-fpu-32-regs`, `m68k-new-data-regs` | FP8-FP31 and D8-D31, off by default |
+| `m68k-private-regparm`, `m68k-68080-moviw`, `m68k-68080-move16` | Register parameters for private functions, `moviw.l`, `move16` and `clr16`, on by default |
+| 17 patches `bbb-*-fix.patch` with these dates | Wrong code in the bbb pass |
+| `reload-nested-input-fix`, `reload-postinc-inherit-fix`, `reload-call-argument-fix`, `dse-constant-address-fix`, `alias-register-arguments-fix`, `m68k-new-fpu-reload-address-fix`, `libgcc-unwind-return-address-fix` | Wrong code in GCC itself |
+| `haifa-max-issue-fpu-fix` | Compiler crash on large float functions |
 
 The new FPU also has patches for binutils, newlib, libnix and clib2
 (`*-new-fpu.patch`); see
@@ -112,10 +124,11 @@ It applies none by TuKo1982 and none of the bbb fixes.
 | At `-Os`, if-conversion and bbb test a `long long` against 0 by its high half | [gcc-ifconv-long-long-sign-test.md](pitfalls/gcc-ifconv-long-long-sign-test.md) | **Not fixed** (2026-12-06) | Not checked | Not checked |
 | bbb pass s drops a load whose register is still read; stale pointer | [gcc-bbb-strcpy-skipped-reader.md](pitfalls/gcc-bbb-strcpy-skipped-reader.md) | Fixed (2026-12-09) | Not checked | Not checked |
 | peephole2 merges two overlapping byte copies into one word copy | [gcc-peephole2-overlapping-copy.md](pitfalls/gcc-peephole2-overlapping-copy.md) | Fixed (2026-12-09) | Not checked | Not checked |
+| Wrong code for bit fields, 8 and 16-bit values, stored pointers, FP registers saved in a frame, and register arguments; also in integer code | Pull requests #64, #65, #67 to #70 and #73, each patch header has the case | Fixed (2026-12-31) | Not checked | Not checked |
 | C++ exceptions: crash, abort or wrong `double` after a `catch` | [gcc-cpp-exceptions-wrong-values.md](pitfalls/gcc-cpp-exceptions-wrong-values.md) | Fixed (2026-12-29) | Not checked | Not checked |
 
 "Fixed" means the install script applies the patch at ApolloCrossDev commit
-`755936b87` (2026-12-29). "Not fixed" means the bug was reproduced with an
+`bde77fc68` (2026-12-31). "Not fixed" means the bug was reproduced with an
 install of the date given and that no patch for it was added since; the bbb
 pass is not free of bugs in GCC-6.50-Dev. A fix only reaches you when you reinstall the
 variant; an older install still has the bug. Each pitfall gives the date from
@@ -130,27 +143,26 @@ the problem goes away, it is in the bbb pass.
 ### 68080 instructions the compiler generates
 
 The ApolloCrossDev README lists `cmpiw.l`, `addiw.l`, `dbra.l` and
-`moviw.l`, among others. The GCC source has output patterns for three of them (SRC,
-WDrijver/gcc branches `gcc-stable` and `68080regs`, 2026-11-08):
+`moviw.l`, among others. The GCC source with the patches has output patterns for all of them (SRC):
 
 | Instruction | GCC emits it for | Where |
 |---|---|---|
 | `cmpiw.l` | comparing a long with a 16-bit immediate | `m68k.md` |
 | `addiw.l` | adding a 16-bit immediate to a long | `m68k.c` |
 | `dbra.l` (`dbral`) | a loop with a 32-bit counter | `m68k.md` |
+| `moviw.l` | a constant from -32768 to 32767 that `moveq` can't hold | `m68k-68080-moviw.patch` |
+| `move16`, `clr16` | copying or clearing a block of a known size | `m68k-68080-move16.patch` |
 
-DON'T expect `moviw.l` from GCC. Neither the GCC branches nor
-the patches in ApolloCrossDev's `Compilers/_archives/patches/` have a
-pattern for it; GCC-6.50-Dev emits a 6-byte `move.l #imm` for a 16-bit
-constant. Write it in assembly when you need it. CI checks this:
+`moviw.l` needs an install from 2026-12-30 or later, `move16` and `clr16` one from
+2026-12-31. CI checks this (for the blocks, see
+[c-compiler-options.md](c-compiler-options.md#options-for-the-68080-integer-unit)):
 
 ```c
 // kb:compile
 // kb:expect cmpiw.l #1000,
 // kb:expect addiw.l #1000,
 // kb:expect dbral
-// kb:expect move.l #1000,d0
-// kb:expect-not moviw
+// kb:expect moviw.l #1000,d0
 int is_k(long x) { return x == 1000; }
 void add_k(long *p) { *p += 1000; }
 long k(void) { return 1000; }
