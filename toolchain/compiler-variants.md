@@ -22,7 +22,7 @@ sources:
   - "WDrijver (maintainer), 2026-11-11: LineA instructions are not yet implemented; only a few unreleased test cores had them"
   - "github.com/WDrijver/ApolloCrossDev pull requests #26, #28, #29, #30, #34, #35 and #37 (merged 2026-11-16 to 2026-11-25), install scripts at commit c1fba26a4"
   - "github.com/WDrijver/ApolloCrossDev pull requests #47, #50, #52 and #53 (merged 2026-12-29) and Docs/new-fpu-and-128bit-plan.md"
-  - "github.com/WDrijver/ApolloCrossDev pull requests #60 to #75 (merged 2026-12-30 and 2026-12-31), GCC-6.50-Dev-Linux.sh at commit bde77fc68"
+  - "github.com/WDrijver/ApolloCrossDev pull requests #60 to #76 (merged 2026-12-30 and 2026-12-31), GCC-6.50-Dev-Linux.sh at commit e19be81f"
   - "WDrijver, GCC-6.50-Dev install of 2026-11-25: the -Os long long sign test (toolchain/pitfalls/gcc-ifconv-long-long-sign-test.md), 2026-12-06"
 ---
 
@@ -38,7 +38,7 @@ and differ mainly in which Apollo 68080 patches they apply. Use GCC-6.50-Dev.
 
 | Variant | Script | Apollo patches applied | Use |
 |---|---|---|---|
-| GCC-6.50-Dev | `GCC-6.50-Dev-Linux.sh`, `-MacOS.sh` | 63 for GCC (see below) | Default, latest |
+| GCC-6.50-Dev | `GCC-6.50-Dev-Linux.sh`, `-MacOS.sh` | 66 for GCC (see below) | Default, latest |
 | GCC-6.50-Stable | `GCC-6.50-Stable-Linux.sh`, `-MacOS.sh` | 7 | Fallback if GCC-6.50-Dev gives problems |
 | GCC-6.50-Base | `GCC-6.50-Base-Linux.sh`, `-MacOS.sh` | none | Original baseline (November 2024) |
 
@@ -47,7 +47,7 @@ can be installed side by side. All three set `MUIMASTER_VMIN` to 19 in
 `mui.h`, so MUI programs also open on MUI 3.8 (from 2026-11-03).
 
 GCC patches applied by GCC-6.50-Dev (install scripts at ApolloCrossDev commit
-`bde77fc68`, 2026-12-31), from `Compilers/_archives/patches/`. The first
+`e19be81f`, 2026-12-31), from `Compilers/_archives/patches/`. The first
 twelve date from ApolloCrossDev pull request #15 (2026-11-04):
 
 | Patch | Author |
@@ -80,16 +80,17 @@ twelve date from ApolloCrossDev pull request #15 (2026-11-04):
 | `m68k-new-fpu.patch` (PR #47, 2026-12-29) | WDrijver |
 | `m68k-move3q.patch` (PR #51, 2026-12-29): the option `-mmove3q`, off by default | WDrijver |
 
-Added by pull requests #60 to #74 (2026-12-30 and 2026-12-31), all by WDrijver:
+Added by pull requests #60 to #76 (2026-12-30 and 2026-12-31), all by WDrijver:
 
 | Patches | What for |
 |---|---|
 | `m68k-68080-fpu-latency`, `-pipeline`, `-dbra-counter`, `-fpu-unroll` | Order of instructions for the 68080 pipeline; loop counter of `dbra` in Dn |
 | `m68k-bbb-wide-reg-masks`, `m68k-new-fpu-32-regs`, `m68k-new-data-regs` | FP8-FP31 and D8-D31, off by default |
 | `m68k-private-regparm`, `m68k-68080-moviw`, `m68k-68080-move16` | Register parameters for private functions, `moviw.l`, `move16` and `clr16`, on by default |
-| 17 patches `bbb-*-fix.patch` with these dates | Wrong code in the bbb pass |
+| 17 patches `bbb-*-fix.patch` of pull requests #60 to #74 | Wrong code in the bbb pass |
 | `reload-nested-input-fix`, `reload-postinc-inherit-fix`, `reload-call-argument-fix`, `dse-constant-address-fix`, `alias-register-arguments-fix`, `m68k-new-fpu-reload-address-fix`, `libgcc-unwind-return-address-fix` | Wrong code in GCC itself |
 | `haifa-max-issue-fpu-fix` | Compiler crash on large float functions |
+| `m68k-arg-reg-number-fix`, `bbb-operand-checks-fix`, `sched-epilogue-note-fix` (PR #76) | GCC used memory of other objects: compiler crash on x86-64 Linux |
 
 The new FPU also has patches for binutils, newlib, libnix and clib2
 (`*-new-fpu.patch`); see
@@ -125,10 +126,11 @@ It applies none by TuKo1982 and none of the bbb fixes.
 | bbb pass s drops a load whose register is still read; stale pointer | [gcc-bbb-strcpy-skipped-reader.md](pitfalls/gcc-bbb-strcpy-skipped-reader.md) | Fixed (2026-12-09) | Not checked | Not checked |
 | peephole2 merges two overlapping byte copies into one word copy | [gcc-peephole2-overlapping-copy.md](pitfalls/gcc-peephole2-overlapping-copy.md) | Fixed (2026-12-09) | Not checked | Not checked |
 | Wrong code for bit fields, 8 and 16-bit values, stored pointers, FP registers saved in a frame, and register arguments; also in integer code | Pull requests #64, #65, #67 to #70 and #73, each patch header has the case | Fixed (2026-12-31) | Not checked | Not checked |
+| Compiler crash on x86-64 Linux: segmentation fault or ICE in `m68k_output_movem`, for example in clib2 during the install | Pull request #76 | Fixed (2026-12-31) | Not checked | Not checked |
 | C++ exceptions: crash, abort or wrong `double` after a `catch` | [gcc-cpp-exceptions-wrong-values.md](pitfalls/gcc-cpp-exceptions-wrong-values.md) | Fixed (2026-12-29) | Not checked | Not checked |
 
 "Fixed" means the install script applies the patch at ApolloCrossDev commit
-`bde77fc68` (2026-12-31). "Not fixed" means the bug was reproduced with an
+`e19be81f` (2026-12-31). "Not fixed" means the bug was reproduced with an
 install of the date given and that no patch for it was added since; the bbb
 pass is not free of bugs in GCC-6.50-Dev. A fix only reaches you when you reinstall the
 variant; an older install still has the bug. Each pitfall gives the date from
