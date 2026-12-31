@@ -29,7 +29,7 @@ Precision is a design choice (G, 2026-10-30): most games need 23 bits, and
 more precision costs cycles and FPGA space. The targets are full 64 bits on
 `fmul` and `fadd`, and about 40 bits on `fsqrt` and `fdiv`.
 
-Measured on an earlier core (not tested on Core 13012 yet), the largest relative error of three values each:
+Measured on an earlier core (not tested on Core 13062 yet), the largest relative error of three values each:
 
 | Operation | Error | Example |
 |---|---|---|
@@ -63,4 +63,4 @@ code, bit-exact codecs).
 | Claim | Source | Method |
 |---|---|---|
 | Precision is a design choice, targets of 64 and about 40 bits | (G, 2026-10-30) | Statement |
-| Errors in the table | (not tested on Core 13012 yet) | `tools/v4/tests/fpu-new-forms`, V4 UniCorn: results compared with exact values |
+| Errors in the table | (not tested on Core 13062 yet) | `tools/v4/tests/fpu-new-forms`, V4 UniCorn: results compared with exact values |

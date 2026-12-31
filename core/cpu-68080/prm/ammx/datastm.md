@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, ammx, data-registers, dataldm, datastm, movem, restore, save]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -30,7 +30,7 @@ Moves 1 to 32 consecutive data registers to or from memory, 4 bytes each.
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -66,7 +66,7 @@ The assemblers don't know the current AMMX names and opcodes yet, so write the w
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 

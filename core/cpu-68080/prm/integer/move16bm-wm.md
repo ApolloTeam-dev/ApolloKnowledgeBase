@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, integer, cookie-cut, graphics, mask, move16bm, vmove16]
 related:
   - core/cpu-68080/prm/index.md

@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, integer, copy, count, move16c, vmove16c]
 related:
   - core/cpu-68080/prm/index.md
@@ -30,7 +30,7 @@ Moves as many bytes as a data register says. Made for the rest of a copy. The ma
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Syntax | Result |
 |---|---|
@@ -46,7 +46,7 @@ The condition codes do not change.
 
 - `nEA` and `EA-B` can be memory or, in mode 000, one of the vector registers V0-V31, not a data register (G, 2026-12-11). `AA` and `BB` extend that register number.
 - `Reg-count(5)`: the count register D0-D31, with its highest bit in bit 11 and the low four bits in bits 15-12.
-- A count of 0 to 15 copies that many bytes. **Every larger count copies 16 bytes** (not tested on Core 13012 yet). The manual says that the count is modulo 16; that is wrong on this core.
+- A count of 0 to 15 copies that many bytes. **Every larger count copies 16 bytes** (not tested on Core 13062 yet). The manual says that the count is modulo 16; that is wrong on this core.
 
 ### Example
 
@@ -60,7 +60,7 @@ The condition codes do not change.
 |---|---|---|
 | Encoding and availability | (G) | Decoder sheet, [int-0.md](../../decoder/int-0.md) |
 | What it does, unless marked otherwise | (official) | PRM |
-| Counts above 15 copy 16 bytes | (not tested on Core 13012 yet) | Test on a V4 UniCorn |
+| Counts above 15 copy 16 bytes | (not tested on Core 13062 yet) | Test on a V4 UniCorn |
 
 ## Differences from AmigaOS / AROS / 68060
 

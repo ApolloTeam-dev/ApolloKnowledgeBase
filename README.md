@@ -14,7 +14,7 @@ the platform correctly and to its full potential.
 ## What's inside
 
 <!-- cores: written by tools/newcore.py -->
-The latest test release is **Core 13012 (alpha)**.
+The latest test release is **Core 13062 (beta)**.
 There is **no official core release yet**.
 This knowledge base describes that core and no other.
 <!-- /cores -->

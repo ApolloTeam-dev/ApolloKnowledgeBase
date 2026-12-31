@@ -9,12 +9,12 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, decoder, opcodes, ammx]
 related:
   - core/cpu-68080/decoder/index.md
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13012 (alpha), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-28"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13062 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-31"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -23,7 +23,7 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-The AMMX opcodes as decoded by Core 13012 (alpha). AMMX instructions issue only in the first pipe.
+The AMMX opcodes as decoded by Core 13062 (beta). AMMX instructions issue only in the first pipe.
 
 ## Details
 
@@ -31,7 +31,7 @@ The AMMX opcodes as decoded by Core 13012 (alpha). AMMX instructions issue only 
 
 - **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md) holds the core developer's rules that the sheet does not show (for example: 128-bit AMMX = word 2 bit 6 set, although the sheet shows 0; the 5th register bit by field position), the current colour legend and the known errors in the sheet.
 - Bits are written from bit 15 to bit 0, in groups of four; `0`, `1` and one-letter names (`A`, `B`, `D`, `R` ...) are single bits. A longer name is a field of the given width: `EA(6)` is the 6-bit effective address (mode and register), `REG(3)` a register number, `cc(4)` a condition. `-` marks a bit the sheet leaves empty. The widths follow the sheet's layout (a name in one cell, then empty cells).
-- **In this core** (Core 13012 (alpha)), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
+- **In this core** (Core 13062 (beta)), from the sheet's colours (Gunnar, 2026-12-20): `yes` = green (supported), or blue: a new 128-bit form, use it, it needs more testing; `drawbacks` = light green: available, with drawbacks; `planned` = grey: not active in this core, maybe planned; `64-bit` = rose: 64-bit AMMX, don't use it, it will be removed; `never use` = red: never use it; `not stated` = no colour, or one the legend does not have: ask before you use it.
 - **2nd/3rd pipe:** `yes` = green in the sheet: the instruction can also issue in the second pipe, and on cores with three pipes in the second and third (Gunnar). Empty: first pipe only.
 - `(marked)`: the name cell has a background colour in the sheet whose meaning the sheet does not state.
 
@@ -79,8 +79,8 @@ The AMMX opcodes as decoded by Core 13012 (alpha). AMMX instructions issue only 
 | VAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1000` | yes |  |  |
 | VLSR1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0000` | yes |  | Does a shift by 1 bit |
 | VLSL1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0001` | yes |  | Does a shift by 1 bit |
-| TEX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) DestDataR(4) 0011 1110` | yes |  | AN-Y An-X |
-| REX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4) 0011 1111` | yes |  | AN-Y An-X |
+| TEX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) DestDataR(4) 0011 1110` | yes |  | AN-Y An-X |
+| REX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4) 0011 1111` | yes |  | AN-Y An-X |
 
 ## Differences from AmigaOS / AROS / 68060
 
@@ -88,6 +88,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in Core 13012 (alpha), and a form that is not listed does not exist.
+- DO check the core: `planned` forms do not exist in Core 13062 (beta), and a form that is not listed does not exist.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md)).

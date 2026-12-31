@@ -25,7 +25,7 @@ PNG/OS4 image of a TrueColor icon again on every normal-state draw. That is the
 largest part of opening a Workbench drawer. `OpenWin.rexx`, shipped with the
 library, is a good, repeatable benchmark for it.
 
-This page gives no timings: there are none for Core 13012. Measure them on your
+This page gives no timings: there are none for Core 13062. Measure them on your
 own machine.
 
 ## Details
