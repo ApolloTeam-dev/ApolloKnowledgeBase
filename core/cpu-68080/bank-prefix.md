@@ -20,6 +20,7 @@ sources:
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods (core/cpu-68080/decoder/index.md)"
   - "Gunnar (core developer), D8-D31 and A8-A15: names and use, 2026-12-18 (relayed by WDrijver)"
+  - "Summary of the core development status, relayed by WDrijver, 2026-12-31"
   - "Apollo 68080 Programmer's Reference Manual, AC68080PRM.odt (BANK)"
 ---
 
@@ -30,6 +31,13 @@ to D8-D31. It costs 2 bytes and no time. Newer integer instructions, AMMX and th
 FPU never take it (G).
 
 ## Details
+
+### Why it exists
+
+- A register field in an old instruction has 3 bits: 8 registers. D0-D31 need 5
+  bits. BANK adds the 2 missing bits for each operand (2026-12-31).
+- It works on the next instruction only. Each old instruction that uses D8-D31
+  needs its own BANK (2026-12-31).
 
 ### When you need it (G, 2026-12-26)
 
