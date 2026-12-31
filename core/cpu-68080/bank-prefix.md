@@ -50,6 +50,9 @@ FPU never take it (G).
 - D0-D7 need no BANK. Put the most used variables there: the code stays shortest.
 - BANK can also give a third operand (2026-12-31): see "Third operand" below.
 - D8-D31 are not index registers (G, 2026-12-18).
+- **D8-D31 don't work as the source of MOVEA, ADDA or SUBA** (measured with AA
+  alone, BB alone and AA = BB, 2026-12-31): MOVEA takes D0-D7, and ADDA and SUBA can write to
+  another address register. Copy the value to D0-D7 first. CMPA works, with BB = 0.
 
 ### Encoding
 
@@ -62,6 +65,8 @@ FPU never take it (G).
 | 10 | D16-D23 |
 | 11 | D24-D31 |
 
+- With an address register as source, AA stays 0: `move.l a0,d11` is
+  `$7101,$2608` (measured, 2026-12-31).
 - `CC` and `ccc` belong to the third operand: 0 when there is none.
 - With one register operand (`tst`, `clr`, `neg`, `not`, `ext`, `swap`, `scc`, the
   counter of `dbra`) and with `#imm,Dn`, set AA and BB to the same value
