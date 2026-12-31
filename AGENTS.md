@@ -44,7 +44,7 @@ The covered cores are in `tools/cores.json`: at most one official release and
 one test release (alpha or beta).
 
 <!-- cores: written by tools/newcore.py -->
-The latest test release is **Core 13083 (alpha)**.
+The latest test release is **Core 13083 (beta)**.
 There is **no official core release yet**.
 This knowledge base describes that core and no other.
 <!-- /cores -->
@@ -59,7 +59,7 @@ latest alpha or beta, and nothing else (WDrijver, 2026-12-27).
   BFLY and MINTERM. An instruction that is not in
   `core/cpu-68080/decoder/` does not exist, even when vasm accepts it or
   other code uses it.
-- Name the core and its level when an answer depends on it: "on Core 13083 (alpha)".
+- Name the core and its level when an answer depends on it: "on Core 13083 (beta)".
 - **Confirmed or not:** `applies_to.core` in a file's frontmatter is `official`,
   `alpha-beta` or `both` when the content was confirmed on that core. A file
   under `core/` with anything else there (`any`, `Core 12841+`, a range) comes

@@ -3,7 +3,7 @@
   "official": null,
   "test": {
     "core": "Core 13083",
-    "level": "alpha",
+    "level": "beta",
     "reports": null
   },
   "tested": {
