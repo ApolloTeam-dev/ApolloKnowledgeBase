@@ -94,7 +94,7 @@ static const char *hex(const u8 *p, int n)
 }
 
 /* Compare n bytes of a result with the expected bytes. */
-static void check(const char *name, u32 trap, const u8 *got, const u8 *want, int n)
+static inline void check(const char *name, u32 trap, const u8 *got, const u8 *want, int n)
 {
     if (trap)
         AKB_FAIL(name, "trap %lu", trap);
