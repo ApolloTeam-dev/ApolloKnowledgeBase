@@ -222,8 +222,9 @@ TEX_BODY = [
     "these examples), and the core of that time accepted both. Use 110.",
     "",
     "Bits 15 and 3 of word 3 must be 0, as in the sheet. This page had them as 1 "
-    "(`$C00B`) until 2026-12-31. Older cores accepted that, newer ones don't: X "
-    "and Y are then ignored, and the byte at An is used.",
+    "(`$C00B`) until 2026-12-31, and older cores need that form: they take Y from "
+    "a data register when bit 15 is 0. Newer cores follow the sheet, and use the "
+    "byte at An when both bits are 1. No form works on both (tested 2026-12-31).",
 ]
 
 
