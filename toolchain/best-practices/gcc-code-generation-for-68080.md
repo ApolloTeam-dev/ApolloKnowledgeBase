@@ -16,6 +16,7 @@ related:
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), sections 9.1 and 15.1"
   - "github.com/WDrijver/ApolloCrossDev pull request #47 (merged 2026-12-29)"
+  - "github.com/WDrijver/ApolloCrossDev pull requests #60 to #62, #66 and #74 (merged 2026-12-30 and 2026-12-31)"
 ---
 
 ## Goal
@@ -26,15 +27,14 @@ pays off.
 ## Technique
 
 - **`-m68080`** (and `-mtune=68080`) makes GCC emit 080-only integer opcodes
-  (`addiw.l`, `cmpiw.l`, `dbra.l`; objdump shows them as `.short`). The
+  (`addiw.l`, `cmpiw.l`, `dbra.l`, `moviw.l`, `move16`, `clr16`). The
   binary then crashes on 68020/030 and under emulators; no switch turns this
   off.
 - **FPU**: `-m68080` alone gives soft-float; add `-m68881` for FPU code
   (see [float-settings-mismatch.md](../pitfalls/float-settings-mismatch.md)).
-  GCC writes the new FPU encoding with three operands, on FP0-FP7
-  ([c-compiler-options.md](../c-compiler-options.md#the-fpu-instructions)). For
-  FP8-FP31, write the kernel in assembler
-  ([fpu-format.md](../../core/cpu-68080/prm/fpu/fpu-format.md)).
+  GCC writes the new FPU encoding with three operands, on FP0-FP7. For code with
+  many float values, add `-mnew-fpu-regs=32`
+  ([c-compiler-options.md](../c-compiler-options.md#the-fpu-instructions)).
 - **Float-heavy C with `-std=c11`**: add `-fexcess-precision=fast`.
   `-std=c11` alone forces `-fexcess-precision=standard`, which rounds every
   float temporary through a Dn; in maggie.library that caused about 1320
@@ -51,6 +51,11 @@ pays off.
 // kb:expect-not cmpiw
 // kb:expect-not addiw
 // kb:expect-not dbral
+// kb:expect-not moviw
+// kb:expect-not move16
+struct block { long v[8]; };
+void copy(struct block *d, const struct block *s) { *d = *s; }
+long k(void) { return 1000; }
 int is_k(long x) { return x == 1000; }
 void add_k(long *p) { *p += 1000; }
 long sum(const long *p, long n)
