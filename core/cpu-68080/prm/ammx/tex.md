@@ -58,19 +58,22 @@ Word 1 is `1111 1110 BD11 0` + An, with B and D the 5th bits of Dm and Dn. Word 
 
 | Word 3 bits | Content |
 |---|---|
-| 15 | `1` |
+| 15 | `0` |
 | 14-12 | Ay |
-| 11-3 | `000000001` |
+| 11-4 | empty in the sheet: write 0 |
+| 3 | `0` |
 | 2-0 | Ax |
 
 ```asm
-    dc.w    $FE32,$013E,$C00B   ; tex (a2,a3,a4*d0),d1
-    dc.w    $FE32,$013F,$C00B   ; rex d1,(a2,a3,a4*d0)
+    dc.w    $FE32,$013E,$4003   ; tex (a2,a3,a4*d0),d1
+    dc.w    $FE32,$013F,$4003   ; rex d1,(a2,a3,a4*d0)
 ```
 
 With d0 = 16, a3 = $00038000 (X 3.5) and a4 = $00024000 (Y 2.25), both use the byte at a2 + 3 + 2 x 16 = a2 + 35.
 
 This is EA mode 110. Until 2026-12-28 the sheet had mode 101 (`$FE2A` in these examples), and the core of that time accepted both. Use 110.
+
+Bits 15 and 3 of word 3 must be 0, as in the sheet. This page had them as 1 (`$C00B`) until 2026-12-31. Older cores accepted that, newer ones don't: X and Y are then ignored, and the byte at An is used.
 
 ### Evidence
 

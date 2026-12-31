@@ -79,8 +79,8 @@ The AMMX opcodes as decoded by Core 13062 (beta). AMMX instructions issue only i
 | VAVG.B (ea),B,D | `1111 111A BD EA(6)` | `Reg-B(4) Reg-Dest(4) 0010 1000` | yes |  |  |
 | VLSR1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0000` | yes |  | Does a shift by 1 bit |
 | VLSL1 | `1111 111A BD EA(6)` | `0001 Reg-Dest(4) 0011 0001` | yes |  | Does a shift by 1 bit |
-| TEX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) DestDataR(4) 0011 1110` | yes |  | AN-Y An-X |
-| REX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4) 0011 1111` | yes |  | AN-Y An-X |
+| TEX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) DestDataR(4) 0011 1110 + 0 AN-Y(11) 0 An-X(3)` | yes |  |  |
+| REX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4) 0011 1111 + 0 AN-Y(11) 0 An-X(3)` | yes |  |  |
 
 ## Differences from AmigaOS / AROS / 68060
 

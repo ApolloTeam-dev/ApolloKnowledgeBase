@@ -443,6 +443,10 @@ holds. No page is kept as history.
 - The result is one pull request with the tool's report as its description.
   Removals and the new core number need no further approval; new or rewritten
   text does (WDrijver, 2026-12-27).
+- Before the tests run on a new core, compare the instruction words in
+  `tools/v4/tests/` with its decoder sheet, bit by bit and in the sheet
+  itself. A test that fails is a core fault only when its words are the
+  sheet's (WDrijver, 2026-12-31).
 - `tested` in `tools/cores.json` is the core on which the tests in
   `tools/v4/tests/` last passed. Until they pass on the new core, the generated
   pages say that the behaviour is not tested there.

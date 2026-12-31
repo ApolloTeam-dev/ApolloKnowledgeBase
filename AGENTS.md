@@ -66,6 +66,12 @@ latest alpha or beta, and nothing else (WDrijver, 2026-12-27).
   from before the 128-bit design and is **not confirmed yet**. Say so when
   you use it. When it disagrees with `core/cpu-68080/decoder/` or
   `core/cpu-68080/coding-guidelines.md`, those two are right.
+- **An instruction test fails on a new core: check the test first.** Get
+  Gunnar's newest decoder sheet
+  (<http://www.apollo-core.com/ALPHA/decoder_cpu.ods>) and compare every bit
+  of every word in the test with it, in the sheet itself. Only when they are
+  equal, report a core fault. That the test passed on an earlier core proves
+  nothing: a new core can drop an old form (WDrijver, 2026-12-31).
 - A question about any other core: say that the knowledge base does not
   support that core. Don't reconstruct an answer.
 - DON'T use this repository's git history, old branches or an archive of
