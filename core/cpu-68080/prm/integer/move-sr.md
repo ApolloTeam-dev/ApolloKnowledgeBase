@@ -60,7 +60,7 @@ User programs may read SR, and may set or clear bit 11 of it, the Apollo bit.
 |---|---|---|
 | Encoding and availability | (G) | Decoder sheet, [int-0.md](../../decoder/int-0.md), [int-4.md](../../decoder/int-4.md) |
 | What it does, unless marked otherwise | (official) | PRM |
-| Use in user mode | (official) | PRM. **Not confirmed for Core 13012** |
+| Use in user mode | (official) | PRM. **Not confirmed for Core 13062** |
 
 ## Differences from AmigaOS / AROS / 68060
 

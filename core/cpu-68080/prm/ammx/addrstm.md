@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, ammx, address-registers, addrldm, addrstm, movem, restore, save]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -47,7 +47,7 @@ A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 - StartReg is the number of the first register: 0-15 = A0-A15. Count is the number of registers minus 1, as in DATASTM ([datastm.md](datastm.md)).
 - They only do A0-A15 for now (TuKo, 2026-12-28). Tested on a V4 UniCorn with a newer test core, 2026-12-28, ADDRSTM only: StartReg 0 and Count 15 store A0-A15 in 64 bytes. With B = 1 or D = 1 the same registers come out again. A = 1 takes the address register of the EA from A8-A15. Bit 6 of word 2 makes no difference.
 - No form stores ACC0 or ACC1: every StartReg, with Count 0 and 1, all values of A, B and D, and both values of bit 6 were tried in that test. To save the accumulators see [mac.md](../integer/mac.md).
-- The short form for A8-A15 (TuKo, 2026-12-28) needs a core newer than Core 13012: `$FE18,$8780` saves A8-A15 to `(a0)+`, `$FE18,$8782` restores them from `(a0)+`. For older cores use LEA with MOVE.L.
+- The short form for A8-A15 (TuKo, 2026-12-28) needs a recent core and is not tested here: `$FE18,$8780` saves A8-A15 to `(a0)+`, `$FE18,$8782` restores them from `(a0)+`. For older cores use LEA with MOVE.L.
 - **Not tested yet:** ADDRLDM.
 
 ### Evidence

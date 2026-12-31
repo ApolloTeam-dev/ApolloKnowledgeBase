@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, ammx, mask, storeilm, storem2, storemask, transparency]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -30,7 +30,7 @@ Stores the bytes of a V register whose bit in a data register is 1.
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -66,7 +66,7 @@ written    bytes 0, 2, 5, 7, 10, 11, 12, 13
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 

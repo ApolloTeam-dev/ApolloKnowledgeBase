@@ -201,7 +201,7 @@ TEX_BODY = [
     "- These are not vector instructions: word 2 bit 6 stays 0, and only one byte "
     "moves.",
     "",
-    "Word 1 is `1111 1110 BD10 1` + An, with B and D the 5th bits of Dm and Dn. "
+    "Word 1 is `1111 1110 BD11 0` + An, with B and D the 5th bits of Dm and Dn. "
     "Word 2 is Dm (bits 15-12), Dn (bits 11-8) and the opcode. Word 3 names the "
     "two address registers:",
     "",
@@ -209,14 +209,14 @@ TEX_BODY = [
     "| 15 | `1` |", "| 14-12 | Ay |", "| 11-3 | `000000001` |", "| 2-0 | Ax |",
     "",
     "```asm",
-    "    dc.w    $FE2A,$013E,$C00B   ; tex (a2,a3,a4*d0),d1",
-    "    dc.w    $FE2A,$013F,$C00B   ; rex d1,(a2,a3,a4*d0)",
+    "    dc.w    $FE32,$013E,$C00B   ; tex (a2,a3,a4*d0),d1",
+    "    dc.w    $FE32,$013F,$C00B   ; rex d1,(a2,a3,a4*d0)",
     "```", "",
     "With d0 = 16, a3 = $00038000 (X 3.5) and a4 = $00024000 (Y 2.25), both use "
     "the byte at a2 + 3 + 2 x 16 = a2 + 35.",
     "",
-    "The manual has EA mode 110 in word 1 where the sheet has 101. The core "
-    "accepts both; use the sheet's.",
+    "This is EA mode 110. Until 2026-12-28 the sheet had mode 101 (`$FE2A` in "
+    "these examples), and the core of that time accepted both. Use 110.",
 ]
 
 
@@ -495,8 +495,8 @@ PAGES = [
           "- No form stores ACC0 or ACC1: every StartReg, with Count 0 and 1, all "
           "values of A, B and D, and both values of bit 6 were tried in that test. To "
           "save the accumulators see [mac.md](../integer/mac.md).",
-          "- The short form for A8-A15 (TuKo, 2026-12-28) needs a core newer than "
-          "Core 13012: "
+          "- The short form for A8-A15 (TuKo, 2026-12-28) needs a recent core and "
+          "is not tested here: "
           "`$FE18,$8780` saves A8-A15 to `(a0)+`, `$FE18,$8782` restores them from "
           "`(a0)+`. For older cores use LEA with MOVE.L.",
           "- **Not tested yet:** ADDRLDM."],

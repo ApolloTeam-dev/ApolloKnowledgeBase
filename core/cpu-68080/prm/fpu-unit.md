@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, fpu, float]
 related:
   - core/cpu-68080/prm/index.md
@@ -33,7 +33,7 @@ A fully pipelined FPU with 32 registers of 64 bits, FP0-FP31, and instructions w
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 - 32 registers, FP0-FP31, of 64 bits each: the double format of C, with 11 bits
   exponent and 52 bits fraction. There is no 80-bit extended format as on the
@@ -82,7 +82,7 @@ flogn flognp1 fmod frem fscale fsin fsincos fsinh ftan ftanh ftentox ftwotox
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/3dnow.md](../decoder/3dnow.md) |
-| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
+| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 
 ## Differences from AmigaOS / AROS / 68060
 

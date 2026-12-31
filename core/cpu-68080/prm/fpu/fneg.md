@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, fpu, fabs, float, fneg]
 related:
   - core/cpu-68080/prm/fpu/fpu-format.md
@@ -32,7 +32,7 @@ Writes the first operand with the opposite sign, or without its sign, to FPd.
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -65,7 +65,7 @@ With fp1 = 9, FNEG gives -9. With fp1 = -2.5, FABS gives 2.5.
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/3dnow.md](../../decoder/3dnow.md) |
-| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
+| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 
 ## Differences from AmigaOS / AROS / 68060
 

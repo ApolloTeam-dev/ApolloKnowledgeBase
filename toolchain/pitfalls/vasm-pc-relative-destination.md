@@ -31,7 +31,7 @@ written as an absolute address.
 - According to the manual, the 68080 computes a PC-relative destination wrongly
   when the source uses the full extension format (for example `(table.l,d0.w)` or memory
   indirect). See [core/pitfalls/pc-relative-destination.md](../../core/pitfalls/pc-relative-destination.md).
-- That core behaviour is **not confirmed for Core 13012**: it comes from the
+- That core behaviour is **not confirmed for Core 13062**: it comes from the
   manual only. The rewrite by vasm is certain, and the form under "Right" is
   safe either way.
 - ApolloCrossDev ships vasm 2.0f (SRC). The vasm author has been informed; a fix will come in a future ApolloCrossDev

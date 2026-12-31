@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, ammx, packuswb, saturation, unpackbusw, widen]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -30,7 +30,7 @@ PACKUSWB packs 16 signed words to unsigned bytes, limited to 0-255; UNPACKBUSW w
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -76,7 +76,7 @@ UNPACKBUSW d+1  00 F0 00 E0 00 D0 00 C0  00 FF 00 80 00 7F 00 00
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 

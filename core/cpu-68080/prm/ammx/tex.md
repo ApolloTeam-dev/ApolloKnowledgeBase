@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13012"
+confirmed_on: "Core 13062"
 tags: [68080, ammx, rex, tex, texture]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -30,7 +30,7 @@ TEX reads the byte at (X,Y) of an 8-bit texture; REX writes one.
 
 ## Details
 
-**Not tested on Core 13012 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
+**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -43,8 +43,8 @@ No condition codes change.
 
 | Instruction | Word 1 | Word 2 bits 15-8 | Word 2 bits 7-0 |
 |---|---|---|---|
-| TEX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) DestDataR(4)` | `$3E` |
-| REX | `1111 111A BD10 1 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4)` | `$3F` |
+| TEX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) DestDataR(4)` | `$3E` |
+| REX | `1111 111A BD11 0 An-Base(3)` | `MultiplierDaa(4) SrcDatareg(4)` | `$3F` |
 
 A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 
@@ -54,7 +54,7 @@ A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 - Dm is the width of a line in bytes, any size.
 - These are not vector instructions: word 2 bit 6 stays 0, and only one byte moves.
 
-Word 1 is `1111 1110 BD10 1` + An, with B and D the 5th bits of Dm and Dn. Word 2 is Dm (bits 15-12), Dn (bits 11-8) and the opcode. Word 3 names the two address registers:
+Word 1 is `1111 1110 BD11 0` + An, with B and D the 5th bits of Dm and Dn. Word 2 is Dm (bits 15-12), Dn (bits 11-8) and the opcode. Word 3 names the two address registers:
 
 | Word 3 bits | Content |
 |---|---|
@@ -64,20 +64,20 @@ Word 1 is `1111 1110 BD10 1` + An, with B and D the 5th bits of Dm and Dn. Word 
 | 2-0 | Ax |
 
 ```asm
-    dc.w    $FE2A,$013E,$C00B   ; tex (a2,a3,a4*d0),d1
-    dc.w    $FE2A,$013F,$C00B   ; rex d1,(a2,a3,a4*d0)
+    dc.w    $FE32,$013E,$C00B   ; tex (a2,a3,a4*d0),d1
+    dc.w    $FE32,$013F,$C00B   ; rex d1,(a2,a3,a4*d0)
 ```
 
 With d0 = 16, a3 = $00038000 (X 3.5) and a4 = $00024000 (Y 2.25), both use the byte at a2 + 3 + 2 x 16 = a2 + 35.
 
-The manual has EA mode 110 in word 1 where the sheet has 101. The core accepts both; use the sheet's.
+This is EA mode 110. Until 2026-12-28 the sheet had mode 101 (`$FE2A` in these examples), and the core of that time accepted both. Use 110.
 
 ### Evidence
 
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (not tested on Core 13012 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 
