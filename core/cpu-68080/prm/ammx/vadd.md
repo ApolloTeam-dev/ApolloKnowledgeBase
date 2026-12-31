@@ -4,12 +4,13 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, ammx, padd, saturation, vadd, vaddus]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -29,8 +30,6 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 Adds 16 bytes or 8 words, wrapping around or limited to the largest unsigned value.
 
 ## Details
-
-**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -76,7 +75,7 @@ VADDus.W  11 22 33 44 55 66 77 88  F1 E2 D3 C4 FF FF FF 01
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (M, Core 13083) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 

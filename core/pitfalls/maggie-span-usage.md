@@ -17,7 +17,7 @@ sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 15.7"
 ---
 
-**Not confirmed for Core 13062**: from the library source only.
+**Not confirmed for Core 13083**: from the library source only.
 
 Programs use maggie.library, never the Maggie registers (WDrijver,
 2026-12-21; see

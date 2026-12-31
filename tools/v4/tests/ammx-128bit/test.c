@@ -278,9 +278,7 @@ static void move_tests(void)
 
     /* tex (a2,a3,a4*d0),d1 and rex: byte at X 3, Y 2 of a 16-wide map.
      * Word 3 is 0, Ay, 8 bits the sheet leaves empty, 0, Ax. The two 0 bits
-     * count: with 1 there ($C00B) newer cores always use byte 0.
-     * Older cores need bit 15 = 1, so this check fails there.
-     * The decoder sheet has EA mode 110; 101 was in it until 2026-12-28. */
+     * count. The sheet has EA mode 110; 101 is tried too. */
     for (k = 0; k < 2; k++) {
         begin();
         for (i = 0; i < 64; i++) mem[i] = i;

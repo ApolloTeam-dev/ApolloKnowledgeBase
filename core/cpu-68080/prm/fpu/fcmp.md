@@ -4,12 +4,13 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, fpu, condition-codes, fbcc, fcmp, float, ftst]
 related:
   - core/cpu-68080/prm/fpu/fpu-format.md
@@ -31,8 +32,6 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 Set the FP condition codes from a comparison or from one value.
 
 ## Details
-
-**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -59,6 +58,7 @@ The assemblers don't know this encoding yet, so write the words:
 ```
 
 - FPb of FCMP is in word 2 bits 11-8, with its 5th bit in D.
+- **Infinity compared with the same Infinity gives "unordered", not "equal"** (measured, 2026-12-31).
 - The flags are the ones that FBcc tests. With fp1 = 9 and fp18 = 16, FBGT after `fcmp fp1,fp18` branches.
 
 ### Evidence
@@ -66,7 +66,7 @@ The assemblers don't know this encoding yet, so write the words:
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/3dnow.md](../../decoder/3dnow.md) |
-| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
+| The results above | (M, Core 13083) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 
 ## Differences from AmigaOS / AROS / 68060
 

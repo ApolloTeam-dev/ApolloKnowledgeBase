@@ -9,10 +9,10 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, decoder, opcodes, pipes, index]
 sources:
-  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13062 (beta), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-31"
+  - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods for Core 13083 (alpha), from http://www.apollo-core.com/ALPHA/decoder_cpu.ods, retrieved 2026-12-31"
   - "Gunnar (core developer), colour legend of the decoder sheet, 2026-12-20 (relayed by WDrijver)"
 generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 ---
@@ -21,7 +21,7 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 
 ## Summary
 
-Every opcode form that Core 13062 (beta) decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("NEWFPU") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
+Every opcode form that Core 13083 (alpha) decodes, from the core developer's decoder sheet: integer, AMMX, the FPU operations in the AMMX space ("NEWFPU") and the FPU. For each form: the encoding, whether it is implemented in that core or only planned, and whether it can issue in the second (and third) pipe.
 
 ## Details
 
@@ -29,7 +29,7 @@ Every opcode form that Core 13062 (beta) decodes, from the core developer's deco
 
 - **Read first:** [../decoder-reading-rules.md](../decoder-reading-rules.md): the rules that go with the sheet, the current colour legend and the known errors. Check it with every new sheet release.
 - Original: `sources/official/cpu-decoder/decoder_cpu.ods`, Gunnar's decoder sheet. It is leading; these files are generated from it by `tools/intake/cpudecoder.py`.
-- Each release of the sheet belongs to one core release; this one to Core 13062 (beta) (taken from the core in sources/official/watch.json: the sheet itself names none, and the core developer has not confirmed the number). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
+- Each release of the sheet belongs to one core release; this one to Core 13083 (alpha) (taken from the core in sources/official/watch.json: the sheet itself names none, and the core developer has not confirmed the number). A new release replaces the file, and the files are regenerated (Gunnar, 2026-12-02). Newer releases name their core in a header, which the converter reads (WDrijver, 2026-12-05).
 - The sheet gives encodings and the two colour marks, no descriptions or cycle counts. What the new instructions do: [../prm/index.md](../prm/index.md).
 
 ### Legend (Gunnar, 2026-12-20)
@@ -70,6 +70,6 @@ Every instruction here is decoded by the 68080 core; the forms that the 68000-68
 
 ## Do / Don't
 
-- DO check the core: `planned` forms do not exist in Core 13062 (beta), and a form that is not listed does not exist.
+- DO check the core: `planned` forms do not exist in Core 13083 (alpha), and a form that is not listed does not exist.
 - DO use the 2nd/3rd pipe column when ordering hot code: two pipe-1-only instructions in a row cannot pair.
 - DON'T take encodings from here without the instruction's description: the sheet gives encodings, not semantics (see [../prm/index.md](../prm/index.md)).

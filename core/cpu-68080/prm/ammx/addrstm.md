@@ -9,7 +9,7 @@ components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, ammx, address-registers, addrldm, addrstm, movem, restore, save]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md

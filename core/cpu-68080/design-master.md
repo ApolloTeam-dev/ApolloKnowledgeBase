@@ -26,7 +26,7 @@ sources:
 Source: Gunnar. The Apollo 68080 Design Master states the leading principles
 of the 68080 architecture: the goals the core is designed towards. It is a
 design statement, not a description of one core: where a released core does
-not have a feature yet, the table under "Where Core 13062 stands" says so.
+not have a feature yet, the table under "Where Core 13083 stands" says so.
 
 ## Details
 
@@ -66,7 +66,7 @@ Source: Gunnar, as received. Only the layout is adapted to Markdown.
 - FP0-FP31 (64bit)
 - V0-V31 (128bit)
 
-### Where Core 13062 stands
+### Where Core 13083 stands
 
 | Design goal | State | See |
 |---|---|---|

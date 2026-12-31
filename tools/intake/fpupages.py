@@ -100,6 +100,8 @@ PAGES = [
          ["- The FP register is in word 2 bits 15-12, with its 5th bit in B, for "
           "both instructions (G, 2026-12-25).",
           "- A double keeps all 64 bits, both ways.",
+          "- **A double stored as a single rounds** as the rounding mode in FPCR says; to "
+          "nearest, a tie goes to the even value (measured in all four modes, 2026-12-31).",
           "- **Fstore.L rounds to the nearest integer**: 2.75 gives 3, -2.75 gives "
           "-3. A value that does not fit gives the nearest limit: 3000000000 gives "
           "$7FFFFFFF.",
@@ -218,6 +220,8 @@ PAGES = [
           ("FCMP", "fcmp.d (a2),fp18", A2, "d", 0, 18),
           ("FTST", "ftst fp1", 1, "r", 0, 0)],
          ["- FPb of FCMP is in word 2 bits 11-8, with its 5th bit in D.",
+          "- **Infinity compared with the same Infinity gives \"unordered\", not "
+          "\"equal\"** (measured, 2026-12-31).",
           "- The flags are the ones that FBcc tests. With fp1 = 9 and fp18 = 16, "
           "FBGT after `fcmp fp1,fp18` branches."],
          ["- DO read `fcmp a,b` followed by FBGT as \"branch when b > a\", as with "

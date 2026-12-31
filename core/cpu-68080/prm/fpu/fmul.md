@@ -4,12 +4,13 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, fpu, fdiv, float, fmul, precision]
 related:
   - core/cpu-68080/prm/fpu/fpu-format.md
@@ -31,8 +32,6 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 Multiplies FPb by the first operand, or divides FPb by it, and writes the result to FPd.
 
 ## Details
-
-**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -69,7 +68,7 @@ With fp1 = 2 and fp18 = 9, FMUL gives 18 and FDIV gives 4.5.
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/3dnow.md](../../decoder/3dnow.md) |
-| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
+| The results above | (M, Core 13083) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 
 ## Differences from AmigaOS / AROS / 68060
 

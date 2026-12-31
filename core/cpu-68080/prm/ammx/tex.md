@@ -4,12 +4,13 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, ammx, rex, tex, texture]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -29,8 +30,6 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 TEX reads the byte at (X,Y) of an 8-bit texture; REX writes one.
 
 ## Details
-
-**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -71,16 +70,14 @@ Word 1 is `1111 1110 BD11 0` + An, with B and D the 5th bits of Dm and Dn. Word 
 
 With d0 = 16, a3 = $00038000 (X 3.5) and a4 = $00024000 (Y 2.25), both use the byte at a2 + 3 + 2 x 16 = a2 + 35.
 
-This is EA mode 110. Until 2026-12-28 the sheet had mode 101 (`$FE2A` in these examples), and the core of that time accepted both. Use 110.
-
-Bits 15 and 3 of word 3 must be 0, as in the sheet. This page had them as 1 (`$C00B`) until 2026-12-31, and older cores need that form: they take Y from a data register when bit 15 is 0. Newer cores follow the sheet, and use the byte at An when both bits are 1. No form works on both (tested 2026-12-31).
+Word 1 has EA mode 110. Bits 15 and 3 of word 3 must be 0: with bit 15 set the core takes Y as 0, with bit 3 set it takes X as 0.
 
 ### Evidence
 
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (M, Core 13083) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 

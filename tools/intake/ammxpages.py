@@ -218,13 +218,8 @@ TEX_BODY = [
     "With d0 = 16, a3 = $00038000 (X 3.5) and a4 = $00024000 (Y 2.25), both use "
     "the byte at a2 + 3 + 2 x 16 = a2 + 35.",
     "",
-    "This is EA mode 110. Until 2026-12-28 the sheet had mode 101 (`$FE2A` in "
-    "these examples), and the core of that time accepted both. Use 110.",
-    "",
-    "Bits 15 and 3 of word 3 must be 0, as in the sheet. This page had them as 1 "
-    "(`$C00B`) until 2026-12-31, and older cores need that form: they take Y from "
-    "a data register when bit 15 is 0. Newer cores follow the sheet, and use the "
-    "byte at An when both bits are 1. No form works on both (tested 2026-12-31).",
+    "Word 1 has EA mode 110. Bits 15 and 3 of word 3 must be 0: with bit 15 set "
+    "the core takes Y as 0, with bit 3 set it takes X as 0.",
 ]
 
 
