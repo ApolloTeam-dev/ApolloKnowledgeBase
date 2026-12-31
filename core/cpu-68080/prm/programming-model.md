@@ -18,6 +18,7 @@ related:
   - core/cpu-68080/prm/ammx/ammx-format.md
   - core/cpu-68080/prm/fpu-unit.md
 sources:
+  - "Summary of the core development status, relayed by WDrijver, 2026-12-31"
   - "Gunnar (core developer), 68080 Programming Model and answers on the register names, 2026-12-18 (relayed by WDrijver)"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods (core/cpu-68080/decoder/)"
@@ -34,7 +35,7 @@ FP0-FP31 for floating point and V0-V31 for vectors.
 | Registers | Width | Use | How to reach the upper ones |
 |---|---|---|---|
 | A0-A7 (A7 = SP) | 32 bits | addresses, also as index | |
-| A8-A15 | 32 bits | addresses; don't use them in programs yet | a few instructions only, see below |
+| A8-A15 | 32 bits | addresses | a few instructions only, see below |
 | D0-D31 | 32 bits | integers, counters, masks | D8-D31: the instruction's own AA, BB and CC fields, or BANK ([integer-unit.md](integer-unit.md)) |
 | FP0-FP31 | 64 bits | floating point | the new FPU encoding ([fpu-unit.md](fpu-unit.md)) |
 | V0-V31 | 128 bits | vectors, block copies | every AMMX instruction ([ammx/ammx-format.md](ammx/ammx-format.md)) |
@@ -64,12 +65,18 @@ Older texts and assemblers use other names for the same registers:
 
 ### A8-A15
 
-Gunnar: they need more testing, don't use them in programs yet (2026-12-18).
+- **Integer instructions** can't use them in an address mode: `(A8)` does not
+  exist there. Copy the address to one of A0-A7 with LEA first.
+- **AMMX instructions** can: bit A of word 1 takes the address register from
+  A8-A15 (official; seen on a V4 with ADDRSTM, 2026-12-28,
+  [ammx/addrstm.md](ammx/addrstm.md)).
+
 The decoder sheet has these forms:
 
 - LEA `<ea>`,A8-A15 and LEA (A8-A15),A0-A7 ([integer/lea-bn.md](integer/lea-bn.md));
 - ADDQ and SUBQ ([integer/addq-bn.md](integer/addq-bn.md));
-- CMP.L with a data register ([integer/cmp-bn.md](integer/cmp-bn.md)).
+- CMP.L with a data register ([integer/cmp-bn.md](integer/cmp-bn.md));
+- ADDRSTM and ADDRLDM, to save and restore them ([ammx/addrstm.md](ammx/addrstm.md)).
 
 BANK does not reach them. The manual also has MOVE.L and MOVEA.L for A8-A15. The
 sheet does not, and the sheet is leading (WDrijver, 2026-12-27): don't use them.
@@ -84,5 +91,5 @@ The words of `MOVEA.L (An)+,A8-A15` ($1058-$1E58) are MOVE3Q in the sheet of
 
 - DO use all 32 data registers before you use the stack
   ([use-all-32-registers.md](../../best-practices/use-all-32-registers.md)).
-- DON'T use A8-A15 in programs yet (G).
+- DO keep addresses in A8-A15 when A0-A7 are full, instead of on the stack.
 - DON'T use D8-D31 as an index register (G).

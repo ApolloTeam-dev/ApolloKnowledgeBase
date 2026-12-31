@@ -35,7 +35,7 @@ vasm calls D8-D31 `e0`-`e23` and A8-A15 `b0`-`b7`.
 |---|---|---|
 | BANK single operand (`tst e6`, `clr e2`) | Sets AA only | Uses the plain Dn: `tst e6` tests d6 |
 | `add.l #imm,En` | Sets BB only (`$7101`) | Writes plain Dn + imm into En |
-| `add.l b1,d0` | Emits `$71F1`, a BANK word with SS ≠ 0 | Illegal instruction. Don't use A8-A15 yet (G, 2026-12-18) |
+| `add.l b1,d0` | Emits `$71F1`, a BANK word with SS ≠ 0 | Illegal instruction. BANK does not reach A8-A15 |
 | An out-of-range `.s` branch with `-m68080` | Silently emits `.s+`, a short branch with an odd displacement byte | A valid 68080 form (decoder sheet 2026-12-28: `Bcc.B+`), but 68080 only: such code faults or branches wrong on a 68060 or older |
 | `fadd fp1,fp2,fp3` (an FPU instruction with three registers) | Emits a BANK word `$7300` and the **old** FADD (`$F2xx`), without a warning | Not the new FPU encoding, which starts with `$FCxx`. No BANK on an FPU instruction (G, 2026-12-26) |
 
