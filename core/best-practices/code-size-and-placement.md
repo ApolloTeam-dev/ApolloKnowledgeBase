@@ -18,6 +18,7 @@ related:
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
   - "Gunnar (core developer), answer about the instruction cache, relayed by WDrijver, 2026-12-30"
+  - "WDrijver, ApolloOS R10 development, RAM: speed of one ROM at two positions, 2026-12-31"
 ---
 
 ## Goal
@@ -49,6 +50,9 @@ instruction cache.
 - **Compare speeds with this in mind.** A change that makes code longer or shorter
   moves everything behind it, and can make a large program faster or slower by
   itself. To time a change to an instruction, keep all functions at the same address.
+  For an OS ROM or another large program, measure each version at several offsets,
+  for example with all code moved by 1 KB and by 5 KB, before you blame the compiler
+  or a change in the source.
 - **Walk memory with `(An)+`** instead of `d16(An)` where you can: it is shorter
   and moves the pointer for free (G).
 
@@ -59,6 +63,7 @@ instruction cache.
 | No unrolling, limited unrolling for copies | (G) coding guidelines, rule 4 |
 | Code and constants in two blocks, no writable data in a code page | (G) coding guidelines, rule 5 |
 | The instruction cache is 1-way, which explains collisions 32 KB apart | (G, 2026-12-30) |
+| Position alone changes speed: an ApolloOS R10 ROM with its main code moved by 1 KB, nothing else changed, worked 17-18% faster on RAM: files | measured on a V4 with a beta core later than 13062, two boots, 2026-12-31 |
 | Unroll FPU code | (G) coding guidelines, rule 8 (FPU) |
 | `(An)+` instead of `d16(An)` | (G) coding guidelines, rule 2 |
 
