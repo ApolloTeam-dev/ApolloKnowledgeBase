@@ -8,7 +8,7 @@ components: [toolchain, cpu-68080]
 applies_to:
   core: "any"
   os: [any]
-tags: [gcc, flags, fpu, new-fpu, long-double, libnix, clib2, linking]
+tags: [gcc, flags, fpu, new-fpu, registers, regparm, move16, long-double, libnix, clib2, linking]
 related:
   - toolchain/index.md
   - toolchain/target-os-headers.md
@@ -18,6 +18,7 @@ sources:
   - "WDrijver (ApolloCrossDev maintainer), 2026-11-02"
   - "Project lesson 2026-11-akb-verification"
   - "github.com/WDrijver/ApolloCrossDev pull request #47 (merged 2026-12-29): m68k-new-fpu.patch, README.md"
+  - "github.com/WDrijver/ApolloCrossDev pull requests #60 to #75 (merged 2026-12-30 and 2026-12-31): patches in Compilers/_archives/patches, ROADMAP.md, gcc --help=target"
   - "Flype44, reports on C11 atomics and on ULONG with printf, the hypotheses; checked by WDrijver 2026-12-06 with ApolloCrossDev GCC-6.50-Dev (-Wall at -std=gnu89/gnu99/c99/gnu11 and the default, links with and without -latomic)"
 ---
 
@@ -57,8 +58,11 @@ it (SRC). An install from before 2026-12-29 writes the old 68881 instructions.
 | `-m68080 -m68881` | New FPU instructions; defines `__M68K_NEW_FPU__` |
 | `-mno-new-fpu` | The old 68881 instructions and their libraries, for a core without the new encoding. Pass it when compiling **and** when linking |
 | `-mnew-fpu-strict` | Convert every `float` result to single precision (slower) |
-| `-mnew-fpu-regs=N` | Use FP0 to FP(N-1), N from 8 (default) to 14. The OS must save FP8 and up at a task switch |
+| `-mnew-fpu-regs=N` | Use FP0 to FP(N-1), N from 8 (default) to 32. The OS must save FP8 and up at a task switch |
+| `-mfpu-unroll=N` | Separate sums in small loops that add up FPU results, N = 2 or 4. Default 0, off. Needs `-O2` and `-ffast-math`. Integer loops are never unrolled |
 
+- FP8-FP31 are scratch registers: a function call may change them. An `asm()`
+  operand gets FP0-FP7 only.
 - **`long double` is 64 bits** with the new FPU, the same as `double`, and
   96 bits with `-mno-new-fpu`. Rebuild all objects of a program together.
 - Branches and sets on an FPU compare (`fbcc`, `fscc`) and moves of the FPU
@@ -93,6 +97,33 @@ With `-mno-new-fpu`:
 // kb:expect fsmul.s
 _Static_assert(sizeof(long double) == 12, "long double is 96 bits");
 float scale(float a, float b) { return a * b; }
+```
+
+### Options for the 68080 integer unit
+
+From the install of 2026-12-31 (SRC). The defaults are right for normal programs.
+
+| Option | Default with `-m68080` | Effect |
+|---|---|---|
+| `-mmove16` | on | Copies and clears blocks of a known size with `move16` and `clr16`. Off: `-mno-move16` |
+| `-mprivate-regparm` | on | Parameters of a function that is private to its file (static, address not taken) go in D0, D1, A0, A1, FP0 and FP1. Other functions keep the stack, so libraries and assembler code don't change. Off: `-mno-private-regparm` |
+| `-mnew-data-regs=N` | 8 | Use D0 to D(N-1), N up to 32, for values of up to 32 bits. D8-D31 are scratch registers: a call may change them |
+
+- DON'T compile interrupt code with `-mnew-data-regs` above 8: nothing saves
+  D8-D31 at an interrupt. The OS must save them at a task switch.
+- D8-D31 cost 2 bytes per old instruction (the BANK prefix), so
+  `-mnew-data-regs=32` only pays where values would go to the stack. Measure it
+  per program.
+- `-mregparm=N` (N from 1 to 4) changes the calling convention of **all**
+  functions. Libraries compiled without it then get wrong parameters.
+
+```c
+// kb:compile
+// kb:expect move16 (a1)+,(a0)+
+// kb:expect clr16 (a0)+
+struct block { long v[8]; };
+void copy(struct block *d, const struct block *s) { *d = *s; }
+void clear(struct block *d) { *d = (struct block){{0}}; }
 ```
 
 ### C runtime

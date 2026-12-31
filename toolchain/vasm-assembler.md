@@ -18,6 +18,7 @@ sources:
   - "vasm documentation (Volker Barthelmann, Frank Wille)"
   - "Project lesson 2026-11-akb-verification"
   - "Flype44, notes on writing AMMX code (the `machine ac68080` directive, untried GCC inline AMMX), hypotheses checked by WDrijver 2026-12-06"
+  - "github.com/WDrijver/ApolloCrossDev pull requests #72 and #75 (merged 2026-12-31): Projects/ApolloLib/ApolloCrossDev_AMMX.h"
   - "WDrijver, checks with vasm 2.0g and m68k-amigaos-as of ApolloCrossDev GCC-6.50-Dev (install of 2026-11-25), 2026-12-06"
 ---
 
@@ -89,13 +90,19 @@ the C objects.
 
 The GNU assembler of ApolloCrossDev (`m68k-amigaos-as -m68080`, which GCC
 uses for inline assembly) does not know the AMMX mnemonics, so GCC inline assembly cannot contain
-them. Two ways work:
+them. Three ways work:
 
+- Use the macros of `Projects/ApolloLib/ApolloCrossDev_AMMX.h` in ApolloCrossDev
+  (from 2026-12-31): one macro per 128-bit AMMX instruction, for example
+  `V_ADDUSB(a,b,d)`. You choose the V registers. Every function call may
+  change them, so load, calculate and store between two calls.
 - Write the AMMX code in a `.s` file, assemble it with vasm and link the
   object with the C objects (below).
 - Put the instruction words into the C source as `.short` data in inline
   assembly, with the mnemonic next to each word as a comment. Fix the
-  registers the words use with register variables.
+  registers the words use with register variables. Join parts of a word with
+  `+`, not `|`: the GNU assembler starts a comment at `|`, so
+  `.short 0x1240|0x08` writes `$1240` without a warning.
 
 **vasm 2.0f knows the AMMX of older cores, not that of the current one.** It
 still accepts, for example, LOAD and STORE, which the core no longer has, and
