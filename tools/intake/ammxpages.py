@@ -441,7 +441,10 @@ PAGES = [
           "byte, bit 0 to the last one. **1 = write.** The mask register is in word 2 "
           "bits 11-8.", "",
           "```text", "mask       A53C = 1010 0101 0011 1100",
-          "written    bytes 0, 2, 5, 7, 10, 11, 12, 13", "```", ""],
+          "written    bytes 0, 2, 5, 7, 10, 11, 12, 13", "```", "",
+          "It works at every address (M): 1000 masks at each of the 16 offsets, also "
+          "across a 16-byte and a 64-byte boundary. Only the bytes with a 1 changed.",
+          ""],
          ["- DO use it for the left and right edge of a row, and for text and "
           "sprites with a 1-bit mask.",
           "- DON'T take over code for the old STOREILM or STOREM: those used one mask "

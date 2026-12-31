@@ -4,7 +4,8 @@ type: reference
 owner: TuKo1982
 status: draft
 origin: ai-assisted
-basis: [core-developer]
+basis: [core-developer, measured]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
@@ -18,6 +19,7 @@ related:
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
+  - "Cycle and result tests on a V4 UniCorn, core 13083, cycle counter CCC, 2026-12-31"
 ---
 
 ## Summary
@@ -36,10 +38,39 @@ latency: unroll FPU loops and use the 32 registers to cover it (G).
   (G, 2026-12-26): [fpu-format.md](prm/fpu/fpu-format.md). The old FPU instructions
   reach FP0-FP7 only.
 
+### Measured latencies (M)
+
+Cycles until another FPU instruction can use the result. Each value comes from a
+chain in which every instruction needs the result of the one before.
+
+| Instruction | Cycles |
+|---|---|
+| FMUL | 5 |
+| FADD, FSUB | 6 |
+| FDIV | 9 |
+| FSQRT | 10 |
+| FINT, FINTRZ | 3 |
+| FNEG, FABS, FLOAD, FSTORE | 1 |
+| FCMP with a branch on its result, per loop turn | 15 |
+
+- FCMP: up to 10 integer instructions between it and the branch cost no extra time.
+- A dot product of 512 doubles, in cycles per element: one sum 7.05, two sums 4.82,
+  four sums 5.36. Two sums are the best choice here. For 4 elements, two sums are
+  3.6 % slower than one.
+- More sums help only when their instructions are interleaved. Two copies one after
+  the other are as slow as one.
+
 ## Differences from AmigaOS / AROS / 68060
 
 - The 68881 and 68882 finish one operation before the next one starts. On the 68080
   independent operations overlap.
+
+## Evidence
+
+| Claim | Source | Core | Method |
+|---|---|---|---|
+| About 6 cycles latency, unroll, 32 registers | (G) coding guidelines | | |
+| The table, the FCMP and the dot product | (M) | Core 13083 | cycle counter, time of 100 more loop turns, lowest of several runs |
 
 ## Do / Don't
 

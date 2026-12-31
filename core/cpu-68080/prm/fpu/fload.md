@@ -60,8 +60,8 @@ The assemblers don't know this encoding yet, so write the words:
 
 - The FP register is in word 2 bits 15-12, with its 5th bit in B, for both instructions (G, 2026-12-25).
 - A double keeps all 64 bits, both ways.
-- **A double stored as a single rounds** as the rounding mode in FPCR says; to nearest, a tie goes to the even value (measured in all four modes, 2026-12-31).
-- **Fstore.L rounds to the nearest integer**: 2.75 gives 3, -2.75 gives -3. A value that does not fit gives the nearest limit: 3000000000 gives $7FFFFFFF.
+- **Fstore.L and Fstore.S round as FPCR says** (M): bits 5-4 are 00 for nearest (a tie goes to even), 01 to zero, 10 down, 11 up. The old FMOVE.L and FMOVE.S to memory do the same.
+- With 00 in FPCR, Fstore.L of 2.75 gives 3, and -2.75 gives -3. A value that does not fit gives the nearest limit: 3000000000 gives $7FFFFFFF.
 - To cut off the fraction as C does, use FINTRZ first, then Fstore.L ([fint.md](fint.md)).
 
 ### Evidence

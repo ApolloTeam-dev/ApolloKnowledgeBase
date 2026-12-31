@@ -112,6 +112,7 @@
 /core/cpu-68080/prm/integer/muls-mulu.md @WDrijver
 /core/cpu-68080/prm/integer/perm.md @WDrijver
 /core/pitfalls/alu-to-ea-bubble.md @TuKo1982
+/core/pitfalls/ammx-no-compare-or-minimum.md @WDrijver
 /core/pitfalls/double-memory-indirect.md @WDrijver
 /core/pitfalls/fpu-precision-and-rounding.md @TuKo1982
 /core/pitfalls/maggie-span-usage.md @TuKo1982

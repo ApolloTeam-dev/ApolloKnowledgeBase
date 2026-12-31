@@ -4,7 +4,8 @@ type: pitfall
 owner: TuKo1982
 status: draft
 origin: ai-assisted
-basis: [core-developer]
+basis: [core-developer, measured]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
@@ -18,6 +19,7 @@ related:
 sources:
   - "Gunnar (core developer), Simply 68080 coding guidelines (core/cpu-68080/coding-guidelines.md)"
   - "Gunnar (core developer), answers to Willem's questions on the coding guidelines, 2026-12-11 (relayed by WDrijver)"
+  - "Cycle and result tests on a V4 UniCorn, core 13083, cycle counter CCC, 2026-12-31"
 ---
 
 ## Symptom
@@ -69,3 +71,5 @@ few instructions, and for a pointer that is loaded and used at once.
 | 4 cycles instead of 2, for both cases | (G) coding guidelines, rule 6 |
 | Safe when the last ALU change was 2 cycles ago | (G) coding guidelines, rule 6 |
 | Avoid a data register as index | (G, 2026-12-11) |
+| A loop with `and.l d2,d3` and `move.l (a0,d3.l),d1` takes 5 cycles per turn, also with 1 or 3 independent instructions between them | (M), Core 13083, cycle counter |
+| A loop that loads A1 and reads `(a1)` takes 4 cycles per turn; with `addq.l #4,a1` instead of the load it takes 2 | (M), Core 13083, cycle counter |

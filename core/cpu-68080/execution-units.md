@@ -4,7 +4,8 @@ type: reference
 owner: WDrijver
 status: draft
 origin: ai-assisted
-basis: [core-developer]
+basis: [core-developer, measured]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
@@ -22,6 +23,7 @@ sources:
   - "Gunnar (core developer), addition to the coding guidelines: Coding style, relayed by WDrijver, 2026-12-26 (sources/official/coding-guidelines/additions.txt)"
   - "Gunnar (core developer), 68080 decoder sheet decoder_cpu.ods (core/cpu-68080/decoder/index.md)"
   - "Gunnar (core developer), on the decoder sheet: the cpu-decoder is leading for the 2nd pipe, 2026-12-02 (relayed by WDrijver)"
+  - "Cycle and result tests on a V4 UniCorn, core 13083, cycle counter CCC, 2026-12-31"
 ---
 
 ## Summary
@@ -55,6 +57,24 @@ column "2nd/3rd pipe". It is leading (G, 2026-12-02). In short:
 | | MUL, DIV |
 
 Look up the exact form before you count on it.
+
+### Measured pairs (M)
+
+| In one cycle | Not in one cycle |
+|---|---|
+| Two simple integer instructions on data registers, also ADDX or SUBX with ADD | Two ADDX |
+| BFEXTU with ADD | Two bit field instructions; BFINS takes 3 cycles |
+| A load or a store with an ALU instruction | Two memory accesses (see below) |
+| `add.l (a0),d1` with an ALU instruction | `add.l d1,(a0)`: 2 cycles; `move.l (a0),(a1)`: 3 cycles |
+| LEA with ADD, two LEA, or ADDQ and SUBQ on address registers | MULS.L: 3 cycles with nothing beside it |
+
+The core developer's guideline is leading: the data cache does one read and one write
+per cycle (G). In our own test sequence, a loop with `move.l (a0),d1` and
+`move.l d2,(a1)`, the pair took 2 cycles (M). That is a measurement of this sequence
+only, not a correction of the guideline.
+
+An instruction can also run with one that uses its result: `add.l d0,d1` with
+`add.l d1,d3`, and `move.l d0,d1` with `add.l d2,d1`.
 
 ### The pipeline, simplified (G, coding guidelines)
 
