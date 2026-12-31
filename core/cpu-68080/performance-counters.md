@@ -39,7 +39,7 @@ with `movec`.
 - Measure under `Disable()` for a few thousand cycles at most, and repeat the
   measurement: the first pass fills the caches.
 
-From the manual, not confirmed for Core 13062.
+From the manual, not confirmed for Core 13083.
 
 The manual also lists a counter for each pipe (IEP1 to IEP3) and the configuration
 register PCR: see [movec.md](prm/integer/movec.md).

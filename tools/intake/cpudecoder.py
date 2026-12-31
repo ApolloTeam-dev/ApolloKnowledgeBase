@@ -345,7 +345,13 @@ def entries(rows, pipe_columns):
             continue
         w1 = word(cells, b0)
         ext = word(cells, b0 + 17) if has_content(cells, b0 + 17) else ""
-        more, note = trailing(cells, b0 + 33), ""
+        # A third word (TEX, REX) has its bits in columns of their own: keep
+        # them all, also the fixed 0 and 1 bits.
+        if text(cells, b0 + 34) in ("0", "1"):
+            more, note = trailing(cells, b0 + 50), ""
+            ext += " + " + word(cells, b0 + 34)
+        else:
+            more, note = trailing(cells, b0 + 33), ""
         if NEW_LEGEND and more in ('"', "\u201c", "\u201d"):      # "ditto"
             more = out[-1]["note"] if out else ""
         if NEW_LEGEND and " " in more:      # a remark, not an extension word

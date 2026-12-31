@@ -44,7 +44,7 @@ The covered cores are in `tools/cores.json`: at most one official release and
 one test release (alpha or beta).
 
 <!-- cores: written by tools/newcore.py -->
-The latest test release is **Core 13062 (beta)**.
+The latest test release is **Core 13083 (alpha)**.
 There is **no official core release yet**.
 This knowledge base describes that core and no other.
 <!-- /cores -->
@@ -59,13 +59,19 @@ latest alpha or beta, and nothing else (WDrijver, 2026-12-27).
   BFLY and MINTERM. An instruction that is not in
   `core/cpu-68080/decoder/` does not exist, even when vasm accepts it or
   other code uses it.
-- Name the core and its level when an answer depends on it: "on Core 13062 (beta)".
+- Name the core and its level when an answer depends on it: "on Core 13083 (alpha)".
 - **Confirmed or not:** `applies_to.core` in a file's frontmatter is `official`,
   `alpha-beta` or `both` when the content was confirmed on that core. A file
   under `core/` with anything else there (`any`, `Core 12841+`, a range) comes
   from before the 128-bit design and is **not confirmed yet**. Say so when
   you use it. When it disagrees with `core/cpu-68080/decoder/` or
   `core/cpu-68080/coding-guidelines.md`, those two are right.
+- **An instruction test fails on a new core: check the test first.** Get
+  Gunnar's newest decoder sheet
+  (<http://www.apollo-core.com/ALPHA/decoder_cpu.ods>) and compare every bit
+  of every word in the test with it, in the sheet itself. Only when they are
+  equal, report a core fault. That the test passed on an earlier core proves
+  nothing: a new core can drop an old form (WDrijver, 2026-12-31).
 - A question about any other core: say that the knowledge base does not
   support that core. Don't reconstruct an answer.
 - DON'T use this repository's git history, old branches or an archive of

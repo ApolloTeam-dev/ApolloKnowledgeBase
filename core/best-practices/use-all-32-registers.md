@@ -103,7 +103,7 @@ them from there (G, 2026-12-26):
 |---|---|---|---|
 | Register use, BANK rules, save and restore instructions, no FMOVEM, BANK costs no speed | (G) | 12991 | Addition to the coding guidelines, 2026-12-26 |
 | BANK works with "ANY integer instruction" and is "not allowed" on instructions that reach 32 registers by themselves | (G) | 12991 | Note in the decoder sheet of 2026-12-26 |
-| DATASTM, DATALDM, FstoreM, FloadM, VSTOREM and VLOADM move 32 registers; the FPU reads D0-D7 only | (not tested on Core 13062 yet) | 12991 | `tools/v4/tests/ammx-128bit`, `fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
+| DATASTM, DATALDM, FstoreM, FloadM, VSTOREM and VLOADM move 32 registers; the FPU reads D0-D7 only | (not tested on Core 13083 yet) | 12991 | `tools/v4/tests/ammx-128bit`, `fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 | BANK is a prefix word for legacy instructions | (official) | any | PRM, [bank.md](../cpu-68080/prm/integer/bank.md) |
 
 ## When not to use

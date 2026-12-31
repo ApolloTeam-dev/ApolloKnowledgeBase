@@ -4,12 +4,13 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, fpu, convert, fload, fmove, fmoverz, fstore, rounding]
 related:
   - core/cpu-68080/prm/fpu/fpu-format.md
@@ -31,8 +32,6 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 Moves one value between memory or a data register and FP0-FP31, and converts it.
 
 ## Details
-
-**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -61,6 +60,7 @@ The assemblers don't know this encoding yet, so write the words:
 
 - The FP register is in word 2 bits 15-12, with its 5th bit in B, for both instructions (G, 2026-12-25).
 - A double keeps all 64 bits, both ways.
+- **A double stored as a single rounds** as the rounding mode in FPCR says; to nearest, a tie goes to the even value (measured in all four modes, 2026-12-31).
 - **Fstore.L rounds to the nearest integer**: 2.75 gives 3, -2.75 gives -3. A value that does not fit gives the nearest limit: 3000000000 gives $7FFFFFFF.
 - To cut off the fraction as C does, use FINTRZ first, then Fstore.L ([fint.md](fint.md)).
 
@@ -69,7 +69,7 @@ The assemblers don't know this encoding yet, so write the words:
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/3dnow.md](../../decoder/3dnow.md) |
-| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
+| The results above | (M, Core 13083) | `tools/v4/tests/fpu-new-encoding` and `fpu-new-forms`, V4 UniCorn |
 
 ## Differences from AmigaOS / AROS / 68060
 

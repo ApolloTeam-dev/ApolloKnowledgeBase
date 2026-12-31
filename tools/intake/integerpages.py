@@ -188,6 +188,8 @@ PAGES = [
           "- With one register operand (also the counter of DBcc) BB selects it. "
           "Set AA to the same value.",
           "- BANK costs no time, only 2 bytes (G, 2026-12-26).",
+          "- **It does not reach D8-D31 as the source of MOVEA, ADDA or SUBA** "
+          "(measured, 2026-12-31): copy the value to D0-D7 first.",
           "- The whole rule set is in [bank-prefix.md](../../bank-prefix.md)."],
          ["    dc.w    $7105           ; BANK, AA = BB = 01",
           "    tst.l   d1              ; tests D9"],

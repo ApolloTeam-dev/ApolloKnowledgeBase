@@ -24,7 +24,7 @@ Integer and AMMX instructions normally take 1 cycle. These are the exceptions.
 
 ## Details
 
-The numbers are from the manual. They are not confirmed for Core 13062: measure
+The numbers are from the manual. They are not confirmed for Core 13083: measure
 when it matters ([performance-counters.md](../performance-counters.md)).
 
 | Instruction | Cycles |

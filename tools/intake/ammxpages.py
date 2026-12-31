@@ -46,7 +46,9 @@ def sheet_rows():
         for ln in f:
             m = re.match(r"^\| ([^|]+) \| `(1111 111[^`]+)` \| `([^`]+)` \| (\w+) \|", ln)
             if m and m.group(4) in ("yes", "drawbacks"):
-                rows[m.group(1).split()[0].upper()] = m.groups()[:3]
+                # word 3 (TEX, REX) is in TEX_BODY; the tables show word 2
+                rows[m.group(1).split()[0].upper()] = (
+                    m.group(1), m.group(2), m.group(3).split(" + ")[0])
     return rows
 
 
@@ -206,17 +208,18 @@ TEX_BODY = [
     "two address registers:",
     "",
     "| Word 3 bits | Content |", "|---|---|",
-    "| 15 | `1` |", "| 14-12 | Ay |", "| 11-3 | `000000001` |", "| 2-0 | Ax |",
+    "| 15 | `0` |", "| 14-12 | Ay |", "| 11-4 | empty in the sheet: write 0 |",
+    "| 3 | `0` |", "| 2-0 | Ax |",
     "",
     "```asm",
-    "    dc.w    $FE32,$013E,$C00B   ; tex (a2,a3,a4*d0),d1",
-    "    dc.w    $FE32,$013F,$C00B   ; rex d1,(a2,a3,a4*d0)",
+    "    dc.w    $FE32,$013E,$4003   ; tex (a2,a3,a4*d0),d1",
+    "    dc.w    $FE32,$013F,$4003   ; rex d1,(a2,a3,a4*d0)",
     "```", "",
     "With d0 = 16, a3 = $00038000 (X 3.5) and a4 = $00024000 (Y 2.25), both use "
     "the byte at a2 + 3 + 2 x 16 = a2 + 35.",
     "",
-    "This is EA mode 110. Until 2026-12-28 the sheet had mode 101 (`$FE2A` in "
-    "these examples), and the core of that time accepted both. Use 110.",
+    "Word 1 has EA mode 110. Bits 15 and 3 of word 3 must be 0: with bit 15 set "
+    "the core takes Y as 0, with bit 3 set it takes X as 0.",
 ]
 
 

@@ -4,12 +4,13 @@ type: reference
 owner: WDrijver
 status: draft
 origin: official
-basis: [core-developer, official]
+basis: [core-developer, measured, official]
+measured_on: "Core 13083"
 components: [cpu-68080]
 applies_to:
   core: alpha-beta
   os: [any]
-confirmed_on: "Core 13062"
+confirmed_on: "Core 13083"
 tags: [68080, ammx, psub, saturation, vsub, vsubus]
 related:
   - core/cpu-68080/prm/ammx/ammx-format.md
@@ -29,8 +30,6 @@ generated_from: sources/official/cpu-decoder/decoder_cpu.ods
 Subtracts the first operand from b, for 16 bytes or 8 words, wrapping around or limited to 0.
 
 ## Details
-
-**Not tested on Core 13062 yet.** The encodings are those of its decoder sheet; what the instructions do was last tested on an earlier core.
 
 | Instruction | Operands | Result |
 |---|---|---|
@@ -76,7 +75,7 @@ VSUBus.W  0F 1E 2D 3C 4B 5A 69 78  00 00 00 00 00 00 01 01
 | Claim | Source | Method |
 |---|---|---|
 | Encoding, name and availability | (G) | Decoder sheet, [decoder/ammx.md](../../decoder/ammx.md) |
-| The results above | (not tested on Core 13062 yet) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
+| The results above | (M, Core 13083) | `tools/v4/tests/ammx-128bit`, V4 UniCorn: each instruction once on known data |
 
 ## Differences from AmigaOS / AROS / 68060
 

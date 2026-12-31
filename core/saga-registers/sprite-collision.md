@@ -27,7 +27,7 @@ SAGA reports, per sprite, which other sprites it touches, in one register per sp
 
 ## Details
 
-**Not confirmed for Core 13062.** This page comes from the register documentation and library source code only.
+**Not confirmed for Core 13083.** This page comes from the register documentation and library source code only.
 
 ### Registers
 

@@ -277,14 +277,15 @@ static void move_tests(void)
     AKB_INFO("  b was %s", hex(B, 16));
 
     /* tex (a2,a3,a4*d0),d1 and rex: byte at X 3, Y 2 of a 16-wide map.
-     * The decoder sheet has EA mode 101, the PRM 110: both are tried. */
+     * Word 3 is 0, Ay, 8 bits the sheet leaves empty, 0, Ax. The two 0 bits
+     * count. The sheet has EA mode 110; 101 is tried too. */
     for (k = 0; k < 2; k++) {
         begin();
         for (i = 0; i < 64; i++) mem[i] = i;
         W(0x267C); W(3); W(0x8000);                     /* x = 3.5 in a3 */
         W(0x287C); W(2); W(0x4000);                     /* y = 2.25 in a4 */
         W(0x7010); W(0x7200);
-        W(k ? 0xFE32 : 0xFE2A); W(0x013E); W(0xC00B);
+        W(k ? 0xFE32 : 0xFE2A); W(0x013E); W(0x4003);
         W(0x2281);                                      /* move.l d1,(a1) */
         t = run();
         AKB_CHECK(k ? "TEX-mode-110" : "TEX-mode-101",
@@ -293,7 +294,7 @@ static void move_tests(void)
         W(0x267C); W(3); W(0x8000);
         W(0x287C); W(2); W(0x4000);
         W(0x7010); W(0x7277);
-        W(k ? 0xFE32 : 0xFE2A); W(0x013F); W(0xC00B);
+        W(k ? 0xFE32 : 0xFE2A); W(0x013F); W(0x4003);
         t = run();
         for (i = 0; i < 512 && mem[i] != 0x77; i++) ;
         AKB_CHECK(k ? "REX-mode-110" : "REX-mode-101", !t && i == 35,
