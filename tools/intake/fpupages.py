@@ -416,8 +416,8 @@ def render(p):
             "the condition codes.", "", "### Encoding", "",
             "| Instruction | Word 1 | Word 2 |", "|---|---|---|"]
     out += [f"| {shown(k)} | `{ROWS[k][1]}` | `{ROWS[k][2]}` |" for k, *_ in p.table]
-    out += ["", "### Example", "", "The assemblers don't know this encoding yet, so "
-            "write the words:", "", "```asm"]
+    out += ["", "### Example", "", "ApolloCrossDev's vasm (from 2027-01-01 on) "
+            "and its GNU assembler know this encoding. The words:", "", "```asm"]
     out += [dcw(*r) for r in p.asm] + ["```", ""] + p.body + [""]
     out += evidence("../../")
     out += ["## Differences from AmigaOS / AROS / 68060", "",

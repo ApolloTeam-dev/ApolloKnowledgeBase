@@ -18,7 +18,7 @@ sources:
   - "vasm documentation (Volker Barthelmann, Frank Wille)"
   - "Project lesson 2026-11-akb-verification"
   - "Flype44, notes on writing AMMX code (the `machine ac68080` directive, untried GCC inline AMMX), hypotheses checked by WDrijver 2026-12-06"
-  - "github.com/WDrijver/ApolloCrossDev pull requests #72 and #75 (merged 2026-12-31): Projects/ApolloLib/ApolloCrossDev_AMMX.h"
+  - "github.com/WDrijver/ApolloCrossDev pull requests #72 and #75 (merged 2026-12-31): Projects/ApolloLib/ApolloCrossDev_AMMX.h; #80 and #82 (merged 2027-01-01): vasm"
   - "WDrijver, checks with vasm 2.0g and m68k-amigaos-as of ApolloCrossDev GCC-6.50-Dev (install of 2026-11-25), 2026-12-06"
 ---
 
@@ -26,15 +26,14 @@ sources:
 
 Assemble 68080 code with `vasmm68k_mot`: vasm built for m68k with Motorola
 syntax. Standard options: `-Fhunk -m68080 -m68881 -opt-speed`, with the DevPac
-includes on the include path. **ApolloCrossDev ships vasm 2.0f, which with
-`-m68080` silently creates PC-relative destinations that the 68080 can
-miscompute:** read [vasm-pc-relative-destination.md](pitfalls/vasm-pc-relative-destination.md).
+includes on the include path. Use only the vasm of ApolloCrossDev: it is vasm 2.0g with
+patches for the 68080. From 2027-01-01 on it knows the instructions of the decoder sheet.
 
 ## Details
 
 ### Binary
 
-ApolloCrossDev builds vasm 2.0f from `Compilers/_archives/vasm` with
+ApolloCrossDev builds vasm 2.0g with its patches from `Compilers/_archives/vasm` with
 `make CPU=m68k SYNTAX=mot` and installs `vasmm68k_mot` and `vobjdump` in
 `<prefix>/bin`.
 
@@ -56,7 +55,7 @@ Other useful options:
 
 | Option | Meaning |
 |---|---|
-| `-no-opt` | Turn off all optimizations, including the PC-relative destination rewrite. Use it for byte-exact round trips and CPU tests; optimize by hand |
+| `-no-opt` | Turn off all optimizations. Use it for byte-exact round trips and CPU tests; optimize by hand |
 | `-L <file>` | Write a listing: use it to check encodings |
 | `-devpac` | Devpac compatibility mode |
 
@@ -104,12 +103,10 @@ them. Three ways work:
   `+`, not `|`: the GNU assembler starts a comment at `|`, so
   `.short 0x1240|0x08` writes `$1240` without a warning.
 
-**vasm 2.0f knows the AMMX of older cores, not that of the current one.** It
-still accepts, for example, LOAD and STORE, which the core no longer has, and
-the opcodes of other AMMX instructions have changed since. Take every AMMX opcode from
-[decoder/ammx.md](../core/cpu-68080/decoder/ammx.md), read with
-[decoder-reading-rules.md](../core/cpu-68080/decoder-reading-rules.md), and
-write it as `dc.w` when vasm's listing differs.
+**From 2027-01-01 on, ApolloCrossDev's vasm writes the AMMX, integer and FPU instructions
+of the decoder sheet** (Core 13083), and refuses the 64-bit AMMX of older cores, such as LOAD
+and STORE. The names and operands are in `Compilers/_archives/vasm/README-vasm-2.0g-apollo.md`.
+An older vasm accepts the old AMMX and writes other opcodes: update ApolloCrossDev.
 
 ### Linking with C
 
@@ -131,18 +128,13 @@ _my_function:
   GCC inline assembly can assemble AMMX (see "AMMX from C").
 - DON'T use `-m68060` or lower. Without `-m68080` or a `machine ac68080`
   line, 68080 and AMMX instructions are rejected.
-- With `-m68080`, vasm rewrites absolute destinations into PC-relative ones
-  and encodes some 68080 forms wrongly (BANK single operands, AMMX
-  PC-relative sources). See [vasm-68080-encoding-issues.md](pitfalls/vasm-68080-encoding-issues.md).
+- With `-m68080`, vasm encodes some 68080 forms wrongly (BANK single operands). See [vasm-68080-encoding-issues.md](pitfalls/vasm-68080-encoding-issues.md).
 
 ## Do / Don't
 
 - DO use Motorola syntax.
 - DO pass `-m68080`, or start the source with `machine ac68080`, so 68080
   instructions are accepted.
-- DO check the listing of code that writes to labels after a
-  full-extension-format source, or address such destinations through a
-  register.
 - DO write the word immediate of `moviw.l`, `addiw.l` and `cmpiw.l` as the
   signed value it stands for: `moviw.l #-32477,d0` or
   `moviw.l #$FFFF8123,d0`, not `#$8123`. vasm encodes all three the same

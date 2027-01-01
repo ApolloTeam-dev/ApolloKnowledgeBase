@@ -24,19 +24,19 @@ sources:
 ## Symptom
 
 Code with an AMMX compare, minimum or maximum gives wrong pixels. It doesn't crash:
-there is no trap, and the assembler accepts the old 64-bit names.
+there is no trap, and an older assembler accepts the 64-bit names.
 
 ## Cause
 
 The decoder sheet has no such instructions (G). The core still runs their old opcodes:
 `$69`-`$6F` and `$72`-`$77` in word 2 bits 7-0 give `b OR (ea)` (M).
-The old 64-bit forms that vasm writes, such as `pminub`, don't do what their name says
+The old 64-bit forms that vasm wrote before 2027-01-01, such as `pminub`, don't do what their name says
 either (M).
 
 ## Wrong
 
 ```text
-    pminub  d0,d1,d2         ; accepted by vasm, but no minimum
+    pminub  d0,d1,d2         ; accepted by an older vasm, but no minimum
 ```
 
 ## Right
