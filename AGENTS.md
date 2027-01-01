@@ -275,6 +275,24 @@ workaround in the knowledge base. Section 2 explains how to debug it.
   This shows reviewers where wrong code came from if the knowledge base itself
   was wrong.
 
+### Before you ask the core developer
+
+The core developer's time is scarce. Before a question, a wish, a code
+example or a picture goes to them (WDrijver, 2027-01-01):
+
+1. **Read first.** Look up every point in
+   `core/cpu-68080/coding-guidelines.md`, `core/cpu-68080/prm/` and
+   `core/cpu-68080/decoder/`. What is explained there is not a question: a
+   documented wait, for example, is ours to avoid.
+2. **Best code first.** Write and measure the best code that is possible
+   today: new instructions such as MOVE2, one branch in place of several, no
+   results used for an address right after they were made. DON'T show compiler
+   output as the example.
+3. **One request at a time.** Say in one sentence what it does. Describe the
+   data: what each register and field holds, with real values. Show the code
+   now and with the change, and the measured gain in the whole program.
+4. **DON'T ask for what our own code can solve.**
+
 ---
 
 ## 7. Writing to the knowledge base
