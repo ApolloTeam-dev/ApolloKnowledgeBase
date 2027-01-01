@@ -19,6 +19,8 @@ sources:
   - "WDrijver (maintainer), layout sheet ApolloCore-Layout (ApolloFlash 8 MB and ApolloRAM 2 MB), 2026-12-26"
   - "UNICORN_12900_x14_16.jic, UNICORN_12952_x14_15.jic and UNICORN_12969_x14_18.jic, read on a Mac, 2026-12-26: file structure, CRC, NOVA blocks; both ROM slots unpack to R9.9-RC04-beta"
   - "ApolloMapFlash source, pknova7.c (NOVA packer), 2026-12-26"
+  - "ApolloUpdate source, romprep.h: the EXP is 256 KB, flash $710000-$74FFFF, unpacked to $F00000-$F3FFFF, 2027-01-01"
+  - "EXP 48.18-beta read back from a V4, $F00000-$F3EFFF the same as the file, 2026-12-18"
 ---
 
 ## Summary
@@ -41,9 +43,9 @@ FPGA core ("ApolloCore"). MB #6 and #7:
 | Flash | Blocks | MB #6 | Flash | Blocks | MB #7 |
 |---|---|---|---|---|---|
 | `$600000` | 0 | Apollo FPU (exception table + FPSP) | `$700000` | 0 | Apollo User Settings |
-| `$610000` | 1 | (free) | `$710000` | 1-2 | Apollo Drivers (EXP) |
+| `$610000` | 1 | (free) | `$710000` | 1-4 | Apollo Drivers (EXP), 256 KB |
 | `$620000` | 2 | Apollo HrtMon | | | |
-| `$630000` | 3 | Apollo BootMenu | `$730000` | 3-4 | (free) |
+| `$630000` | 3 | Apollo BootMenu | | | |
 | `$640000` | 4 | Apollo BootPicture | | | |
 | `$650000` | 5-15 | Kickstart ROM, **Backup** copy (packed) | `$750000` | 5-15 | Kickstart ROM, **Flashable** copy (packed) |
 
@@ -69,8 +71,7 @@ FPGA core ("ApolloCore"). MB #6 and #7:
 | `$E00000` | 512 KB | ApolloROM.2: Kick 3.1 ExtROM (first half of the 1 MB ROM) | same |
 | `$E80000` | 256 KB | (free) | Zorro II |
 | `$EC0000` | 256 KB | Apollo HrtMon | Zorro II |
-| `$F00000` | 192 KB | Apollo Drivers (EXP) | same |
-| `$F30000` | 64 KB | open question (marked "?" in the sheet) | same |
+| `$F00000` | 256 KB | Apollo Drivers (EXP) | same |
 | `$F40000` | 64 KB | Apollo FPU | same |
 | `$F50000` | 64 KB | Apollo BootMenu | same |
 | `$F60000` | 64 KB | Apollo BootPicture | same |
@@ -122,7 +123,9 @@ JIC for an EPCS64. All numbers are little-endian:
 
 ## Open questions
 
-- What is at `$F30000` in ApolloRAM? (The sheet has a "?".)
+- Is the last 4 KB of the EXP area (`$F3F000`-`$F3FFFF`) usable? On an
+  older core it did not read back as in the EXP file; the rest did. Not
+  measured on a current core.
 - That a normal power-on starts the Flashable copy (`$750000`) follows from
   the names and from ApolloFlash writing only that copy; the sheet does not
   say it in words.
