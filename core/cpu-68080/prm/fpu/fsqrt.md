@@ -47,7 +47,7 @@ The first operand can be a long, single or double; [fpu-format.md](fpu-format.md
 
 ### Example
 
-The assemblers don't know this encoding yet, so write the words:
+ApolloCrossDev's vasm (from 2027-01-01 on) and its GNU assembler know this encoding. The words:
 
 ```asm
     dc.w    $FC41,$04ED      ; fsqrt fp1,fp20

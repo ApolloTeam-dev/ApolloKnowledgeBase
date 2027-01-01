@@ -76,8 +76,10 @@ units, semantics come from Gunnar, then from the PRM
   - R=0: FF=00 signed long, 01 single, 10 double (memory only);
   - R=1 FF=00: store signed long, round to zero;
   - R=1 FF=11: store unsigned long, round to zero.
-  - On an earlier core the two store forms with R=1 give wrong, changing results
-    (not tested on Core 13083 yet). Use FINTRZ and Fstore.L ([prm/fpu/fload.md](prm/fpu/fload.md)).
+  - Both store forms with R=1 work on Core 13083, to memory and to D0-D7. In
+    Fstore, R=1 FF=11 is the unsigned store, not reg,reg,reg. A negative value
+    gives the signed result, not 0. R=0 FF=11 is not in the sheet: don't use it
+    ([prm/fpu/fload.md](prm/fpu/fload.md)).
   - A data register operand is D0-D7 only (not tested on Core 13083 yet), see
     [prm/fpu/fpu-format.md](prm/fpu/fpu-format.md).
   - Fload/Fstore reach all 32 FP registers (G, 2026-12-25). FP8-FP31 are

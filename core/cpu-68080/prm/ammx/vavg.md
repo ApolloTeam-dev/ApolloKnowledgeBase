@@ -47,7 +47,7 @@ A, B and D are the 5th register bits: see [ammx-format.md](ammx-format.md).
 
 ### Example
 
-The assemblers don't know the current AMMX names and opcodes yet, so write the words:
+ApolloCrossDev's vasm knows these names from 2027-01-01 on. The GNU assembler doesn't, so write the words there:
 
 ```asm
     dc.w    $FE02,$3468      ; vavg.b v2,v3,v4

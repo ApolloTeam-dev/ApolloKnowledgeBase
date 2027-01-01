@@ -100,6 +100,7 @@ as in a plain old instruction.
 ### Names in the assembler
 
 vasm still uses older names: `e0`-`e23` for D8-D31 and `b0`-`b7` for A8-A15.
+In the instructions of the decoder sheet it also takes `d8`-`d31` and `a8`-`a15`.
 Its BANK words for single operands and `#imm,Dn` can be wrong: see
 [vasm-68080-encoding-issues.md](../../toolchain/pitfalls/vasm-68080-encoding-issues.md).
 
@@ -110,11 +111,11 @@ BANK does not reach them. The instructions that do are in
 
 ### BANK in front of an FPU instruction
 
-vasm writes BANK without a warning for an FPU instruction with an `e` register or
-with three operands. Don't use those forms. Use the new FPU encoding
+The FPU takes no BANK. ApolloCrossDev's vasm gives an error for it from 2027-01-01 on;
+older ones wrote it without a warning. Use the new FPU encoding
 ([fpu-format.md](prm/fpu/fpu-format.md)).
 
-To find them, look in the listing for a `$7xxx` word directly in front of an
+To find it in an existing program, look for a `$7xxx` word directly in front of an
 `$F2xx` word.
 
 ## Differences from AmigaOS / AROS / 68060

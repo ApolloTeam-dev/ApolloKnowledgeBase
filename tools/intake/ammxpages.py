@@ -631,8 +631,8 @@ def render(p):
             "[ammx-format.md](ammx-format.md).", "",
             "### Notes" if p.sheet_only else "### Example", ""]
     if p.asm:
-        out += ["The assemblers don't know the current AMMX names and opcodes yet, "
-                "so write the words:", "", "```asm"]
+        out += ["ApolloCrossDev's vasm knows these names from 2027-01-01 on. The "
+                "GNU assembler doesn't, so write the words there:", "", "```asm"]
         out += [dcw(*r) for r in p.asm] + ["```", ""]
     out += p.body
     out += ["", "### Evidence", "", "| Claim | Source | Method |", "|---|---|---|",

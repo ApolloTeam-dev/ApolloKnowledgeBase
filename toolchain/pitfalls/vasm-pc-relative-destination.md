@@ -26,7 +26,7 @@ written as an absolute address.
 
 ## Cause
 
-- With `-m68080`, vasm optimizes an absolute destination `move.x <src>,label`
+- With `-m68080`, an unpatched vasm optimizes an absolute destination `move.x <src>,label`
   into a PC-relative destination `label(pc)` by default.
 - According to the manual, the 68080 computes a PC-relative destination wrongly
   when the source uses the full extension format (for example `(table.l,d0.w)` or memory
@@ -34,13 +34,13 @@ written as an absolute address.
 - That core behaviour is **not confirmed for Core 13083**: it comes from the
   manual only. The rewrite by vasm is certain, and the form under "Right" is
   safe either way.
-- ApolloCrossDev ships vasm 2.0f (SRC). The vasm author has been informed; a fix will come in a future ApolloCrossDev
-  update.
+- The vasm of ApolloCrossDev is 2.0g with patches: it does this rewrite only after `opt oa+`. Programs built
+  with an older vasm, or with one from elsewhere, can still have it.
 
 ## Wrong
 
 ```asm
-    move.b  (table.l,d0.w),result   ; vasm -m68080 emits result(pc)
+    move.b  (table.l,d0.w),result   ; an unpatched vasm emits result(pc)
 ```
 
 ## Right
@@ -65,4 +65,4 @@ source operand.
 |---|---|---|---|
 | PC-relative destination is not calculated correctly with some extended source formats | (official) PRM, integer unit page | any | Manual |
 | The fix belongs in vasm `cpu.c`: `APOLLO_PCDEST` misses operand types DN/MA/MI/BS/CT | (SRC) | any | vasm source |
-| ApolloCrossDev ships vasm 2.0f | (SRC) | any | `vasm.c`: `_VER "vasm 2.0f"` |
+| ApolloCrossDev ships vasm 2.0g and keeps the absolute destination | (SRC) | any | `Compilers/_archives/vasm/vasm2_0g-apollo-pcdest.patch`, and the instruction above assembled: `$13F0 01B0` |

@@ -15,7 +15,7 @@ related:
   - toolchain/vasm-assembler.md
 sources:
   - "TuKo1982, 68080 compilation and optimisation guide (2026-10-30), section 9.4"
-  - "ApolloCrossDev Compilers/_archives/vasm/vasm.tar.tar: vasm 2.0f"
+  - "ApolloCrossDev Compilers/_archives/vasm/vasm.tar: vasm 2.0g, and README-vasm-2.0g-apollo.md"
 ---
 
 ## Symptom
@@ -26,7 +26,7 @@ any error or warning from vasm.
 
 ## Cause
 
-vasm 2.0f/2.0g (ApolloCrossDev ships 2.0f) handles these 68080 cases
+vasm 2.0g with ApolloCrossDev's patches handles these 68080 cases
 differently from the core:
 
 vasm calls D8-D31 `e0`-`e23` and A8-A15 `b0`-`b7`.
@@ -35,9 +35,12 @@ vasm calls D8-D31 `e0`-`e23` and A8-A15 `b0`-`b7`.
 |---|---|---|
 | BANK single operand (`tst e6`, `clr e2`) | Sets AA only | Uses the plain Dn: `tst e6` tests d6 |
 | `add.l #imm,En` | Sets BB only (`$7101`) | Writes plain Dn + imm into En |
-| `add.l b1,d0` | Emits `$71F1`, a BANK word with SS ≠ 0 | Illegal instruction. BANK does not reach A8-A15 |
 | An out-of-range `.s` branch with `-m68080` | Silently emits `.s+`, a short branch with an odd displacement byte | A valid 68080 form (decoder sheet 2026-12-28: `Bcc.B+`), but 68080 only: such code faults or branches wrong on a 68060 or older |
-| `fadd fp1,fp2,fp3` (an FPU instruction with three registers) | Emits a BANK word `$7300` and the **old** FADD (`$F2xx`), without a warning | Not the new FPU encoding, which starts with `$FCxx`. No BANK on an FPU instruction (G, 2026-12-26) |
+
+From 2027-01-01 on it knows the instructions of the decoder sheet (AMMX, integer and
+FPU, `fadd fp1,fp2,fp3` included). It gives error 2078 for the old 64-bit AMMX, for BANK on
+an FPU instruction, and for a B register where the core has none (`add.l b1,d0`). An older
+vasm wrote wrong code for these without a warning.
 
 ## Wrong
 
@@ -49,9 +52,7 @@ vasm calls D8-D31 `e0`-`e23` and A8-A15 `b0`-`b7`.
 
 - Hand-encode BANK single-operand and `#imm,Rn` forms with AA = BB (see
   [bank-prefix.md](../../core/cpu-68080/bank-prefix.md)).
-- Write new-FPU code in C, in GCC inline assembly, or as `dc.w` words: the GNU
-  assembler of ApolloCrossDev knows the new encoding
-  ([c-compiler-options.md](../c-compiler-options.md#the-fpu-instructions)).
+- Update ApolloCrossDev when `vasmm68k_mot` accepts `load (a0),d1`: then it is the old one.
 - Write `.w` for a branch beyond -128 to +126 bytes when the code must also run
   on other CPUs; on 68080-only code vasm's `.s+` is allowed.
 - Decode every hand-encoded `dc.w` back with an 080-aware disassembler and
@@ -71,19 +72,16 @@ updating:
 
 ```asm
 ; kb:compile
-; add.l b1,d0: a lone BANK word $71F1 (SS not 0).
 ; tst e6: BANK $7104 (AA only), then tst.w d6.
 ; add.l #imm,En: BANK $7101 (BB only).
 ; Out-of-range bra.s: bra.s+ with odd byte $49 (+200).
-; kb:expect 71f1
 ; kb:expect 7104 4a46
 ; kb:expect 7101
-; fadd fp1,fp2,fp3: BANK $7300, then the old FADD, $F2xx.
+; fadd fp1,fp2,fp3: the new FADD, $FC01 $23E8, without BANK.
 ; kb:expect 6049
-; kb:expect 7300 f2
-; kb:expect-not fc
+; kb:expect fc01 23e8
+; kb:expect-not 7300
 	section	code,code
-	add.l	b1,d0
 	tst	e6
 	add.l	#5,e1
 	fadd	fp1,fp2,fp3
@@ -97,5 +95,5 @@ far:	rts
 | Claim | Source | Core | Method |
 |---|---|---|---|
 | Encodings in the table above | CI | any | `kb:compile` block in Detection, vasm shipped with ApolloCrossDev |
-| ApolloCrossDev ships vasm 2.0f | (SRC) | any | `vasm.c`: `_VER "vasm 2.0f"` |
+| ApolloCrossDev ships vasm 2.0g with patches | (SRC) | any | `Compilers/_archives/vasm/README-vasm-2.0g-apollo.md` |
 | The vasm opcode table (`cpus/m68k/opcodes.h`, "apollo" entries) is a good encoding reference | (SRC) | any | vasm source |
