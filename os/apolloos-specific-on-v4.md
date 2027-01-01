@@ -14,6 +14,8 @@ related:
   - os/pitfalls/aros-exec-differs-for-amigaos-modules.md
 sources:
   - "ApolloOS-Port R8 (D20), commits daf5bad, c29d71a, 0747763, 15a0ea4; V4 test 2026-11-24"
+  - "ApolloOS-R10-Dev db40c46b (PR 280), rom/kernel/kernel_romtags.c and rom/boot/start.c; V4 test with EXP 48.28-beta, 2027-01-01"
+  - "EXP 48.28-beta, 48.29-beta and 48.30-beta from ApolloSoftware, RomTags read on a PC, 2027-01-01"
 ---
 
 ## Summary
@@ -41,16 +43,25 @@ No content yet.
 ### Devices
 
 ApolloOS R10 has no storage drivers of its own. It uses the ones it shares
-with AmigaOS, from the Expansion ROM (EXP) at `$F00000`-`$F2FFFF`: the
-192 KB area that C:ApolloExpROM flashes and ApolloUpdate always flashes
+with AmigaOS, from the Expansion ROM (EXP) at `$F00000`-`$F3FFFF`: the
+256 KB area that C:ApolloExpROM flashes and ApolloUpdate always flashes
 together with the ROM.
 
-- At boot the ROM scans the EXP for RomTags, but takes only five of them,
+- At boot the ROM scans the EXP for RomTags, but takes only six of them,
   by name: `scsi.device` (IDE/CF), `sagasd.device` (SD card),
-  `ptable.library`, `fat95` and `exfat-handler`. The AmigaOS-only modules in
-  the EXP (68040/680x0.library, processor.resource, vampire.resource,
-  VampireSupport, VampireFastMem) are skipped; ApolloOS keeps its own
-  processor and vampire resources.
+  `ptable.library`, `fat95`, `exfat-handler` and `apollo.resource`. The other
+  modules in the EXP (68040/680x0.library, processor.resource, ODFileSystem,
+  ApolloSupport, VampireFastMem) are skipped; ApolloOS has its own
+  processor.resource.
+- `apollo.resource` is the new name of `vampire.resource`, from EXP
+  48.30-beta. EXP 48.29-beta and older hold it as `vampire.resource`, and the
+  ROM takes that name too. An EXP has only one of the two names, so a program
+  that must run with both opens `apollo.resource` first and then
+  `vampire.resource`. ApolloOS has no copy of its own: without it in the EXP,
+  `OpenResource()` returns NULL.
+- ApolloOS R10 up to 9.9.21-beta scans only the first 192 KB and knows only
+  the old name. It finds no resource in EXP 48.30-beta, where
+  `apollo.resource` sits at `$F3183C`.
 - There is no fallback: the AROS ata.device, sagasd.device, gayle_ata and
   storage hidds were removed. A V4 without a current EXP has no disk
   drivers under ApolloOS R10.
@@ -84,7 +95,7 @@ No content yet.
 ## Differences from AmigaOS / AROS / 68060
 
 - AROS m68k stopped scanning `$F00000`-`$F80000` for RomTags in 2024;
-  ApolloOS R10 scans `$F00000`-`$F2FFFF` again, with the name whitelist
+  ApolloOS R10 scans `$F00000`-`$F3FFFF` again, with the name whitelist
   above (see Devices).
 - AmigaOS ROM modules run in an AROS exec. Where AROS exec behaved
   differently, R10 follows AmigaOS: see
