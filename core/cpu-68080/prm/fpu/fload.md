@@ -62,7 +62,9 @@ The assemblers don't know this encoding yet, so write the words:
 - A double keeps all 64 bits, both ways.
 - **Fstore.L and Fstore.S round as FPCR says** (M): bits 5-4 are 00 for nearest (a tie goes to even), 01 to zero, 10 down, 11 up. The old FMOVE.L and FMOVE.S to memory do the same.
 - With 00 in FPCR, Fstore.L of 2.75 gives 3, and -2.75 gives -3. A value that does not fit gives the nearest limit: 3000000000 gives $7FFFFFFF.
-- To cut off the fraction as C does, use FINTRZ first, then Fstore.L ([fint.md](fint.md)).
+- **Fstore with R = 1 cuts off the fraction** (M, with FPCR on nearest), to memory and to Dn: FF = 00 stores a signed long, FF = 11 an unsigned long. `$FC01 $1082` stores FP1 to D1 as a signed long, `$FC01 $10E2` as an unsigned long.
+- Signed: 2.75 gives 2, -2.75 gives -2, too large gives $7FFFFFFF. Unsigned: 3000000000 gives $B2D05E00, too large gives $FFFFFFFF, and a negative value gives the signed result: -2.75 gives $FFFFFFFE, not 0.
+- In the other FPU instructions, R = 1 with FF = 11 means a register as the first operand. In Fstore it is the unsigned store: `$FC01 $10E2` writes D1, not FP1. Copy FP to FP with Fload.
 
 ### Evidence
 
@@ -77,6 +79,6 @@ The assemblers don't know this encoding yet, so write the words:
 
 ## Do / Don't
 
-- DO use FINTRZ and Fstore.L to convert a float to an integer in C code.
-- DON'T use Fstore with R = 1 (FF = 00 and 11, the sheet's signed and unsigned long rounded to zero): on this core it gives wrong results that differ from run to run.
+- DO use Fstore with R = 1 (round to zero) to convert a float to an integer as C does. FINTRZ and then Fstore.L gives the same signed result.
+- DON'T use Fstore with R = 0 and FF = 11: the sheet doesn't have it, and the core writes 16 bits that differ from run to run.
 - DON'T use the old FMOVE, FMOVERZ or FMOVEURZ in new code (G, 2026-12-26).
