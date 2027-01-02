@@ -56,7 +56,7 @@ Only `$DFF0xx` and `$DFF1xx` have these read-back shadows (WDrijver, 2026-11-04)
 | W | write |
 | S | strobe (a write of any value triggers the action) |
 | ER | early read |
-| R/W | read and write (used in the original's Atari section, and here for `$DFF3EE`) |
+| R/W | read and write (used in the original's Atari section, and here for `$DFF3EE` and the joypads) |
 
 ### Files
 
@@ -139,10 +139,10 @@ Only `$DFF0xx` and `$DFF1xx` have these read-back shadows (WDrijver, 2026-11-04)
 | `$DFF20A` | JOY0DAT | R | [input.md](input.md) |
 | `$DFF20C` | JOY1DAT | R | [input.md](input.md) |
 | `$DFF212` | Mouse Wheel | R | [input.md](input.md) |
-| `$DFF220` | joy0buttons | R | [input.md](input.md) |
-| `$DFF222` | joy1buttons | R | [input.md](input.md) |
-| `$DFF224` | joy2buttons | R | [input.md](input.md) |
-| `$DFF226` | joy3buttons | R | [input.md](input.md) |
+| `$DFF220` | joy0buttons | R/W | [input.md](input.md) |
+| `$DFF222` | joy1buttons | R/W | [input.md](input.md) |
+| `$DFF224` | joy2buttons | R/W | [input.md](input.md) |
+| `$DFF226` | joy3buttons | R/W | [input.md](input.md) |
 | `$DFF3EA` | CORE REVISION | R | [system.md](system.md) |
 | `$DFF3F0` | CHIP ID | R | [system.md](system.md) |
 | `$DFF3F2` | CHIP ID | R | [system.md](system.md) |
@@ -173,6 +173,14 @@ Applied by the converter; the original should be fixed the same way.
 | `$DFF3EE` | desc | Reserved | SAGA Control 2: zoom shift X and Y in pixels | the register's function (WDrijver, 2026-11-04) |
 | `$DFF1EE` | desc | Chunky plane pointer (lo 15 bits) | Chunky plane pointer (lo 16 bits) | the low word of a 32-bit pointer has 16 bits |
 | `$DFF20C` | desc | Vaniall DB9 Joystick-mouse 1 data (vert, horiz) | Vanilla DB9 Joystick-mouse 1 data (vert, horiz) | typo in the original |
+| `$DFF220` | access | R | R/W | a write makes joypad 1 rumble (WDrijver, 2026-12-29) |
+| `$DFF220` | desc | 16bit USB Joy Buttons (0)=active | USB joypad 1: read = buttons, write = rumble | a set bit is a pressed button, and bit 0 tells that the pad is connected |
+| `$DFF222` | access | R | R/W | a write makes joypad 2 rumble (WDrijver, 2026-12-29) |
+| `$DFF222` | desc | 16bit USB Joy Buttons (0)=active | USB joypad 2: read = buttons, write = rumble | a set bit is a pressed button, and bit 0 tells that the pad is connected |
+| `$DFF224` | access | R | R/W | a write makes joypad 3 rumble (WDrijver, 2026-12-29) |
+| `$DFF224` | desc | 16bit USB Joy Buttons (0)=active | USB joypad 3: read = buttons, write = rumble | a set bit is a pressed button, and bit 0 tells that the pad is connected |
+| `$DFF226` | access | R | R/W | a write makes joypad 4 rumble (WDrijver, 2026-12-29) |
+| `$DFF226` | desc | 16bit USB Joy Buttons (0)=active | USB joypad 4: read = buttons, write = rumble | a set bit is a pressed button, and bit 0 tells that the pad is connected |
 
 Wrong or missing page links in the original: the 32-bit Arne rows link to the classic Paula pages (`audxlch.htm`, `audxvol.htm`, `audxdat.htm`), the PIP rows to a page that doesn't exist. The converter uses `audxl.htm`, `audxlen.htm`, `audnvol.htm`, `audxctrl.htm` and `audxper.htm` for Arne.
 

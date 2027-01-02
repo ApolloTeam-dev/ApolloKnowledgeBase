@@ -49,13 +49,18 @@ CONFIRMED_BY = {
         "play modes and period 80 for 44.1 kHz: the coding guidelines (G). See the open "
         "question at AUDxCTRL.",
     "input.md": "The joypad and wheel registers: lowlevel.library and "
-        "ApolloControllerTest of ApolloOS R10 use them (SRC).",
+        "ApolloControllerTest of ApolloOS R10 use them (SRC). No test with four "
+        "pads at once is recorded. **Not confirmed:** the rumble, which has no recorded "
+        "test on a V4, and the open points listed there.",
     "system.md": "`$DFF3FC` and `$DFF3EA`: ApolloOS R10 shows clock and core number "
         "from them (SRC). The other registers come from the original only.",
 }
 SOURCE_NAME = "SAGA register documentation, sources/official/saga-registers/ (HTML)"
 WD = "WDrijver (maintainer), answers on the SAGA register documentation, 2026-11-04"
 WDS = "WDrijver, 2026-11-04"
+WDR = "WDrijver, 2026-12-29"
+INVADERS = ("ApolloInvaders, src/ApolloInvaders.s (READJOY, RUMBLEHIT, RUMBLETICK), "
+            "commit 442c3ed (2027-01-01)")
 BIGGUN = "Gunnar (core developer, BigGun), Apollo chat, 2026-11-04 (relayed by WDrijver)"
 BGS = "G, 2026-11-04"
 APOLLOLIB = ("ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib "
@@ -73,7 +78,7 @@ MAGGIE_SRC = "maggie.library source, github.com/RMortenB/MaggieLibrary, commit 6
 ACCESS = {"R": "read", "W": "write", "S": "strobe (a write of any value "
           "triggers the action)", "ER": "early read",
           "R/W": "read and write (used in the original's Atari section, and here "
-          "for `$DFF3EE`)"}
+          "for `$DFF3EE` and the joypads)"}
 
 
 # ------------------------------------------------------------ the original
@@ -216,7 +221,11 @@ CORRECTIONS = [
      "the low word of a 32-bit pointer has 16 bits"),
     ("DFF20C", "desc", "Vaniall DB9 Joystick-mouse 1 data (vert, horiz)",
      "Vanilla DB9 Joystick-mouse 1 data (vert, horiz)", "typo in the original"),
-]
+] + [c for n, a in enumerate(("DFF220", "DFF222", "DFF224", "DFF226")) for c in (
+    (a, "access", "R", "R/W", f"a write makes joypad {n + 1} rumble ({WDR})"),
+    (a, "desc", "16bit USB Joy Buttons (0)=active",
+     f"USB joypad {n + 1}: read = buttons, write = rumble",
+     "a set bit is a pressed button, and bit 0 tells that the pad is connected"))]
 
 # SAGA-specific rows that the original marks as OCS/ECS/AGA too: new SAGA
 # addresses or a classic address with a SAGA meaning.
@@ -856,15 +865,53 @@ def inputs(rows):
     potgo = [ln.strip() for ln in page("potgo.htm") if ln.strip().startswith("Bit ")]
     details = ["### Registers", ""] + reg_table(regs)
     details += ["", "### USB joypads (`$DFF220`–`$DFF226`)", "",
-                "One register per joypad. The index describes them as \"16bit USB Joy "
-                "Buttons (0)=active\"; ApolloLib reads a set bit as pressed and bit 0 "
-                "as connected (SRC). ApolloLib's names are in the last column.", ""]
+                "One 16-bit register for each of the four joypads. Read it for the "
+                "buttons, write it to make that pad rumble.", "",
+                "| Address | Joypad | Index |", "|---|---|---|",
+                "| `$DFF220` | 1 | 0 |", "| `$DFF222` | 2 | 1 |",
+                "| `$DFF224` | 3 | 2 |", "| `$DFF226` | 4 | 3 |", "",
+                "#### Read: buttons", "",
+                "A set bit is a pressed button, and bit 0 tells that a pad is connected "
+                "(SRC). ApolloLib's names are in the last column.", ""]
     names = {"08": "TR", "07": "TL", "06": "BR", "05": "BL", "04": "Y", "03": "X",
              "02": "B", "01": "A", "00": "Connected"}
     details += table(["Bits", "Function", "Description", "ApolloLib"],
                      [[b, f, d, names.get(b, "")] for b, f, d in jb])
     details += ["", "ApolloLib also reads bits 2/3 as right stick X and bits 1/4 as "
                 "right stick Y (SRC).", "",
+                "Read all four pads once per frame and work from the copies:", "",
+                "```asm",
+                "; a1 = four words that receive the state of pad 1-4",
+                "    lea     $DFF220,a0",
+                "    move.w  (a0)+,(a1)+",
+                "    move.w  (a0)+,(a1)+",
+                "    move.w  (a0)+,(a1)+",
+                "    move.w  (a0)+,(a1)+",
+                "```", "",
+                "#### Write: rumble", "",
+                "Write a value to the register of the pad that must rumble. Any value "
+                f"works; use 1 ({WDR}).", "",
+                "```asm",
+                "; d4.l = pad index 0-3, set well before this (an index that the ALU",
+                "; has just changed stalls the EA unit)",
+                "    lea     $DFF220,a4",
+                "    move.w  #1,(a4,d4.l*2)      ; this pad rumbles",
+                "```", "",
+                "ApolloInvaders writes 1 on a hit, counts frames, and then writes 0 to "
+                "stop: after 10 frames (0.2 s at 50 Hz) for a light hit, 25 frames "
+                "(0.5 s) for a heavy one. It also writes 0 to all four pads at the "
+                "start, at a level change and on exit (SRC).", "",
+                "Open, **not confirmed**:", "",
+                "- Whether writing 0 stops the rumble. ApolloInvaders assumes it. If any "
+                "write starts the rumble, a 0 starts it again.",
+                "- How long a pad rumbles when nothing more is written.",
+                "- Which core was the first with rumble.", "",
+                "#### Under an OS", "",
+                "`ReadJoyPort()` of lowlevel.library in ApolloOS R10 reads two pads: port "
+                "1 is joypad 1 and port 0 is joypad 2. Ports 2 and 3 return \"not "
+                "available\", and there is no call for rumble (SRC). `ApolloJoypad()` of "
+                "ApolloLib reads joypad 1 only. Joypads 3 and 4 and the rumble need the "
+                "registers.", "",
                 "### Mouse wheel (`$DFF212`)", "",
                 "| Bits | Use |", "|---|---|"]
     for ln in wheel:
@@ -880,12 +927,13 @@ def inputs(rows):
                 "### Extra fire buttons in POTGO (classic register)", ""]
     details += [f"- {p}" for p in potgo]
     return doc("input.md", "SAGA input registers: USB joypads, mouse wheel, DB9",
-               ["general"], ["saga", "input", "joypad", "usb", "mouse", "registers"],
-               "SAGA reads USB joypads (`$DFF220`–`$DFF226`) and the USB mouse wheel "
-               "(`$DFF212`) through registers, and adds the DB9 ports at `$DFF20A`/`$DFF20C`.",
+               ["general"], ["saga", "input", "joypad", "rumble", "vibrate", "usb", "mouse", "registers"],
+               "SAGA reads four USB joypads (`$DFF220`–`$DFF226`), makes them rumble "
+               "with a write to the same registers, reads the USB mouse wheel "
+               "(`$DFF212`), and adds the DB9 ports at `$DFF20A`/`$DFF20C`.",
                details,
                ["- Classic Amiga input is JOYxDAT, POTGO/POTINP and CIA bits, without "
-                "USB, wheel or more than 3 buttons."],
+                "USB, wheel, rumble, or more than 2 pads and 3 buttons."],
                ["DO test bit 0 (connected) before you trust a joypad register.",
                 "DO treat the wheel counter as signed and use the difference between "
                 "two reads.",
@@ -893,8 +941,11 @@ def inputs(rows):
                 "they stayed 0 in a test (see "
                 "[usb-and-db9-input-share-registers.md]"
                 "(../pitfalls/usb-and-db9-input-share-registers.md))."],
-               sources=[APOLLOLIB], basis=["official", "source-code"],
-               related=["core/pitfalls/usb-and-db9-input-share-registers.md"])
+               sources=[APOLLOLIB, INVADERS, f"{WDR}: a write to a joypad register "
+                        "makes the pad rumble, any value works"],
+               basis=["official", "source-code"],
+               related=["toolchain/apollolib/input.md",
+                        "core/pitfalls/usb-and-db9-input-share-registers.md"])
 
 
 BOARDS = [("$03", "V4 Firebird (A500); also Salamander (Firebird on an A2000 adapter) "

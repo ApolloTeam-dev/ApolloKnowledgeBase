@@ -72,7 +72,9 @@ Reads joypad 0 (`$DFF220`) into `Joypad_Value` and decodes it:
 | `Joypad_Connect` | 0 |
 
 The right stick shares bits 1–4 with A, B, X and Y. Joypads 1–3
-(`$DFF222`–`$DFF226`) need your own read.
+(`$DFF222`–`$DFF226`) need your own read. ApolloLib has no function for the
+rumble of a joypad: write its register, see
+[SAGA input registers](../../core/saga-registers/input.md).
 
 ### Keyboard: ApolloKeyboard(ApolloKeyBoardState *k)
 

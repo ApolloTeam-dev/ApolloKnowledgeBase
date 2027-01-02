@@ -10,14 +10,17 @@ applies_to:
   core: alpha-beta
   os: [any]
 confirmed_on: "Core 12991"
-tags: [saga, input, joypad, usb, mouse, registers]
+tags: [saga, input, joypad, rumble, vibrate, usb, mouse, registers]
 related:
   - core/saga-registers/index.md
+  - toolchain/apollolib/input.md
   - core/pitfalls/usb-and-db9-input-share-registers.md
   - core/best-practices/prefer-library-calls-for-saga-chips.md
 sources:
   - "SAGA register documentation, sources/official/saga-registers/ (HTML)"
   - "ApolloLib, github.com/WDrijver/ApolloCrossDev Projects/ApolloLib (ApolloCrossDev_Defines.h, ApolloCrossDev_LibC.c), commit ad7f0b4 (2026-11-04)"
+  - "ApolloInvaders, src/ApolloInvaders.s (READJOY, RUMBLEHIT, RUMBLETICK), commit 442c3ed (2027-01-01)"
+  - "WDrijver, 2026-12-29: a write to a joypad register makes the pad rumble, any value works"
   - "ApolloOS R10 source, state of 2026-12-27 (rom/graphics, rom/intuition, rom/lowlevel, rom/dosboot, rom/processor)"
 generated_from: sources/official/saga-registers/index.htm
 ---
@@ -26,7 +29,7 @@ generated_from: sources/official/saga-registers/index.htm
 
 ## Summary
 
-SAGA reads USB joypads (`$DFF220`–`$DFF226`) and the USB mouse wheel (`$DFF212`) through registers, and adds the DB9 ports at `$DFF20A`/`$DFF20C`.
+SAGA reads four USB joypads (`$DFF220`–`$DFF226`), makes them rumble with a write to the same registers, reads the USB mouse wheel (`$DFF212`), and adds the DB9 ports at `$DFF20A`/`$DFF20C`.
 
 ## Details
 
@@ -37,18 +40,37 @@ SAGA reads USB joypads (`$DFF220`–`$DFF226`) and the USB mouse wheel (`$DFF212
 | `$DFF20A` | JOY0DAT | R | Vanilla DB9 Joystick-mouse 0 data (vert, horiz) |
 | `$DFF20C` | JOY1DAT | R | Vanilla DB9 Joystick-mouse 1 data (vert, horiz) |
 | `$DFF212` | Mouse Wheel | R | Mouse Wheel read register |
-| `$DFF220` | joy0buttons | R | 16bit USB Joy Buttons (0)=active |
-| `$DFF222` | joy1buttons | R | 16bit USB Joy Buttons (0)=active |
-| `$DFF224` | joy2buttons | R | 16bit USB Joy Buttons (0)=active |
-| `$DFF226` | joy3buttons | R | 16bit USB Joy Buttons (0)=active |
+| `$DFF220` | joy0buttons | R/W | USB joypad 1: read = buttons, write = rumble |
+| `$DFF222` | joy1buttons | R/W | USB joypad 2: read = buttons, write = rumble |
+| `$DFF224` | joy2buttons | R/W | USB joypad 3: read = buttons, write = rumble |
+| `$DFF226` | joy3buttons | R/W | USB joypad 4: read = buttons, write = rumble |
 
 - `$DFF20A`: a SAGA address; the original also marks OCS, ECS and AGA.
 - `$DFF20C`: corrected: typo in the original.
 - `$DFF20C`: a SAGA address; the original also marks OCS, ECS and AGA.
+- `$DFF220`: corrected: a write makes joypad 1 rumble (WDrijver, 2026-12-29).
+- `$DFF220`: corrected: a set bit is a pressed button, and bit 0 tells that the pad is connected.
+- `$DFF222`: corrected: a write makes joypad 2 rumble (WDrijver, 2026-12-29).
+- `$DFF222`: corrected: a set bit is a pressed button, and bit 0 tells that the pad is connected.
+- `$DFF224`: corrected: a write makes joypad 3 rumble (WDrijver, 2026-12-29).
+- `$DFF224`: corrected: a set bit is a pressed button, and bit 0 tells that the pad is connected.
+- `$DFF226`: corrected: a write makes joypad 4 rumble (WDrijver, 2026-12-29).
+- `$DFF226`: corrected: a set bit is a pressed button, and bit 0 tells that the pad is connected.
 
 ### USB joypads (`$DFF220`–`$DFF226`)
 
-One register per joypad. The index describes them as "16bit USB Joy Buttons (0)=active"; ApolloLib reads a set bit as pressed and bit 0 as connected (SRC). ApolloLib's names are in the last column.
+One 16-bit register for each of the four joypads. Read it for the buttons, write it to make that pad rumble.
+
+| Address | Joypad | Index |
+|---|---|---|
+| `$DFF220` | 1 | 0 |
+| `$DFF222` | 2 | 1 |
+| `$DFF224` | 3 | 2 |
+| `$DFF226` | 4 | 3 |
+
+#### Read: buttons
+
+A set bit is a pressed button, and bit 0 tells that a pad is connected (SRC). ApolloLib's names are in the last column.
 
 | Bits | Function | Description | ApolloLib |
 |---|---|---|---|
@@ -70,6 +92,40 @@ One register per joypad. The index describes them as "16bit USB Joy Buttons (0)=
 | 00 | PLUG | Joypad connected | Connected |
 
 ApolloLib also reads bits 2/3 as right stick X and bits 1/4 as right stick Y (SRC).
+
+Read all four pads once per frame and work from the copies:
+
+```asm
+; a1 = four words that receive the state of pad 1-4
+    lea     $DFF220,a0
+    move.w  (a0)+,(a1)+
+    move.w  (a0)+,(a1)+
+    move.w  (a0)+,(a1)+
+    move.w  (a0)+,(a1)+
+```
+
+#### Write: rumble
+
+Write a value to the register of the pad that must rumble. Any value works; use 1 (WDrijver, 2026-12-29).
+
+```asm
+; d4.l = pad index 0-3, set well before this (an index that the ALU
+; has just changed stalls the EA unit)
+    lea     $DFF220,a4
+    move.w  #1,(a4,d4.l*2)      ; this pad rumbles
+```
+
+ApolloInvaders writes 1 on a hit, counts frames, and then writes 0 to stop: after 10 frames (0.2 s at 50 Hz) for a light hit, 25 frames (0.5 s) for a heavy one. It also writes 0 to all four pads at the start, at a level change and on exit (SRC).
+
+Open, **not confirmed**:
+
+- Whether writing 0 stops the rumble. ApolloInvaders assumes it. If any write starts the rumble, a 0 starts it again.
+- How long a pad rumbles when nothing more is written.
+- Which core was the first with rumble.
+
+#### Under an OS
+
+`ReadJoyPort()` of lowlevel.library in ApolloOS R10 reads two pads: port 1 is joypad 1 and port 0 is joypad 2. Ports 2 and 3 return "not available", and there is no call for rumble (SRC). `ApolloJoypad()` of ApolloLib reads joypad 1 only. Joypads 3 and 4 and the rumble need the registers.
 
 ### Mouse wheel (`$DFF212`)
 
@@ -93,11 +149,11 @@ The "vanilla" DB9 ports, with the layout of JOY0DAT/JOY1DAT. The original's inde
 
 ### What is confirmed
 
-The joypad and wheel registers: lowlevel.library and ApolloControllerTest of ApolloOS R10 use them (SRC).
+The joypad and wheel registers: lowlevel.library and ApolloControllerTest of ApolloOS R10 use them (SRC). No test with four pads at once is recorded. **Not confirmed:** the rumble, which has no recorded test on a V4, and the open points listed there.
 
 ## Differences from AmigaOS / AROS / 68060
 
-- Classic Amiga input is JOYxDAT, POTGO/POTINP and CIA bits, without USB, wheel or more than 3 buttons.
+- Classic Amiga input is JOYxDAT, POTGO/POTINP and CIA bits, without USB, wheel, rumble, or more than 2 pads and 3 buttons.
 
 ## Do / Don't
 
